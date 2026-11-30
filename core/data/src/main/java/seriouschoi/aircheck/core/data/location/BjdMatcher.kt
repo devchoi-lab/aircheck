@@ -4,6 +4,8 @@ import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.*
@@ -20,13 +22,19 @@ class BjdMatcher @Inject constructor(
 ) {
     private val json = Json { ignoreUnknownKeys = true }
     
-    // 격자 인덱스 (0.1도 단위 ≈ 약 10km)
-    private val gridIndex: Map<String, List<BjdDistrict>> by lazy {
+    private val loadResult: Pair<Map<String, List<BjdDistrict>>, Map<String, BjdDistrict>> by lazy {
         loadAndIndex()
     }
-    
-    private fun loadAndIndex(): Map<String, MutableList<BjdDistrict>> {
-        val index = mutableMapOf<String, MutableList<BjdDistrict>>()
+
+    // 격자 인덱스 (0.1도 단위 ≈ 약 10km)
+    private val gridIndex: Map<String, List<BjdDistrict>> get() = loadResult.first
+
+    // 코드 → 법정동 역방향 인덱스
+    private val codeIndex: Map<String, BjdDistrict> get() = loadResult.second
+
+    private fun loadAndIndex(): Pair<Map<String, List<BjdDistrict>>, Map<String, BjdDistrict>> {
+        val gridMap = mutableMapOf<String, MutableList<BjdDistrict>>()
+        val codeMap = mutableMapOf<String, BjdDistrict>()
         
         try {
             val jsonString = context.assets.open("korean_regions_2.json")
@@ -49,20 +57,23 @@ class BjdMatcher @Inject constructor(
                         lng = region.lng
                     )
                     val key = gridKey(district.lat, district.lng)
-                    index.getOrPut(key) { mutableListOf() }.add(district)
+                    gridMap.getOrPut(key) { mutableListOf() }.add(district)
+                    codeMap[district.code] = district
                 }
         } catch (e: Exception) {
             // 파일 로드 실패 시 빈 인덱스
             e.printStackTrace()
         }
-        
-        return index
+
+        return gridMap to codeMap
     }
-    
+
     /**
      * GPS 좌표 → 가장 가까운 법정동 찾기
+     * 
+     * Dispatchers.Default에서 실행 (JSON 로딩 + haversine 계산이 무거움)
      */
-    fun findNearest(lat: Double, lng: Double): BjdResult? {
+    suspend fun findNearest(lat: Double, lng: Double): BjdResult? = withContext(Dispatchers.Default) {
         // 현재 격자 + 인접 8개 격자 탐색
         val candidates = mutableListOf<BjdDistrict>()
         
@@ -73,14 +84,22 @@ class BjdMatcher @Inject constructor(
             }
         }
         
-        if (candidates.isEmpty()) return null
+        if (candidates.isEmpty()) return@withContext null
         
         // 가장 가까운 법정동 찾기
-        return candidates
+        candidates
             .minByOrNull { haversineDistance(lat, lng, it.lat, it.lng) }
             ?.let { BjdResult(it.code, it.name, it.lat, it.lng) }
     }
-    
+
+    /**
+     * 법정동 코드 → 법정동 정보 찾기
+     */
+    fun findByCode(code: String): BjdResult? {
+        val district = codeIndex[code] ?: return null
+        return BjdResult(district.code, district.name, district.lat, district.lng)
+    }
+
     private fun gridKey(lat: Double, lng: Double): String {
         val latKey = (lat * 10).toInt()
         val lngKey = (lng * 10).toInt()

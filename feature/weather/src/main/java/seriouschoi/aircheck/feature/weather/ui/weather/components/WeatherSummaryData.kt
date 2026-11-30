@@ -48,13 +48,15 @@ fun List<HourlyForecast>.toSummaryData(): WeatherSummaryData? {
     val minFeelsLikeForecast = minByOrNull { it.feelsLike } ?: return null
     val maxFeelsLikeForecast = maxByOrNull { it.feelsLike } ?: return null
 
+    // 비 상태인 연속 구간
     val precipitationPeriod = findFirstPeriodWithProbability(
-        predicate = { it.precipitationProbability >= 30 },
+        predicate = { it.condition.isRainy() },
         probability = { it.precipitationProbability }
     )
 
+    // 눈 상태인 연속 구간
     val snowfallPeriod = findFirstPeriodWithProbability(
-        predicate = { it.snowfall > 0 },
+        predicate = { it.condition.isSnowy() },
         probability = { it.precipitationProbability }
     )
 

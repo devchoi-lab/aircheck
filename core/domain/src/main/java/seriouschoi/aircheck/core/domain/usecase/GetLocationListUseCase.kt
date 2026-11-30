@@ -1,6 +1,7 @@
 package seriouschoi.aircheck.core.domain.usecase
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.onStart
@@ -24,6 +25,7 @@ class GetLocationListUseCase @Inject constructor(
     operator fun invoke(): Flow<List<LocationItem>> {
         val smartLocationFlow = locationProvider.smartLocationFlow()
             .onStart<SmartLocation?> { emit(locationProvider.getCurrentSmartLocation()) }
+            .catch<SmartLocation?> { /* 권한 없음 등 예외 시 무시 - onStart에서 이미 값 emit됨 */ }
             .distinctUntilChanged()
 
         return combine(smartLocationFlow, savedLocationRepository.getAll()) { smartLocation, savedLocations ->
@@ -34,8 +36,7 @@ class GetLocationListUseCase @Inject constructor(
                         LocationItem(
                             name = shortenBjdName(smartLocation.bjdName),
                             isCurrentLocation = true,
-                            lat = smartLocation.lat,
-                            lng = smartLocation.lng,
+                            bjdCode = smartLocation.bjdCode,
                         )
                     )
                 } else {
@@ -43,22 +44,19 @@ class GetLocationListUseCase @Inject constructor(
                         LocationItem(
                             name = LocationItem.CURRENT_LOCATION_PLACEHOLDER,
                             isCurrentLocation = true,
-                            lat = 0.0,
-                            lng = 0.0,
                             needsPermission = !locationProvider.hasLocationPermission(),
                         )
                     )
                 }
 
-                // 2. 저장된 위치들 (raw 좌표 — centroid 변환은 FetchWeatherUseCase가 담당)
+                // 2. 저장된 위치들
                 for (saved in savedLocations) {
                     add(
                         LocationItem(
                             name = shortenBjdName(saved.displayName),
                             isCurrentLocation = false,
+                            bjdCode = saved.bjdCode,
                             savedLocationId = saved.id,
-                            lat = saved.lat,
-                            lng = saved.lng,
                         )
                     )
                 }

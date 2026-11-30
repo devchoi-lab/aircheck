@@ -10,12 +10,6 @@ object WeatherContract {
     // ── Intent (사용자 액션) ────────────────────────────────────────────────
 
     sealed interface Intent {
-        /** 초기 로드 또는 새로고침 */
-        data object Load : Intent
-
-        /** Pull-to-refresh (전체) */
-        data object Refresh : Intent
-
         /** 특정 위치 개별 새로고침 */
         data class RefreshLocation(val index: Int) : Intent
 
@@ -25,6 +19,11 @@ object WeatherContract {
         /** 공기질 기준 안내 다이얼로그 닫기 */
         data object DismissInfoDialog : Intent
 
+        /** 페이지 변경 시 해당 위치 로드 (lazy loading) */
+        data class OnPageVisible(val index: Int) : Intent
+        
+        /** 위치 권한 승인됨 - 현재 위치 새로고침 */
+        data object OnPermissionGranted : Intent
     }
 
     // ── 공통 데이터 타입 ─────────────────────────────────────────────────────

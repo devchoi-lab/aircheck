@@ -153,9 +153,14 @@
 ./gradlew :app:assembleDebug
 ```
 
+### 브랜치
+- `main`: 개발 브랜치. PR은 `main`으로
+- `release/x.y.z`: 출시 브랜치
+- 작업 브랜치: `feature/<이슈번호>-<name>`, `fix/…`, `refactor/…`
+
 ### CI/CD
-- **Push to develop** → 빌드 + 테스트
-- **Push to main** → 빌드 + 테스트 + Artifacts
+- **Push to main** → 빌드 + 테스트
+- **Push to release/\*\*** → 빌드 + 테스트 + Artifacts
 
 ---
 

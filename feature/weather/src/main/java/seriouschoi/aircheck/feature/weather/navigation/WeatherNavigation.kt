@@ -7,7 +7,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import seriouschoi.aircheck.feature.weather.ui.locationmanage.LocationManageContract
 import seriouschoi.aircheck.feature.weather.ui.locationmanage.LocationManageScreen
 import seriouschoi.aircheck.feature.weather.ui.locationmanage.LocationManageViewModel
 import seriouschoi.aircheck.feature.weather.ui.locationpicker.LocationPickerContract
@@ -15,28 +14,22 @@ import seriouschoi.aircheck.feature.weather.ui.locationpicker.LocationPickerScre
 import seriouschoi.aircheck.feature.weather.ui.locationpicker.LocationPickerViewModel
 import seriouschoi.aircheck.feature.weather.ui.weather.WeatherScreen
 import seriouschoi.aircheck.feature.weather.ui.weather.WeatherViewModel
+import seriouschoi.aircheck.feature.weather.ui.calendar.CalendarScreen
 
 /** 날씨 피처 네비게이션 그래프 */
 fun NavGraphBuilder.weatherScreen(
-    navController: NavController,
-    onRegisterPermissionCallback: ((callback: () -> Unit) -> Unit)? = null
+    navController: NavController
 ) {
     composable<WeatherRoute.Main> {
         val viewModel: WeatherViewModel = hiltViewModel()
         val state by viewModel.screenState.collectAsStateWithLifecycle()
-        
-        // 권한 승인 시 자동 새로고침 콜백 등록
-        LaunchedEffect(Unit) {
-            onRegisterPermissionCallback?.invoke {
-                viewModel.processIntent(seriouschoi.aircheck.feature.weather.ui.weather.WeatherContract.Intent.Refresh)
-            }
-        }
 
         WeatherScreen(
             state = state,
             onIntent = viewModel::processIntent,
-            onAddLocation = { navController.navigate(WeatherRoute.LocationPicker) },
-            onManageLocations = { navController.navigate(WeatherRoute.LocationManage) }
+            onAddLocation = { navController.navigate(WeatherRoute.LocationManage) },
+            onManageLocations = { navController.navigate(WeatherRoute.LocationManage) },
+            onCalendarClick = { navController.navigate(WeatherRoute.Calendar) }
         )
     }
 
@@ -68,6 +61,12 @@ fun NavGraphBuilder.weatherScreen(
             onIntent = viewModel::processIntent,
             onNavigateBack = { navController.popBackStack() },
             onAddLocation = { navController.navigate(WeatherRoute.LocationPicker) }
+        )
+    }
+    
+    composable<WeatherRoute.Calendar> {
+        CalendarScreen(
+            onBack = { navController.popBackStack() }
         )
     }
 }

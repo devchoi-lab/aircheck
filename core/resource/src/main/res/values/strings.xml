@@ -42,6 +42,8 @@
     <string name="air_quality_title">공기질</string>
     <string name="label_temperature">기온</string>
     <string name="label_feels_like">체감온도</string>
+    <string name="label_min">최저</string>
+    <string name="label_max">최고</string>
     <string name="label_precipitation_prob">강수확률</string>
     <string name="label_snowfall_prob">강설확률</string>
     <string name="label_rain">비</string>
@@ -67,7 +69,7 @@
     <string name="outfit_coat_knit">코트/니트</string>
     <string name="outfit_padding_scarf">패딩/목도리</string>
     <string name="outfit_heavy_padding_full">두꺼운 패딩</string>
-    <string name="outfit_long_padding">롱패딩</string>
+    <string name="outfit_padding_gloves">패딩/장갑</string>
     <string name="temp_range_above">%d°C 이상</string>
     <string name="temp_range_between">%1$d°C ~ %2$d°C</string>
     <string name="temp_range_below">%d°C 미만</string>
@@ -111,6 +113,7 @@
     
     <!-- 날씨 화면 -->
     <string name="content_description_add_location">위치 추가</string>
+    <string name="content_description_manage_locations">위치 관리</string>
     <string name="content_description_reorder">순서 변경</string>
     <string name="title_location_manage">위치 관리</string>
     <string name="hint_current_location_fixed">항상 첫 번째에 표시됩니다</string>
@@ -164,6 +167,18 @@
     <string name="widget_error_data">데이터를 가져올 수 없습니다</string>
     <string name="widget_default_location">현재 위치</string>
     
+    <!-- 캘린더 -->
+    <string name="calendar_title">캘린더 날씨</string>
+    <string name="content_description_back_calendar">뒤로가기</string>
+    <string name="content_description_add_event">일정 추가</string>
+    <string name="calendar_empty_message">오늘 일정이 없습니다</string>
+    <string name="calendar_current_location">현재 위치 기준: %s</string>
+    <string name="calendar_all_day">하루 종일</string>
+    <string name="calendar_weather_based_on_current_location">날씨 정보는 현재위치 기준으로 제공됩니다</string>
+    <string name="calendar_event_location_label_current">📍 현재 위치 기준 날씨</string>
+    <string name="calendar_event_location_label_resolved">📍 %s 기준 날씨</string>
+    <string name="calendar_feels_like_range">체감온도 범위</string>
+
     <!-- 업데이트 -->
     <string name="update_required_title">업데이트 필요</string>
     <string name="update_required_message">새로운 버전이 있습니다.\n앱을 업데이트해 주세요.</string>
