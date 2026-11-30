@@ -42,6 +42,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import seriouschoi.aircheck.core.domain.model.AqiLevel
+import seriouschoi.aircheck.core.domain.model.CalendarEvent
 import seriouschoi.aircheck.core.domain.model.Recommendation
 import seriouschoi.aircheck.core.domain.model.ResolvedEventLocation
 import seriouschoi.aircheck.core.resource.R as CoreR
@@ -296,10 +297,10 @@ private fun CalendarEventCard(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (!event.location.isNullOrBlank()) {
+                event.location?.takeIf { it.isNotBlank() }?.let { locationText ->
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = event.location,
+                        text = locationText,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.outline,
                         maxLines = 1,
@@ -387,8 +388,12 @@ private fun formatEventTime(event: CalendarEvent, allDayLabel: String): String {
     return if (event.isAllDay) {
         allDayLabel
     } else {
-        val formatter = DateTimeFormatter.ofPattern("HH:mm", Locale.KOREAN)
-        "${event.startTime.format(formatter)} ~ ${event.endTime.format(formatter)}"
+        // 오늘이 아닌 쪽(어제 시작, 내일 끝)은 날짜를 붙인다. 예: "11/29 23:00 ~ 01:00"
+        val today = LocalDate.now()
+        val timeOnly = DateTimeFormatter.ofPattern("HH:mm", Locale.KOREAN)
+        val withDate = DateTimeFormatter.ofPattern("M/d HH:mm", Locale.KOREAN)
+        fun LocalDateTime.label() = format(if (toLocalDate() == today) timeOnly else withDate)
+        "${event.startTime.label()} ~ ${event.endTime.label()}"
     }
 }
 

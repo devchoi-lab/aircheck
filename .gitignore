@@ -18,3 +18,10 @@ app/debug.keystore
 .claude/**
 .java-version
 .claude/**
+
+# 개인 작업 노트
+/worknote/
+
+# Claude Code 지침 (민감정보가 들어갈 수 있어 추적하지 않음)
+CLAUDE.md
+CLAUDE.local.md

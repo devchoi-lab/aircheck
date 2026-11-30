@@ -21,25 +21,22 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import seriouschoi.aircheck.core.domain.model.AirQuality
-import seriouschoi.aircheck.core.domain.model.AqiLevel
-import seriouschoi.aircheck.core.domain.model.HourlyForecast
-import seriouschoi.aircheck.core.domain.model.Recommendation
-import seriouschoi.aircheck.core.domain.model.RecommendedClothing
-import seriouschoi.aircheck.core.domain.model.ResolvedEventLocation
+import seriouschoi.aircheck.core.domain.model.CalendarEvent
 import seriouschoi.aircheck.core.domain.model.WeatherData
 import seriouschoi.aircheck.core.domain.repository.LocationProvider
+import seriouschoi.aircheck.core.domain.usecase.ComputeCalendarEventWeatherInsightUseCase
 import seriouschoi.aircheck.core.domain.usecase.FetchWeatherUseCase
-import seriouschoi.aircheck.core.domain.usecase.ResolveEventLocationUseCase
+import seriouschoi.aircheck.core.domain.usecase.LoadTodayCalendarEventsWithWeatherUseCase
 import seriouschoi.aircheck.feature.weather.ui.calendar.CalendarContract as Contract
 import javax.inject.Inject
 
 @HiltViewModel
 class CalendarViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val calendarRepository: CalendarRepository,
     private val locationProvider: LocationProvider,
     private val fetchWeatherUseCase: FetchWeatherUseCase,
-    private val resolveEventLocationUseCase: ResolveEventLocationUseCase,
+    private val loadTodayCalendarEventsWithWeatherUseCase: LoadTodayCalendarEventsWithWeatherUseCase,
+    private val computeCalendarEventWeatherInsightUseCase: ComputeCalendarEventWeatherInsightUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(Contract.State())
@@ -166,54 +163,25 @@ class CalendarViewModel @Inject constructor(
                 _state.update { it.copy(isLoading = true) }
             }
 
-            val events = withContext(Dispatchers.IO) {
-                calendarRepository.getTodayEvents()
+            // 도메인 use case 가 (이벤트 + 결정된 위치 + 위치별 날씨/공기질) 묶음을 모두 만들어 준다.
+            // 인사이트(시간대별 forecast / 추천 아이템) 계산도 도메인 use case 가 하고,
+            // ViewModel 은 그 결과를 화면 모델로 매핑만 한다.
+            val snapshots = withContext(Dispatchers.IO) {
+                loadTodayCalendarEventsWithWeatherUseCase()
             }
 
-            // 1. 각 이벤트별로 표시할 위치를 결정한다.
-            val resolvedByEventId: Map<Long, ResolvedEventLocation> = withContext(Dispatchers.IO) {
-                events.associate { event ->
-                    event.id to resolveEventLocationUseCase(event.id, event.location)
-                }
-            }
-
-            // 2. 중복 제거된 bjdCode 목록으로 날씨를 일괄 조회한다.
-            //    빈 코드(현재 위치도 못 얻은 경우)는 제외한다.
-            val distinctBjdCodes = resolvedByEventId.values
-                .map { it.bjdCode }
-                .filter { it.isNotEmpty() }
-                .distinct()
-
-            val weatherByBjdCode: Map<String, WeatherDataPair> = withContext(Dispatchers.IO) {
-                if (distinctBjdCodes.isEmpty()) {
-                    emptyMap()
-                } else {
-                    val outputs = fetchWeatherUseCase.fetchBatch(distinctBjdCodes)
-                    distinctBjdCodes.zip(outputs).associate { (code, output) ->
-                        code to WeatherDataPair(
-                            weather = output.result.weather.getOrNull(),
-                            airQuality = output.result.airQuality.getOrNull(),
-                        )
-                    }
-                }
-            }
-
-            // 3. 이벤트별로 (자기 위치의) 날씨/공기질을 사용해 카드 데이터를 만든다.
-            val eventsWithWeather = events.map { event ->
-                val resolved = resolvedByEventId.getValue(event.id)
-                val pair = weatherByBjdCode[resolved.bjdCode] ?: WeatherDataPair(null, null)
-                val forecasts = findForecastsForEvent(event, pair.weather)
-                val maxPrecip = forecasts.maxByOrNull { it.precipitationProbability }
+            val eventsWithWeather = snapshots.map { snapshot ->
+                val insight = computeCalendarEventWeatherInsightUseCase(snapshot)
                 CalendarEventWithWeather(
-                    event = event,
-                    minFeelsLike = forecasts.minOfOrNull { it.feelsLike.toInt() },
-                    maxFeelsLike = forecasts.maxOfOrNull { it.feelsLike.toInt() },
-                    hasPrecipitation = forecasts.any { it.condition.isRainy() || it.condition.isSnowy() },
-                    maxPrecipitationProbability = maxPrecip?.precipitationProbability,
-                    maxPrecipitationHour = maxPrecip?.hour,
-                    recommendations = getRecommendationsForEvent(event, pair.weather, pair.airQuality),
-                    locationDisplayName = resolved.bjdName,
-                    locationSource = resolved.source,
+                    event = insight.event,
+                    minFeelsLike = insight.minFeelsLike,
+                    maxFeelsLike = insight.maxFeelsLike,
+                    hasPrecipitation = insight.hasPrecipitation,
+                    maxPrecipitationProbability = insight.maxPrecipitationProbability,
+                    maxPrecipitationHour = insight.maxPrecipitationHour,
+                    recommendations = insight.recommendations,
+                    locationDisplayName = insight.resolvedLocation.bjdName,
+                    locationSource = insight.resolvedLocation.source,
                 )
             }
 
@@ -227,82 +195,4 @@ class CalendarViewModel @Inject constructor(
         }
     }
 
-    /** 한 이벤트의 (이벤트별 위치 기준) 날씨/공기질 페어. */
-    private data class WeatherDataPair(
-        val weather: WeatherData?,
-        val airQuality: AirQuality?,
-    )
-
-    private fun findForecastsForEvent(
-        event: CalendarEvent,
-        weatherData: WeatherData?,
-    ): List<HourlyForecast> {
-        val hourlyForecast = weatherData?.hourlyForecast ?: return emptyList()
-        if (hourlyForecast.isEmpty()) return emptyList()
-
-        val startHour = if (event.isAllDay) 0 else event.startTime.hour
-        val endHour = if (event.isAllDay) 24 else event.endTime.hour.coerceAtLeast(startHour + 1)
-
-        val forecasts = hourlyForecast.filter { forecast ->
-            val forecastHour = forecast.hour.replace("시", "").toIntOrNull() ?: 0
-            forecastHour in startHour until endHour
-        }
-
-        // 범위에 정확히 맞는 예보가 없으면 가장 가까운 1개
-        if (forecasts.isEmpty()) {
-            val targetHour = if (event.isAllDay) 12 else event.startTime.hour
-            return listOfNotNull(
-                hourlyForecast.minByOrNull { forecast ->
-                    val forecastHour = forecast.hour.replace("시", "").toIntOrNull() ?: 0
-                    kotlin.math.abs(forecastHour - targetHour)
-                }
-            )
-        }
-        return forecasts
-    }
-
-    /**
-     * 일정 시간대 기준 추천 아이템 계산
-     * - 의상: 해당 시간 체감온도 기준
-     * - 우산/눈: 해당 시간부터 일정 종료까지의 예보 기준
-     * - 마스크: 해당 일정 위치의 공기질 기준
-     */
-    private fun getRecommendationsForEvent(
-        event: CalendarEvent,
-        weatherData: WeatherData?,
-        airQuality: AirQuality?,
-    ): List<Recommendation> {
-        val eventForecasts = findForecastsForEvent(event, weatherData)
-        if (eventForecasts.isEmpty()) return emptyList()
-
-        return buildList {
-            // 1. 체감온도 기반 의상 (최저/최고 체감온도 각각)
-            val minFeelsLike = eventForecasts.minOf { it.feelsLike }
-            val maxFeelsLike = eventForecasts.maxOf { it.feelsLike }
-            val minClothing = RecommendedClothing.fromFeelsLike(minFeelsLike)
-            val maxClothing = RecommendedClothing.fromFeelsLike(maxFeelsLike)
-            add(Recommendation.Clothing(minClothing))
-            if (maxClothing != minClothing) {
-                add(Recommendation.Clothing(maxClothing))
-            }
-
-            // 2. 우산 (일정 시간대 비 예보)
-            eventForecasts
-                .filter { it.condition.isRainy() }
-                .maxOfOrNull { it.precipitationProbability }
-                ?.let { add(Recommendation.Umbrella(it)) }
-
-            // 3. 눈 (일정 시간대 눈 예보)
-            eventForecasts
-                .filter { it.condition.isSnowy() }
-                .sumOf { it.snowfall }
-                .takeIf { it > 0 }
-                ?.let { add(Recommendation.Snow(it)) }
-
-            // 4. 마스크 (공기질은 당일 전역)
-            airQuality?.worstLevel
-                ?.takeIf { it.ordinal >= AqiLevel.UNHEALTHY_SENSITIVE.ordinal && it != AqiLevel.UNKNOWN }
-                ?.let { add(Recommendation.Mask(it)) }
-        }
-    }
 }
