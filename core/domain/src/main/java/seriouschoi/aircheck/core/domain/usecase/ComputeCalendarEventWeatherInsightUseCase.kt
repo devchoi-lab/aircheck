@@ -8,6 +8,7 @@ import seriouschoi.aircheck.core.domain.model.HourlyForecast
 import seriouschoi.aircheck.core.domain.model.Recommendation
 import seriouschoi.aircheck.core.domain.model.RecommendedClothing
 import seriouschoi.aircheck.core.domain.model.WeatherData
+import java.time.LocalDate
 import javax.inject.Inject
 import kotlin.math.abs
 
@@ -20,7 +21,7 @@ import kotlin.math.abs
  * 로직이라 ViewModel 의 책임이 아니어서 도메인 use case 로 분리한다.
  *
  * 계산 항목:
- * 1. 일정 시간대에 해당하는 forecast 추출 — 정확히 맞는 게 없으면 가장 가까운 1개
+ * 1. 일정 시간대(오늘 범위로 자름)에 해당하는 forecast 추출 — 정확히 맞는 게 없으면 가장 가까운 1개
  * 2. forecast 의 최저/최고 체감온도, 강수확률 최댓값과 그 시각
  * 3. 추천 아이템:
  *    - 의상: 최저/최고 체감온도 기반 (서로 다르면 둘 다)
@@ -30,8 +31,14 @@ import kotlin.math.abs
  */
 class ComputeCalendarEventWeatherInsightUseCase @Inject constructor() {
 
-    operator fun invoke(snapshot: CalendarEventWeatherSnapshot): CalendarEventWeatherInsight {
-        val forecasts = findForecastsForEvent(snapshot.event, snapshot.weatherData)
+    /**
+     * @param today 일정 시간대를 자를 기준 날짜. 일정 목록 조회와 같은 날짜여야 한다.
+     */
+    operator fun invoke(
+        snapshot: CalendarEventWeatherSnapshot,
+        today: LocalDate = LocalDate.now(),
+    ): CalendarEventWeatherInsight {
+        val forecasts = findForecastsForEvent(snapshot.event, snapshot.weatherData, today)
         val maxPrecip = forecasts.maxByOrNull { it.precipitationProbability }
 
         return CalendarEventWeatherInsight(
@@ -49,12 +56,23 @@ class ComputeCalendarEventWeatherInsightUseCase @Inject constructor() {
     private fun findForecastsForEvent(
         event: CalendarEvent,
         weatherData: WeatherData?,
+        today: LocalDate,
     ): List<HourlyForecast> {
         val hourlyForecast = weatherData?.hourlyForecast ?: return emptyList()
         if (hourlyForecast.isEmpty()) return emptyList()
 
-        val startHour = if (event.isAllDay) 0 else event.startTime.hour
-        val endHour = if (event.isAllDay) 24 else event.endTime.hour.coerceAtLeast(startHour + 1)
+        // 오늘 범위로 자른다. 어제 시작했으면 0시부터, 내일 끝나면 24시까지.
+        // (자정을 넘는 일정에서 시작/끝 hour 만 보면 23시~1시 같은 엉뚱한 구간이 된다)
+        val startHour = when {
+            event.isAllDay -> 0
+            event.startTime.toLocalDate() < today -> 0
+            else -> event.startTime.hour
+        }
+        val endHour = when {
+            event.isAllDay -> 24
+            event.endTime.toLocalDate() > today -> 24
+            else -> event.endTime.hour
+        }.coerceAtLeast(startHour + 1)
 
         val forecasts = hourlyForecast.filter { forecast ->
             val forecastHour = forecast.hour.replace("시", "").toIntOrNull() ?: 0
@@ -63,7 +81,7 @@ class ComputeCalendarEventWeatherInsightUseCase @Inject constructor() {
 
         // 범위에 정확히 맞는 예보가 없으면 가장 가까운 1개
         if (forecasts.isEmpty()) {
-            val targetHour = if (event.isAllDay) 12 else event.startTime.hour
+            val targetHour = if (event.isAllDay) 12 else startHour
             return listOfNotNull(
                 hourlyForecast.minByOrNull { forecast ->
                     val forecastHour = forecast.hour.replace("시", "").toIntOrNull() ?: 0

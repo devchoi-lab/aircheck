@@ -4,6 +4,8 @@ import android.content.ContentUris
 import android.content.Context
 import android.provider.CalendarContract
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import seriouschoi.aircheck.core.domain.model.CalendarEvent
 import seriouschoi.aircheck.core.domain.repository.CalendarEventRepository
 import java.time.Instant
@@ -41,9 +43,10 @@ class CalendarEventRepositoryImpl @Inject constructor(
     @ApplicationContext private val context: Context,
 ) : CalendarEventRepository {
 
-    override suspend fun getTodayEvents(): List<CalendarEvent> {
+    // ContentResolver.query 는 블로킹 IO 라 IO 디스패처에서 돌린다 (main-safe).
+    override suspend fun getTodayEvents(): List<CalendarEvent> = withContext(Dispatchers.IO) {
         val today = LocalDate.now()
-        return queryInstancesByDay(today.toJulianDay())
+        queryInstancesByDay(today.toJulianDay())
     }
 
     private fun queryInstancesByDay(julianDay: Int): List<CalendarEvent> {

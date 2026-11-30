@@ -164,8 +164,8 @@ class CalendarViewModel @Inject constructor(
             }
 
             // 도메인 use case 가 (이벤트 + 결정된 위치 + 위치별 날씨/공기질) 묶음을 모두 만들어 준다.
-            // ViewModel 은 그 묶음을 받아 시간대별 forecast / 추천 아이템 / UI 라벨을 계산해
-            // 화면 모델로 변환한다 — 이 변환 부분은 후속 phase 에서 도메인으로 추가 이동된다.
+            // 인사이트(시간대별 forecast / 추천 아이템) 계산도 도메인 use case 가 하고,
+            // ViewModel 은 그 결과를 화면 모델로 매핑만 한다.
             val snapshots = withContext(Dispatchers.IO) {
                 loadTodayCalendarEventsWithWeatherUseCase()
             }

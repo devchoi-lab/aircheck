@@ -13,7 +13,11 @@ import seriouschoi.aircheck.core.domain.model.CalendarEvent
 interface CalendarEventRepository {
 
     /**
-     * 오늘(로컬 기준) 의 일정 목록을 시작 시각 오름차순으로 반환한다.
+     * 오늘(로컬 기준) 날짜에 걸친 일정 목록을 반환한다.
+     * 어제 시작했거나 내일 끝나는 일정도 포함된다.
+     *
+     * 정렬: 종일 일정 먼저, 그다음 시작 시각 오름차순.
+     * 반복 일정은 같은 [CalendarEvent.id] 로 여러 번 나올 수 있다.
      *
      * 캘린더 권한이 없으면 빈 리스트를 반환한다 (예외를 던지지 않는다).
      */
