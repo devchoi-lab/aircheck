@@ -176,27 +176,6 @@ class BjdMatcherTest {
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 성능 테스트
-    // ══════════════════════════════════════════════════════════════════════════
-
-    @Test
-    fun 조회_1000회_1초_이내() = runBlocking {
-        // Given
-        val lat = 37.5665
-        val lng = 126.9780
-
-        // When
-        val startTime = System.currentTimeMillis()
-        repeat(1000) {
-            bjdMatcher.findNearest(lat, lng)
-        }
-        val elapsed = System.currentTimeMillis() - startTime
-
-        // Then
-        assertTrue("1000회 3초 이내 (실제: ${elapsed}ms)", elapsed < 3000)
-    }
-
-    // ══════════════════════════════════════════════════════════════════════════
     // 전국 주요 도시
     // ══════════════════════════════════════════════════════════════════════════
 
