@@ -11,13 +11,13 @@ permissions:
   contents: read
 
 jobs:
-  # 테스트 통과 후에만 빌드
+  # 테스트와 빌드는 병렬 실행 (job마다 새 VM이라 순서대로 돌리면 컴파일을 두 번 기다림)
+  # 둘 다 통과해야 PR 체크가 통과한다
   test:
     uses: ./.github/workflows/test.yml
 
   build:
     runs-on: ubuntu-latest
-    needs: test
 
     steps:
       - name: Checkout
