@@ -3,11 +3,16 @@ name: CI Dev
 on:
   push:
     branches: [ main ]
+  pull_request:
+    branches: [ main ]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   test:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
@@ -19,50 +24,34 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Run Lint
         run: ./gradlew lintDebug
-        env:
-          ANDROID_HOME: /Users/agent/android-sdk
 
       - name: Run Unit Tests
         run: ./gradlew testDebugUnitTest
-        env:
-          ANDROID_HOME: /Users/agent/android-sdk
 
-      - name: Start Emulator
-        if: github.event_name == 'push'
+      # 호스티드 리눅스 러너에서 에뮬레이터 하드웨어 가속(KVM) 사용
+      - name: Enable KVM
         run: |
-          export ANDROID_HOME=$HOME/android-sdk
-          export PATH=$PATH:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools
-
-          nohup emulator -avd test_avd -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect > /tmp/emulator.log 2>&1 &
-
-          adb wait-for-device
-          SECONDS=0
-          while [[ -z $(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r') ]]; do
-            if [[ $SECONDS -gt 120 ]]; then
-              echo "Emulator boot timeout"
-              exit 1
-            fi
-            sleep 2
-          done
-          echo "Emulator booted in ${SECONDS}s"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
 
       - name: Run Instrumented Tests
-        if: github.event_name == 'push'
-        run: ./gradlew :core:data:connectedDebugAndroidTest
-        env:
-          ANDROID_HOME: /Users/agent/android-sdk
-
-      - name: Stop Emulator
-        if: github.event_name == 'push' && always()
-        run: |
-          export ANDROID_HOME=$HOME/android-sdk
-          export PATH=$PATH:$ANDROID_HOME/platform-tools
-          adb emu kill || true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot-save
+          script: ./gradlew :core:data:connectedDebugAndroidTest
 
   build:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     needs: test
 
     steps:
@@ -75,7 +64,8 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Build Debug APK
         run: ./gradlew :app:assembleDebug
-        env:
-          ANDROID_HOME: /Users/agent/android-sdk
