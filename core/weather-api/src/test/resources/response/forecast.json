@@ -1,0 +1,55 @@
+{
+  "shortForecast": {
+    "current": {
+      "temperature": 3.2,
+      "feelsLike": null,
+      "precipitation": 0.0,
+      "humidity": 60,
+      "windSpeedMs": 1.8,
+      "windDirection": 158,
+      "precipitationType": "NONE"
+    },
+    "hourlyForecast": [
+      {
+        "time": "2026-12-01T03:00:00Z",
+        "temperature": 4.0,
+        "feelsLike": 2.1,
+        "precipitationProbability": 60,
+        "snowfall": null,
+        "sky": "MOSTLY_CLOUDY",
+        "precipitationType": "RAIN"
+      }
+    ],
+    "dailyForecast": [
+      {
+        "date": "2026-12-01",
+        "minTemp": -1.0,
+        "maxTemp": 6.0,
+        "amPrecipProb": 20,
+        "pmPrecipProb": 60,
+        "amSky": "CLEAR",
+        "pmSky": "OVERCAST",
+        "amPrecipitationType": "NONE",
+        "pmPrecipitationType": "RAIN"
+      }
+    ]
+  },
+  "midLandForecast": {
+    "days": [
+      {
+        "date": "2026-12-04",
+        "amPrecipProb": 30,
+        "pmPrecipProb": 70,
+        "amWeather": {
+          "type": "MOSTLY_CLOUDY",
+          "text": "구름많음"
+        },
+        "pmWeather": {
+          "type": "OVERCAST_RAIN",
+          "text": "흐리고 비"
+        }
+      }
+    ]
+  },
+  "midTaForecast": null
+}
