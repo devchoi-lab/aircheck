@@ -10,6 +10,11 @@ on:
 permissions:
   contents: read
 
+# 같은 PR에 연속 푸시하면 이전 실행은 취소 (main push는 취소하지 않고 끝까지 돌린다)
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   # 테스트와 빌드는 병렬 실행 (job마다 새 VM이라 순서대로 돌리면 컴파일을 두 번 기다림)
   # 둘 다 통과해야 PR 체크가 통과한다
