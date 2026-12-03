@@ -6,6 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import seriouschoi.aircheck.core.domain.model.v2.api.forecast.CurrentWeather
 import seriouschoi.aircheck.core.domain.model.v2.api.forecast.DailyForecast
+import seriouschoi.aircheck.core.domain.model.v2.api.forecast.HourlyForecast
 import seriouschoi.aircheck.core.domain.model.v2.api.forecast.KmaWeather
 import seriouschoi.aircheck.core.domain.model.v2.api.forecast.MidLandForecast
 import seriouschoi.aircheck.core.domain.model.v2.api.forecast.MidLandForecastDay
@@ -16,6 +17,7 @@ import seriouschoi.aircheck.core.domain.model.v2.weather.ForecastError
 import seriouschoi.aircheck.core.domain.model.v2.weather.MidDailyForecastItem
 import seriouschoi.aircheck.core.domain.model.v2.weather.ShortDailyForecastItem
 import seriouschoi.aircheck.core.domain.repository.ForecastRepository
+import java.time.Instant
 import java.time.LocalDate
 
 class GetWeatherForecastUseCaseTest {
@@ -25,6 +27,9 @@ class GetWeatherForecastUseCaseTest {
 
     private val day1 = LocalDate.of(2026, 12, 1)
     private val day4 = LocalDate.of(2026, 12, 4)
+
+    private val hour1 = Instant.parse("2026-12-01T01:00:00Z")
+    private val hour2 = Instant.parse("2026-12-01T02:00:00Z")
 
     @Test
     fun `단기 뒤에 중기가 날짜순으로 이어지고 에러는 없다`() = runTest {
@@ -38,6 +43,17 @@ class GetWeatherForecastUseCaseTest {
         assertTrue(forecast.daily[0] is ShortDailyForecastItem)
         assertTrue(forecast.daily[1] is MidDailyForecastItem)
         assertTrue(forecast.errors.isEmpty())
+    }
+
+    @Test
+    fun `시간별은 시간순으로 돌려준다`() = runTest {
+        repository.result = Result.success(
+            kma(midLand = null, midTa = null)
+        )
+
+        val forecast = useCase(37.5, 127.0).getOrThrow()
+
+        assertEquals(listOf(hour1, hour2), forecast.hourly.map { it.time })
     }
 
     @Test
@@ -55,9 +71,40 @@ class GetWeatherForecastUseCaseTest {
     }
 
     @Test
+    fun `중기가 둘 다 없으면 단기 일별만 오고 에러가 둘 다 담긴다`() = runTest {
+        repository.result = Result.success(
+            kma(midLand = null, midTa = null)
+        )
+
+        val forecast = useCase(37.5, 127.0).getOrThrow()
+
+        assertEquals(listOf(day1), forecast.daily.map { it.date })
+        assertEquals(
+            listOf(ForecastError.MID_LAND_UNAVAILABLE, ForecastError.MID_TA_UNAVAILABLE),
+            forecast.errors,
+        )
+    }
+
+    @Test
+    fun `같은 날짜가 단기와 중기에 모두 있으면 단기를 쓴다`() = runTest {
+        repository.result = Result.success(
+            kma(midLand = midLand(day1), midTa = midTa(day1))
+        )
+
+        val forecast = useCase(37.5, 127.0).getOrThrow()
+
+        assertEquals(1, forecast.daily.size)
+        assertTrue(forecast.daily[0] is ShortDailyForecastItem)
+    }
+
+    @Test
     fun `단기예보가 없으면 실패한다`() = runTest {
         repository.result = Result.success(
-            KmaWeather(shortForecast = null, midLandForecast = midLand(day4), midTaForecast = midTa(day4))
+            KmaWeather(
+                shortForecast = null,
+                midLandForecast = midLand(day4),
+                midTaForecast = midTa(day4),
+            )
         )
 
         val result = useCase(37.5, 127.0)
@@ -73,21 +120,60 @@ class GetWeatherForecastUseCaseTest {
 
     private fun kma(midLand: MidLandForecast?, midTa: MidTaForecast?) = KmaWeather(
         shortForecast = ShortForecast(
-            current = CurrentWeather(20.0, 19.0, 0.0, 50, 1.0, 90, null),
-            hourlyForecast = emptyList(),
+            current = CurrentWeather(
+                temperature = 20.0,
+                feelsLike = 19.0,
+                precipitation = 0.0,
+                humidity = 50,
+                windSpeedMs = 1.0,
+                windDirection = 90,
+                precipitationType = null,
+            ),
+            // 서버 순서와 상관없이 시간순으로 나오는지 보려고 일부러 뒤집어 둔다
+            hourlyForecast = listOf(hourly(hour2), hourly(hour1)),
             dailyForecast = listOf(
-                DailyForecast(day1, 10.0, 20.0, 10, 20, null, null, null, null)
+                DailyForecast(
+                    date = day1,
+                    minTemp = 10.0,
+                    maxTemp = 20.0,
+                    amPrecipProb = 10,
+                    pmPrecipProb = 20,
+                    amSky = null,
+                    pmSky = null,
+                    amPrecipitationType = null,
+                    pmPrecipitationType = null,
+                ),
             ),
         ),
         midLandForecast = midLand,
         midTaForecast = midTa,
     )
 
+    private fun hourly(time: Instant) = HourlyForecast(
+        time = time,
+        temperature = 20.0,
+        feelsLike = null,
+        precipitationProbability = null,
+        snowfall = null,
+        sky = null,
+        precipitationType = null,
+    )
+
     private fun midLand(date: LocalDate) = MidLandForecast(
-        listOf(MidLandForecastDay(date, amPrecipProb = 30, pmPrecipProb = 40, amWeather = null, pmWeather = null))
+        days = listOf(
+            MidLandForecastDay(
+                date = date,
+                amPrecipProb = 30,
+                pmPrecipProb = 40,
+                amWeather = null,
+                pmWeather = null,
+            ),
+        ),
     )
 
     private fun midTa(date: LocalDate) = MidTaForecast(
-        listOf(MidTaForecastDay(date, minTemp = 5, maxTemp = 12))
+        days = listOf(
+            MidTaForecastDay(date = date, minTemp = 5, maxTemp = 12),
+        ),
     )
 }
