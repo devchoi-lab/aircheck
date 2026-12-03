@@ -1,6 +1,6 @@
 package seriouschoi.aircheck.core.domain.repository
 
-import seriouschoi.aircheck.core.domain.model.forecast.KmaWeather
+import seriouschoi.aircheck.core.domain.model.v2.forecast.KmaWeather
 
 /**
  * 날씨 예보 조회 (Port). 현재 날씨 + 단기·중기 예보

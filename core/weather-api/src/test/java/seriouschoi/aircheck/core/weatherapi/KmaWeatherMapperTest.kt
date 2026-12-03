@@ -3,9 +3,9 @@ package seriouschoi.aircheck.core.weatherapi
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import seriouschoi.aircheck.core.domain.model.forecast.MidLandWeatherType
-import seriouschoi.aircheck.core.domain.model.forecast.PrecipitationType
-import seriouschoi.aircheck.core.domain.model.forecast.SkyCondition
+import seriouschoi.aircheck.core.domain.model.v2.forecast.MidLandWeatherType
+import seriouschoi.aircheck.core.domain.model.v2.forecast.PrecipitationType
+import seriouschoi.aircheck.core.domain.model.v2.forecast.SkyCondition
 import seriouschoi.aircheck.core.weatherapi.TestResponses.json
 import seriouschoi.aircheck.core.weatherapi.dto.KmaWeatherDto
 import java.time.Instant

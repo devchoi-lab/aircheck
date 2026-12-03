@@ -3,7 +3,7 @@ package seriouschoi.aircheck.core.weatherapi
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import seriouschoi.aircheck.core.domain.model.air.MeasurementFlag
+import seriouschoi.aircheck.core.domain.model.v2.air.MeasurementFlag
 import seriouschoi.aircheck.core.weatherapi.TestResponses.json
 import seriouschoi.aircheck.core.weatherapi.dto.AirQualityDto
 import java.time.Instant
