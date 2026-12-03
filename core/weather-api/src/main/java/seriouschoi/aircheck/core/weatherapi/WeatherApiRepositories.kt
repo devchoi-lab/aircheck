@@ -1,7 +1,7 @@
 package seriouschoi.aircheck.core.weatherapi
 
-import seriouschoi.aircheck.core.domain.model.air.AirQuality
-import seriouschoi.aircheck.core.domain.model.forecast.KmaWeather
+import seriouschoi.aircheck.core.domain.model.v2.air.AirQuality
+import seriouschoi.aircheck.core.domain.model.v2.forecast.KmaWeather
 import seriouschoi.aircheck.core.domain.repository.AirMeasurementRepository
 import seriouschoi.aircheck.core.domain.repository.ForecastRepository
 import seriouschoi.aircheck.core.domain.util.suspendRunCatching

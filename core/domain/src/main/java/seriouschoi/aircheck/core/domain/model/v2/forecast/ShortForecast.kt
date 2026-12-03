@@ -1,4 +1,4 @@
-package seriouschoi.aircheck.core.domain.model.forecast
+package seriouschoi.aircheck.core.domain.model.v2.forecast
 
 import java.time.Instant
 import java.time.LocalDate
