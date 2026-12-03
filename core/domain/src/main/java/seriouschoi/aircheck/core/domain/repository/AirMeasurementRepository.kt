@@ -1,6 +1,6 @@
 package seriouschoi.aircheck.core.domain.repository
 
-import seriouschoi.aircheck.core.domain.model.v2.air.AirQuality
+import seriouschoi.aircheck.core.domain.model.v2.api.air.AirQuality
 
 /**
  * 대기질 측정값 조회 (Port)

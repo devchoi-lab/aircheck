@@ -1,6 +1,6 @@
 package seriouschoi.aircheck.core.domain.model.v2.weather
 
-import seriouschoi.aircheck.core.domain.model.v2.forecast.PrecipitationType
+import seriouschoi.aircheck.core.domain.model.v2.api.forecast.PrecipitationType
 
 /** 홈 화면의 현재 날씨 (초단기실황). 값이 없으면 null */
 data class CurrentWeatherInfo(

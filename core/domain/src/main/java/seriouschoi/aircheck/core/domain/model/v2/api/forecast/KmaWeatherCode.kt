@@ -1,4 +1,4 @@
-package seriouschoi.aircheck.core.domain.model.v2.forecast
+package seriouschoi.aircheck.core.domain.model.v2.api.forecast
 
 /**
  * 기상청 코드값. 서버 enum 이름을 그대로 쓴다.
