@@ -1,0 +1,27 @@
+package seriouschoi.aircheck.core.domain.usecase.v2
+
+import seriouschoi.aircheck.core.domain.model.v2.api.air.AirQuality
+import seriouschoi.aircheck.core.domain.model.v2.weather.AirQualityInfo
+import seriouschoi.aircheck.core.domain.model.v2.weather.GasMeasurement
+import seriouschoi.aircheck.core.domain.model.v2.weather.ParticulateMeasurement
+import seriouschoi.aircheck.core.domain.repository.AirMeasurementRepository
+import javax.inject.Inject
+
+/** 한 지역의 공기질 조회 UseCase. 예보와 별개 API라서 따로 실패한다. */
+class GetAirQualityUseCase @Inject constructor(
+    private val repository: AirMeasurementRepository,
+) {
+    suspend operator fun invoke(lat: Double, lng: Double): Result<AirQualityInfo> =
+        repository.fetch(lat, lng).map { it.toAirQualityInfo() }
+}
+
+private fun AirQuality.toAirQualityInfo() = AirQualityInfo(
+    measuredAt = dataTime,
+    mainStation = stationName,
+    pm10 = ParticulateMeasurement(value = pm10, station = pm10Station, grade = pm10GradeAirKorea),
+    pm25 = ParticulateMeasurement(value = pm25, station = pm25Station, grade = pm25GradeAirKorea),
+    so2 = GasMeasurement(value = so2, grade = so2GradeAirKorea),
+    co = GasMeasurement(value = co, grade = coGradeAirKorea),
+    o3 = GasMeasurement(value = o3, grade = o3GradeAirKorea),
+    no2 = GasMeasurement(value = no2, grade = no2GradeAirKorea),
+)
