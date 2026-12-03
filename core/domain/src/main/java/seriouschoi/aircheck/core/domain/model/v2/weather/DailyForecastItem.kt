@@ -1,8 +1,8 @@
 package seriouschoi.aircheck.core.domain.model.v2.weather
 
-import seriouschoi.aircheck.core.domain.model.v2.forecast.MidLandWeatherType
-import seriouschoi.aircheck.core.domain.model.v2.forecast.PrecipitationType
-import seriouschoi.aircheck.core.domain.model.v2.forecast.SkyCondition
+import seriouschoi.aircheck.core.domain.model.v2.api.forecast.MidLandWeatherType
+import seriouschoi.aircheck.core.domain.model.v2.api.forecast.PrecipitationType
+import seriouschoi.aircheck.core.domain.model.v2.api.forecast.SkyCondition
 import java.time.LocalDate
 
 /**

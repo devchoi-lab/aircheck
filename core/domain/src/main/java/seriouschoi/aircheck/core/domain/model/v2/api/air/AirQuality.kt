@@ -1,4 +1,4 @@
-package seriouschoi.aircheck.core.domain.model.v2.air
+package seriouschoi.aircheck.core.domain.model.v2.api.air
 
 import java.time.Instant
 

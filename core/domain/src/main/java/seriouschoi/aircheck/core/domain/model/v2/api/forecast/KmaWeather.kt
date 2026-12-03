@@ -1,4 +1,4 @@
-package seriouschoi.aircheck.core.domain.model.v2.forecast
+package seriouschoi.aircheck.core.domain.model.v2.api.forecast
 
 /**
  * 서버 `/api/v1/weather/forecast` 응답. 서버 모델(KmaWeather) 구조를 그대로 옮긴다.

@@ -1,7 +1,7 @@
 package seriouschoi.aircheck.core.domain.model.v2.weather
 
-import seriouschoi.aircheck.core.domain.model.v2.forecast.PrecipitationType
-import seriouschoi.aircheck.core.domain.model.v2.forecast.SkyCondition
+import seriouschoi.aircheck.core.domain.model.v2.api.forecast.PrecipitationType
+import seriouschoi.aircheck.core.domain.model.v2.api.forecast.SkyCondition
 import java.time.Instant
 
 /** 홈 화면의 시간대별 예보 한 칸 (단기예보) */

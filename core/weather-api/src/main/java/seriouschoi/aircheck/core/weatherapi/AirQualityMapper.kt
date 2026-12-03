@@ -1,7 +1,7 @@
 package seriouschoi.aircheck.core.weatherapi
 
-import seriouschoi.aircheck.core.domain.model.v2.air.AirQuality
-import seriouschoi.aircheck.core.domain.model.v2.air.MeasurementFlag
+import seriouschoi.aircheck.core.domain.model.v2.api.air.AirQuality
+import seriouschoi.aircheck.core.domain.model.v2.api.air.MeasurementFlag
 import seriouschoi.aircheck.core.weatherapi.dto.AirQualityDto
 import java.time.Instant
 
