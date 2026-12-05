@@ -15,6 +15,10 @@ import seriouschoi.aircheck.feature.weather.ui.locationpicker.LocationPickerView
 import seriouschoi.aircheck.feature.weather.ui.weather.WeatherScreen
 import seriouschoi.aircheck.feature.weather.ui.weather.WeatherViewModel
 import seriouschoi.aircheck.feature.weather.ui.calendar.CalendarScreen
+import seriouschoi.aircheck.feature.weather.ui.v2.weather.SectionState
+import seriouschoi.aircheck.feature.weather.ui.v2.weather.WeatherPage
+import seriouschoi.aircheck.feature.weather.ui.v2.weather.WeatherPageSample
+import seriouschoi.aircheck.feature.weather.ui.v2.weather.WeatherPageState
 
 /** 날씨 피처 네비게이션 그래프 */
 fun NavGraphBuilder.weatherScreen(
@@ -30,6 +34,16 @@ fun NavGraphBuilder.weatherScreen(
             onAddLocation = { navController.navigate(WeatherRoute.LocationManage) },
             onManageLocations = { navController.navigate(WeatherRoute.LocationManage) },
             onCalendarClick = { navController.navigate(WeatherRoute.Calendar) }
+        )
+    }
+
+    composable<WeatherRoute.MainV2> {
+        // 화면 골격 단계: ViewModel 없이 샘플 상태로 그린다. ViewModel이 정해지면 교체한다
+        WeatherPage(
+            state = WeatherPageState(
+                forecast = SectionState.Success(WeatherPageSample.forecast),
+                air = SectionState.Success(WeatherPageSample.air),
+            ),
         )
     }
 
