@@ -107,6 +107,28 @@ class GetWeatherForecastUseCaseTest {
     }
 
     @Test
+    fun `단기가 반쪽이고 중기가 둘 다 있으면 그 날은 중기를 쓴다`() = runTest {
+        repository.result = Result.success(
+            kma(midLand = midLand(day1), midTa = midTa(day1), shortIsPartial = true)
+        )
+
+        val forecast = useCase(37.5, 127.0).getOrThrow()
+
+        assertEquals(listOf(midAmPrecipProb), forecast.daily.map { it.amPrecipProb })
+    }
+
+    @Test
+    fun `단기가 반쪽이어도 중기가 한쪽만 있으면 단기를 쓴다`() = runTest {
+        repository.result = Result.success(
+            kma(midLand = midLand(day1), midTa = null, shortIsPartial = true)
+        )
+
+        val forecast = useCase(37.5, 127.0).getOrThrow()
+
+        assertEquals(listOf(shortAmPrecipProb), forecast.daily.map { it.amPrecipProb })
+    }
+
+    @Test
     fun `단기예보가 없으면 실패한다`() = runTest {
         repository.result = Result.success(
             KmaWeather(
@@ -128,7 +150,11 @@ class GetWeatherForecastUseCaseTest {
     }
 
     /** 단기예보는 항상 day1 하루치(오전 강수확률 [shortAmPrecipProb])를 준다 */
-    private fun kma(midLand: MidLandForecast?, midTa: MidTaForecast?) = KmaWeather(
+    private fun kma(
+        midLand: MidLandForecast?,
+        midTa: MidTaForecast?,
+        shortIsPartial: Boolean = false,
+    ) = KmaWeather(
         shortForecast = ShortForecast(
             current = CurrentWeather(
                 temperature = 20.0,
@@ -152,6 +178,7 @@ class GetWeatherForecastUseCaseTest {
                     pmSky = null,
                     amPrecipitationType = null,
                     pmPrecipitationType = null,
+                    isPartial = shortIsPartial,
                 ),
             ),
         ),

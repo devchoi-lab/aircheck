@@ -1,5 +1,6 @@
 package seriouschoi.aircheck.core.domain.usecase.v2
 
+import seriouschoi.aircheck.core.domain.model.v2.api.forecast.DailyForecast
 import seriouschoi.aircheck.core.domain.model.v2.api.forecast.KmaWeather
 import seriouschoi.aircheck.core.domain.model.v2.api.forecast.MidLandForecastDay
 import seriouschoi.aircheck.core.domain.model.v2.api.forecast.MidTaForecastDay
@@ -15,15 +16,16 @@ import seriouschoi.aircheck.core.domain.repository.ForecastRepository
 import java.time.LocalDate
 import javax.inject.Inject
 
-/** 단기예보를 가져오지 못해 현재 날씨, 시간별, 3일 이내 일별을 만들 수 없을 때 */
+/** 단기예보를 가져오지 못해 현재 날씨, 시간별, 단기 일별을 만들 수 없을 때 */
 class ShortForecastMissingException : IllegalStateException("단기예보가 없다")
 
 /**
  * 한 지역의 날씨 예보 조회 UseCase.
  *
- * - 단기예보가 없으면 실패한다 (현재 날씨, 시간별, 3일 이내 일별이 모두 단기예보에서 온다)
+ * - 단기예보가 없으면 실패한다 (현재 날씨, 시간별, 단기 일별이 모두 단기예보에서 온다)
  * - 중기예보(육상, 기온)는 일부 또는 전부 없어도 성공으로 돌려주고, 못 가져온 것을 [WeatherForecast.errors]에 담는다
- * - 일별은 단기(3일 이내) 뒤에 중기(3일 후)를 날짜순으로 잇는다. 같은 날짜는 단기를 우선한다
+ * - 일별은 날짜순이다. 같은 날짜는 단기를 우선하되, 단기가 반쪽([DailyForecast.isPartial])이고
+ *   중기의 육상과 기온이 둘 다 있으면 그 날 전체를 중기로 쓴다
  * - 시간별은 시간순으로 정렬해서 돌려준다
  */
 class GetWeatherForecastUseCase @Inject constructor(
@@ -42,10 +44,6 @@ private fun KmaWeather.toWeatherForecast(short: ShortForecast): WeatherForecast 
         if (midLandForecast == null) add(ForecastError.MID_LAND_UNAVAILABLE)
         if (midTaForecast == null) add(ForecastError.MID_TA_UNAVAILABLE)
     }
-
-    val shortDaily = short.toShortDaily()
-    val shortDates = shortDaily.map { it.date }.toSet()
-    val midDaily = toMidDaily().filter { it.date !in shortDates }
 
     return WeatherForecast(
         current = short.current.let {
@@ -70,25 +68,41 @@ private fun KmaWeather.toWeatherForecast(short: ShortForecast): WeatherForecast 
                 precipitationType = it.precipitationType,
             )
         },
-        daily = shortDaily + midDaily,
+        daily = toDaily(short),
         errors = errors,
     )
 }
 
-private fun ShortForecast.toShortDaily(): List<DailyForecastItem> =
-    dailyForecast.sortedBy { it.date }.map {
-        ShortDailyForecastItem(
-            date = it.date,
-            minTemp = it.minTemp,
-            maxTemp = it.maxTemp,
-            amPrecipProb = it.amPrecipProb,
-            pmPrecipProb = it.pmPrecipProb,
-            amSky = it.amSky,
-            pmSky = it.pmSky,
-            amPrecipitationType = it.amPrecipitationType,
-            pmPrecipitationType = it.pmPrecipitationType,
-        )
+/** 날짜마다 단기와 중기 중 하나를 고른다. 항목을 섞지 않고 하루 전체를 한쪽에서 가져온다. */
+private fun KmaWeather.toDaily(short: ShortForecast): List<DailyForecastItem> {
+    val shortByDate = short.dailyForecast.associateBy { it.date }
+    val midByDate = toMidDaily().associateBy { it.date }
+    // 한쪽만 있는 중기로 바꾸면 반쪽 단기에 있던 값까지 잃는다
+    val landDates = midLandForecast?.days.orEmpty().map { it.date }.toSet()
+    val taDates = midTaForecast?.days.orEmpty().map { it.date }.toSet()
+    val completeMidDates = landDates intersect taDates
+
+    return (shortByDate.keys + midByDate.keys).sorted().map { date ->
+        val shortDay = shortByDate[date]
+        if (shortDay == null || (shortDay.isPartial && date in completeMidDates)) {
+            midByDate.getValue(date)
+        } else {
+            shortDay.toItem()
+        }
     }
+}
+
+private fun DailyForecast.toItem() = ShortDailyForecastItem(
+    date = date,
+    minTemp = minTemp,
+    maxTemp = maxTemp,
+    amPrecipProb = amPrecipProb,
+    pmPrecipProb = pmPrecipProb,
+    amSky = amSky,
+    pmSky = pmSky,
+    amPrecipitationType = amPrecipitationType,
+    pmPrecipitationType = pmPrecipitationType,
+)
 
 /** 중기육상예보(날씨, 강수확률)와 중기기온예보(기온)를 날짜로 맞춘다. 한쪽에만 있는 날짜는 없는 값을 null로 둔다. */
 private fun KmaWeather.toMidDaily(): List<MidDailyForecastItem> {

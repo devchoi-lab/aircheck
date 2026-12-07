@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
 import seriouschoi.aircheck.feature.weather.ui.v2.weather.DailyItemState
 import seriouschoi.aircheck.feature.weather.ui.v2.weather.ForecastByDailyState
 
-/** 일별 예보. 3일 이내(단기예보) 뒤에 3일 후(중기예보)가 이어지고, 알릴 것이 있으면 아래에 안내한다. */
+/** 일별 예보. 날짜순으로 보여 주고, 알릴 것이 있으면 아래에 안내한다. */
 @Composable
 internal fun DailyForecastContent(state: ForecastByDailyState, modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {

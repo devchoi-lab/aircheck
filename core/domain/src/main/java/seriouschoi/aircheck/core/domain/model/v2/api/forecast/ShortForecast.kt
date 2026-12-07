@@ -49,7 +49,7 @@ data class HourlyForecast(
     val precipitationType: PrecipitationType?,
 )
 
-/** 일별 예보 (단기예보 3일). 날짜와 오전/오후 구분은 KST 기준. */
+/** 일별 예보 (단기예보). 날짜와 오전/오후 구분은 KST 기준. 중기예보와 날짜가 겹칠 수 있다. */
 data class DailyForecast(
     /** 예보 날짜 (KST) */
     val date: LocalDate,
@@ -69,4 +69,6 @@ data class DailyForecast(
     val amPrecipitationType: PrecipitationType?,
     /** 오후 강수타입 */
     val pmPrecipitationType: PrecipitationType?,
+    /** 하루 전체를 덮지 못한 날. 최저/최고기온 등이 일부 시간만 반영한 값일 수 있다 */
+    val isPartial: Boolean,
 )
