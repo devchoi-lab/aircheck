@@ -44,12 +44,12 @@ jobs:
         run: echo "code=$(( ${{ github.run_number }} + 6 ))" >> $GITHUB_OUTPUT
 
       - name: Build Debug APK
-        run: ./gradlew :app:assembleDebug
+        run: ./gradlew :app:assembleDevDebug
         env:
           VERSION_CODE: ${{ steps.version.outputs.code }}
 
       - name: Build Release AAB
-        run: ./gradlew :app:bundleRelease
+        run: ./gradlew :app:bundleProdRelease
         env:
           VERSION_CODE: ${{ steps.version.outputs.code }}
 
@@ -58,7 +58,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: debug-apk-${{ github.run_number }}
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/dev/debug/*.apk
           retention-days: 1
 
       - name: Upload Release AAB
@@ -66,5 +66,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: release-aab-${{ github.run_number }}
-          path: app/build/outputs/bundle/release/*.aab
+          path: app/build/outputs/bundle/prodRelease/*.aab
           retention-days: 1
