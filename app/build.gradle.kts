@@ -65,6 +65,14 @@ android {
         }
     }
 
+    // 서버 환경. 빌드 타입(debug/release)과 별개라 조합할 수 있다 (예: devRelease).
+    // 환경마다 다른 구현은 src/dev, src/prod에 둔다 (ApiConfig)
+    flavorDimensions += "environment"
+    productFlavors {
+        create("dev") { dimension = "environment" }
+        create("prod") { dimension = "environment" }
+    }
+
     // 빌드 파일명에 버전정보 + 날짜시간 추가
     val buildTime = SimpleDateFormat("yyyyMMdd-HHmm").format(Date())
     val vCode = defaultConfig.versionCode
@@ -75,7 +83,7 @@ android {
         val variant = this
         outputs.all {
             val output = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
-            output.outputFileName = "aircheck-${variant.buildType.name}-${vCode}-${vName}-${buildTime}.apk"
+            output.outputFileName = "aircheck-${variant.flavorName}-${variant.buildType.name}-${vCode}-${vName}-${buildTime}.apk"
         }
     }
     
@@ -96,6 +104,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:config"))
     implementation(project(":core:domain"))
     implementation(project(":core:data"))
     implementation(project(":core:system-calendar"))
