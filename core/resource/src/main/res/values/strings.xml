@@ -183,4 +183,19 @@
     <string name="update_required_title">업데이트 필요</string>
     <string name="update_required_message">새로운 버전이 있습니다.\n앱을 업데이트해 주세요.</string>
     <string name="update_button">업데이트</string>
+
+    <!-- 단위 포맷. 숫자는 인자로 받아서 화면이 그릴 때 로케일에 맞게 포맷된다 (UiTextFormat.kt) -->
+    <string name="format_degree_decimal">%1$.1f°</string>
+    <string name="format_degree_int">%1$d°</string>
+    <string name="format_mm">%1$.1fmm</string>
+    <string name="format_mps">%1$.1fm/s</string>
+    <string name="format_microgram_per_m3">%1$dμg/m³</string>
+    <string name="format_ppm">%1$.3fppm</string>
+    <string name="format_decimal">%1$.1f</string>
+
+    <!-- 새 날씨 화면 (v2) -->
+    <string name="weather_v2_grade">등급 %1$d</string>
+    <string name="weather_v2_error_forecast">날씨 예보를 불러오지 못했어요</string>
+    <string name="weather_v2_error_air">공기질을 불러오지 못했어요</string>
+    <string name="weather_v2_notice_mid_unavailable">일부 중기 예보를 불러오지 못했어요</string>
 </resources>

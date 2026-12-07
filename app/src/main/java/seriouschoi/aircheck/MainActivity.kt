@@ -58,7 +58,7 @@ class MainActivity : ComponentActivity() {
 
                 NavHost(
                     navController = navController,
-                    startDestination = WeatherRoute.Main
+                    startDestination = WeatherRoute.DevMain
                 ) {
                     weatherScreen(navController = navController)
                 }

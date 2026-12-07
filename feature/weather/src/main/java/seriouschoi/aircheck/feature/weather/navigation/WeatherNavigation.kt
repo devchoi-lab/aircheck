@@ -15,6 +15,7 @@ import seriouschoi.aircheck.feature.weather.ui.locationpicker.LocationPickerView
 import seriouschoi.aircheck.feature.weather.ui.weather.WeatherScreen
 import seriouschoi.aircheck.feature.weather.ui.weather.WeatherViewModel
 import seriouschoi.aircheck.feature.weather.ui.calendar.CalendarScreen
+import seriouschoi.aircheck.feature.weather.ui.v2.weather.WeatherPage
 
 /** 날씨 피처 네비게이션 그래프 */
 fun NavGraphBuilder.weatherScreen(
@@ -31,6 +32,10 @@ fun NavGraphBuilder.weatherScreen(
             onManageLocations = { navController.navigate(WeatherRoute.LocationManage) },
             onCalendarClick = { navController.navigate(WeatherRoute.Calendar) }
         )
+    }
+
+    composable<WeatherRoute.DevMain> {
+        WeatherPage(lat = WeatherRoute.DevMain.LAT, lng = WeatherRoute.DevMain.LNG)
     }
 
     composable<WeatherRoute.LocationPicker> {
