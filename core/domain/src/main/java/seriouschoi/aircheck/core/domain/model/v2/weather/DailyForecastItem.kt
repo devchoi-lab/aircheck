@@ -20,7 +20,7 @@ sealed interface DailyForecastItem {
     val pmPrecipProb: Int?
 }
 
-/** 단기예보에서 온 일별 예보 */
+/** 단기예보에서 온 일별 예보. 하루를 다 덮지 못한 날은 최저/최고기온이 중기기온예보 값일 수 있다. */
 data class ShortDailyForecastItem(
     override val date: LocalDate,
     /** 최저기온 (℃) */

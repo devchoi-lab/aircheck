@@ -11,7 +11,7 @@ data class WeatherForecast(
     val current: CurrentWeatherInfo,
     /** 시간별 예보 */
     val hourly: List<HourlyForecastItem>,
-    /** 일별 예보 (날짜순). 날짜마다 단기와 중기 중 하나를 쓴다. 중기를 못 가져오면 단기가 주는 날짜까지만 있다 */
+    /** 일별 예보 (날짜순). 단기를 우선하고, 단기에 없는 날짜는 중기를 쓴다. 중기를 못 가져오면 단기가 주는 날짜까지만 있다 */
     val daily: List<DailyForecastItem>,
     /** 가져오지 못한 부분. 비어 있으면 모두 가져온 것 */
     val errors: List<ForecastError>,

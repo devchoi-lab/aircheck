@@ -16,6 +16,7 @@ import seriouschoi.aircheck.core.domain.model.v2.api.forecast.MidTaForecastDay
 import seriouschoi.aircheck.core.domain.model.v2.api.forecast.ShortForecast
 import seriouschoi.aircheck.core.domain.model.v2.weather.ForecastError
 import seriouschoi.aircheck.core.domain.model.v2.weather.MidDailyForecastItem
+import seriouschoi.aircheck.core.domain.model.v2.weather.ShortDailyForecastItem
 import seriouschoi.aircheck.core.domain.repository.ForecastRepository
 import java.time.Instant
 import java.time.LocalDate
@@ -107,25 +108,28 @@ class GetWeatherForecastUseCaseTest {
     }
 
     @Test
-    fun `단기가 반쪽이고 중기가 둘 다 있으면 그 날은 중기를 쓴다`() = runTest {
+    fun `단기가 반쪽이면 기온만 중기기온 값을 쓴다`() = runTest {
         repository.result = Result.success(
             kma(midLand = midLand(day1), midTa = midTa(day1), shortIsPartial = true)
         )
 
         val forecast = useCase(37.5, 127.0).getOrThrow()
 
-        assertEquals(listOf(midAmPrecipProb), forecast.daily.map { it.amPrecipProb })
+        val day1Item = forecast.daily.single() as ShortDailyForecastItem
+        assertEquals(listOf(5.0, 12.0), listOf(day1Item.minTemp, day1Item.maxTemp)) // 중기기온
+        assertEquals(shortAmPrecipProb, day1Item.amPrecipProb) // 나머지는 단기
     }
 
     @Test
-    fun `단기가 반쪽이어도 중기가 한쪽만 있으면 단기를 쓴다`() = runTest {
+    fun `단기가 반쪽이어도 중기기온이 없으면 단기 기온을 쓴다`() = runTest {
         repository.result = Result.success(
             kma(midLand = midLand(day1), midTa = null, shortIsPartial = true)
         )
 
         val forecast = useCase(37.5, 127.0).getOrThrow()
 
-        assertEquals(listOf(shortAmPrecipProb), forecast.daily.map { it.amPrecipProb })
+        val day1Item = forecast.daily.single() as ShortDailyForecastItem
+        assertEquals(listOf(10.0, 20.0), listOf(day1Item.minTemp, day1Item.maxTemp))
     }
 
     @Test
