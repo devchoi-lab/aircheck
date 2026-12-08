@@ -57,6 +57,8 @@ data class DailyForecastDto(
     val pmSky: String? = null,
     val amPrecipitationType: String? = null,
     val pmPrecipitationType: String? = null,
+    /** 하루 전체를 덮지 못한 날인지. 기본값을 두지 않는다 (없으면 온전한 날로 잘못 읽는다) */
+    val isPartial: Boolean,
 )
 
 @Serializable

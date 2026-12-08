@@ -16,6 +16,7 @@ import seriouschoi.aircheck.core.domain.model.v2.api.forecast.MidTaForecastDay
 import seriouschoi.aircheck.core.domain.model.v2.api.forecast.ShortForecast
 import seriouschoi.aircheck.core.domain.model.v2.weather.ForecastError
 import seriouschoi.aircheck.core.domain.model.v2.weather.MidDailyForecastItem
+import seriouschoi.aircheck.core.domain.model.v2.weather.ShortDailyForecastItem
 import seriouschoi.aircheck.core.domain.repository.ForecastRepository
 import java.time.Instant
 import java.time.LocalDate
@@ -107,6 +108,31 @@ class GetWeatherForecastUseCaseTest {
     }
 
     @Test
+    fun `단기가 반쪽이면 기온만 중기기온 값을 쓴다`() = runTest {
+        repository.result = Result.success(
+            kma(midLand = midLand(day1), midTa = midTa(day1), shortIsPartial = true)
+        )
+
+        val forecast = useCase(37.5, 127.0).getOrThrow()
+
+        val day1Item = forecast.daily.single() as ShortDailyForecastItem
+        assertEquals(listOf(5.0, 12.0), listOf(day1Item.minTemp, day1Item.maxTemp)) // 중기기온
+        assertEquals(shortAmPrecipProb, day1Item.amPrecipProb) // 나머지는 단기
+    }
+
+    @Test
+    fun `단기가 반쪽이어도 중기기온이 없으면 단기 기온을 쓴다`() = runTest {
+        repository.result = Result.success(
+            kma(midLand = midLand(day1), midTa = null, shortIsPartial = true)
+        )
+
+        val forecast = useCase(37.5, 127.0).getOrThrow()
+
+        val day1Item = forecast.daily.single() as ShortDailyForecastItem
+        assertEquals(listOf(10.0, 20.0), listOf(day1Item.minTemp, day1Item.maxTemp))
+    }
+
+    @Test
     fun `단기예보가 없으면 실패한다`() = runTest {
         repository.result = Result.success(
             KmaWeather(
@@ -128,7 +154,11 @@ class GetWeatherForecastUseCaseTest {
     }
 
     /** 단기예보는 항상 day1 하루치(오전 강수확률 [shortAmPrecipProb])를 준다 */
-    private fun kma(midLand: MidLandForecast?, midTa: MidTaForecast?) = KmaWeather(
+    private fun kma(
+        midLand: MidLandForecast?,
+        midTa: MidTaForecast?,
+        shortIsPartial: Boolean = false,
+    ) = KmaWeather(
         shortForecast = ShortForecast(
             current = CurrentWeather(
                 temperature = 20.0,
@@ -152,6 +182,7 @@ class GetWeatherForecastUseCaseTest {
                     pmSky = null,
                     amPrecipitationType = null,
                     pmPrecipitationType = null,
+                    isPartial = shortIsPartial,
                 ),
             ),
         ),

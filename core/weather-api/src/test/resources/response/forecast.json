@@ -30,7 +30,8 @@
         "amSky": "CLEAR",
         "pmSky": "OVERCAST",
         "amPrecipitationType": "NONE",
-        "pmPrecipitationType": "RAIN"
+        "pmPrecipitationType": "RAIN",
+        "isPartial": true
       }
     ]
   },

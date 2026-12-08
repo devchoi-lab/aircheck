@@ -20,7 +20,7 @@ sealed interface DailyForecastItem {
     val pmPrecipProb: Int?
 }
 
-/** 3일 이내 일별 예보 (단기예보) */
+/** 단기예보에서 온 일별 예보. 하루를 다 덮지 못한 날은 최저/최고기온이 중기기온예보 값일 수 있다. */
 data class ShortDailyForecastItem(
     override val date: LocalDate,
     /** 최저기온 (℃) */
@@ -39,7 +39,7 @@ data class ShortDailyForecastItem(
     val pmPrecipitationType: PrecipitationType?,
 ) : DailyForecastItem
 
-/** 3일 후 일별 예보 (중기육상예보 + 중기기온예보). 8~10일은 강수확률이 오전·오후 같은 값이다. */
+/** 중기예보(육상 + 기온)에서 온 일별 예보. 8~10일은 강수확률이 오전·오후 같은 값이다. */
 data class MidDailyForecastItem(
     override val date: LocalDate,
     /** 최저기온 (℃, 중기기온예보) */

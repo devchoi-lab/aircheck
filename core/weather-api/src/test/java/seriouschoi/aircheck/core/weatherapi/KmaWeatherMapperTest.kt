@@ -24,6 +24,7 @@ class KmaWeatherMapperTest {
         assertEquals(Instant.parse("2026-12-01T03:00:00Z"), short.hourlyForecast[0].time)
         assertEquals(SkyCondition.MOSTLY_CLOUDY, short.hourlyForecast[0].sky)
         assertEquals(LocalDate.of(2026, 12, 1), short.dailyForecast[0].date)
+        assertEquals(true, short.dailyForecast[0].isPartial)
         assertEquals(MidLandWeatherType.OVERCAST_RAIN, weather.midLandForecast!!.days[0].pmWeather!!.type)
         assertNull(weather.midTaForecast)
     }

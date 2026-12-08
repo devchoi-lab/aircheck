@@ -73,6 +73,7 @@ private fun DailyForecastDto.toDomain() = DailyForecast(
     pmSky = pmSky?.let { SkyCondition.valueOf(it) },
     amPrecipitationType = amPrecipitationType?.let { PrecipitationType.valueOf(it) },
     pmPrecipitationType = pmPrecipitationType?.let { PrecipitationType.valueOf(it) },
+    isPartial = isPartial,
 )
 
 private fun MidLandForecastDayDto.toDomain() = MidLandForecastDay(
