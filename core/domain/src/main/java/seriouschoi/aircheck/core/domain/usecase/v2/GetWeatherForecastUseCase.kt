@@ -22,11 +22,16 @@ class ShortForecastMissingException : IllegalStateException("단기예보가 없
 /**
  * 한 지역의 날씨 예보 조회 UseCase.
  *
- * - 단기예보가 없으면 실패한다 (현재 날씨, 시간별, 단기 일별이 모두 단기예보에서 온다)
- * - 중기예보(육상, 기온)는 일부 또는 전부 없어도 성공으로 돌려주고, 못 가져온 것을 [WeatherForecast.errors]에 담는다
- * - 일별은 날짜순이다. 같은 날짜는 단기를 우선하되, 단기가 반쪽([DailyForecast.isPartial])이고
- *   중기의 육상과 기온이 둘 다 있으면 그 날 전체를 중기로 쓴다
- * - 시간별은 시간순으로 정렬해서 돌려준다
+ * 단기예보 없음: Result.failure (현재 날씨, 시간별, 단기 일별이 모두 단기예보에서 옴)
+ * 중기예보(육상, 기온) 일부 또는 둘 다 없음: Result.success, 없는 것은 [WeatherForecast.errors]에 담음
+ *
+ * 일별 예보 (날짜순, 하루 단위로 한쪽을 선택)
+ * - 기본은 단기
+ * - 단기에 없는 날짜는 중기 (한쪽만 있어도 사용)
+ * - 단기가 불완전([DailyForecast.isPartial])한 날은 중기가 완전하면 중기, 아니면 단기
+ * - 중기가 완전하다: 그 날짜가 육상과 기온에 모두 있음
+ *
+ * 시간별 예보는 시간순
  */
 class GetWeatherForecastUseCase @Inject constructor(
     private val repository: ForecastRepository,
