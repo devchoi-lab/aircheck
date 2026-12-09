@@ -9,7 +9,7 @@ import java.time.Instant
  * - pm10/pm25 값이 메인 측정소에 없으면 서버가 주변 측정소 값을 쓰고, `pm10Station`/`pm25Station`에 그 측정소를 담는다
  * - 가스류 단위는 ppm, 미세먼지는 μg/m³
  */
-data class AirQuality(
+data class AirQualityApiResult(
     /** 메인 측정소 이름 */
     val stationName: String,
     /** 시도명 */

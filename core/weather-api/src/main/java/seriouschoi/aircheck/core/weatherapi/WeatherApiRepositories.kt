@@ -1,7 +1,7 @@
 package seriouschoi.aircheck.core.weatherapi
 
-import seriouschoi.aircheck.core.domain.model.v2.api.air.AirQuality
-import seriouschoi.aircheck.core.domain.model.v2.api.forecast.KmaWeather
+import seriouschoi.aircheck.core.domain.model.v2.api.air.AirQualityApiResult
+import seriouschoi.aircheck.core.domain.model.v2.api.forecast.KmaWeatherApiResult
 import seriouschoi.aircheck.core.domain.repository.AirMeasurementRepository
 import seriouschoi.aircheck.core.domain.repository.ForecastRepository
 import seriouschoi.aircheck.core.domain.util.suspendRunCatching
@@ -12,7 +12,7 @@ import javax.inject.Singleton
 class ForecastRepositoryImpl @Inject constructor(
     private val api: WeatherApi,
 ) : ForecastRepository {
-    override suspend fun fetch(lat: Double, lng: Double): Result<KmaWeather> =
+    override suspend fun fetch(lat: Double, lng: Double): Result<KmaWeatherApiResult> =
         suspendRunCatching { api.getForecast(lat, lng).toDomain() }
 }
 
@@ -20,6 +20,6 @@ class ForecastRepositoryImpl @Inject constructor(
 class AirMeasurementRepositoryImpl @Inject constructor(
     private val api: WeatherApi,
 ) : AirMeasurementRepository {
-    override suspend fun fetch(lat: Double, lng: Double): Result<AirQuality> =
+    override suspend fun fetch(lat: Double, lng: Double): Result<AirQualityApiResult> =
         suspendRunCatching { api.getAirQuality(lat, lng).toDomain() }
 }

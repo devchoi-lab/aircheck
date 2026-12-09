@@ -1,6 +1,6 @@
 package seriouschoi.aircheck.core.weatherapi
 
-import seriouschoi.aircheck.core.domain.model.v2.api.air.AirQuality
+import seriouschoi.aircheck.core.domain.model.v2.api.air.AirQualityApiResult
 import seriouschoi.aircheck.core.domain.model.v2.api.air.MeasurementFlag
 import seriouschoi.aircheck.core.weatherapi.dto.AirQualityDto
 import java.time.Instant
@@ -10,7 +10,7 @@ import java.time.Instant
  * 시각·플래그 문자열을 읽을 수 없으면 예외를 던진다 (기본값으로 채우지 않음).
  */
 
-internal fun AirQualityDto.toDomain() = AirQuality(
+internal fun AirQualityDto.toDomain() = AirQualityApiResult(
     stationName = stationName,
     sidoName = sidoName,
     dataTime = Instant.parse(dataTime),

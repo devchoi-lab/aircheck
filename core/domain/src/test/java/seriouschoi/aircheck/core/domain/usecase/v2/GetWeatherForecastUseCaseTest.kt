@@ -5,15 +5,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import seriouschoi.aircheck.core.domain.model.v2.api.forecast.CurrentWeather
-import seriouschoi.aircheck.core.domain.model.v2.api.forecast.DailyForecast
-import seriouschoi.aircheck.core.domain.model.v2.api.forecast.HourlyForecast
-import seriouschoi.aircheck.core.domain.model.v2.api.forecast.KmaWeather
-import seriouschoi.aircheck.core.domain.model.v2.api.forecast.MidLandForecast
-import seriouschoi.aircheck.core.domain.model.v2.api.forecast.MidLandForecastDay
-import seriouschoi.aircheck.core.domain.model.v2.api.forecast.MidTaForecast
-import seriouschoi.aircheck.core.domain.model.v2.api.forecast.MidTaForecastDay
-import seriouschoi.aircheck.core.domain.model.v2.api.forecast.ShortForecast
+import seriouschoi.aircheck.core.domain.model.v2.api.forecast.KmaWeatherApiResult
+import seriouschoi.aircheck.core.domain.model.v2.api.forecast.MidLandForecastApiResult
+import seriouschoi.aircheck.core.domain.model.v2.api.forecast.MidTaForecastApiResult
+import seriouschoi.aircheck.core.domain.model.v2.api.forecast.ShortForecastApiResult
 import seriouschoi.aircheck.core.domain.model.v2.weather.ForecastError
 import seriouschoi.aircheck.core.domain.model.v2.weather.MidDailyForecastItem
 import seriouschoi.aircheck.core.domain.model.v2.weather.ShortDailyForecastItem
@@ -135,7 +130,7 @@ class GetWeatherForecastUseCaseTest {
     @Test
     fun `단기예보가 없으면 실패한다`() = runTest {
         repository.result = Result.success(
-            KmaWeather(
+            KmaWeatherApiResult(
                 shortForecast = null,
                 midLandForecast = midLand(day4),
                 midTaForecast = midTa(day4),
@@ -148,19 +143,19 @@ class GetWeatherForecastUseCaseTest {
     }
 
     private class FakeForecastRepository : ForecastRepository {
-        var result: Result<KmaWeather> = Result.failure(IllegalStateException("not set"))
+        var result: Result<KmaWeatherApiResult> = Result.failure(IllegalStateException("not set"))
 
-        override suspend fun fetch(lat: Double, lng: Double): Result<KmaWeather> = result
+        override suspend fun fetch(lat: Double, lng: Double): Result<KmaWeatherApiResult> = result
     }
 
     /** 단기예보는 항상 day1 하루치(오전 강수확률 [shortAmPrecipProb])를 준다 */
     private fun kma(
-        midLand: MidLandForecast?,
-        midTa: MidTaForecast?,
+        midLand: MidLandForecastApiResult?,
+        midTa: MidTaForecastApiResult?,
         shortIsPartial: Boolean = false,
-    ) = KmaWeather(
-        shortForecast = ShortForecast(
-            current = CurrentWeather(
+    ) = KmaWeatherApiResult(
+        shortForecast = ShortForecastApiResult(
+            current = ShortForecastApiResult.Current(
                 temperature = 20.0,
                 feelsLike = 19.0,
                 precipitation = 0.0,
@@ -172,7 +167,7 @@ class GetWeatherForecastUseCaseTest {
             // 서버 순서와 상관없이 시간순으로 나오는지 보려고 일부러 뒤집어 둔다
             hourlyForecast = listOf(hourly(hour2), hourly(hour1)),
             dailyForecast = listOf(
-                DailyForecast(
+                ShortForecastApiResult.Daily(
                     date = day1,
                     minTemp = 10.0,
                     maxTemp = 20.0,
@@ -190,7 +185,7 @@ class GetWeatherForecastUseCaseTest {
         midTaForecast = midTa,
     )
 
-    private fun hourly(time: Instant) = HourlyForecast(
+    private fun hourly(time: Instant) = ShortForecastApiResult.Hourly(
         time = time,
         temperature = 20.0,
         feelsLike = null,
@@ -201,9 +196,9 @@ class GetWeatherForecastUseCaseTest {
     )
 
     /** 중기육상예보: [date] 하루치(오전 강수확률 [midAmPrecipProb]) */
-    private fun midLand(date: LocalDate) = MidLandForecast(
+    private fun midLand(date: LocalDate) = MidLandForecastApiResult(
         days = listOf(
-            MidLandForecastDay(
+            MidLandForecastApiResult.Day(
                 date = date,
                 amPrecipProb = midAmPrecipProb,
                 pmPrecipProb = 40,
@@ -214,9 +209,9 @@ class GetWeatherForecastUseCaseTest {
     )
 
     /** 중기기온예보: [date] 하루치 */
-    private fun midTa(date: LocalDate) = MidTaForecast(
+    private fun midTa(date: LocalDate) = MidTaForecastApiResult(
         days = listOf(
-            MidTaForecastDay(date = date, minTemp = 5, maxTemp = 12),
+            MidTaForecastApiResult.Day(date = date, minTemp = 5, maxTemp = 12),
         ),
     )
 }
