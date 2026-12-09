@@ -1,11 +1,8 @@
 package seriouschoi.aircheck.core.domain.usecase.v2
 
-import seriouschoi.aircheck.core.domain.model.v2.api.forecast.DailyForecast
-import seriouschoi.aircheck.core.domain.model.v2.api.forecast.MidLandForecast
-import seriouschoi.aircheck.core.domain.model.v2.api.forecast.MidLandForecastDay
-import seriouschoi.aircheck.core.domain.model.v2.api.forecast.MidTaForecast
-import seriouschoi.aircheck.core.domain.model.v2.api.forecast.MidTaForecastDay
-import seriouschoi.aircheck.core.domain.model.v2.api.forecast.ShortForecast
+import seriouschoi.aircheck.core.domain.model.v2.api.forecast.MidLandForecastApiResult
+import seriouschoi.aircheck.core.domain.model.v2.api.forecast.MidTaForecastApiResult
+import seriouschoi.aircheck.core.domain.model.v2.api.forecast.ShortForecastApiResult
 import seriouschoi.aircheck.core.domain.model.v2.weather.CurrentWeatherInfo
 import seriouschoi.aircheck.core.domain.model.v2.weather.DailyForecastItem
 import seriouschoi.aircheck.core.domain.model.v2.weather.ForecastError
@@ -29,7 +26,7 @@ class ShortForecastMissingException : IllegalStateException("단기예보가 없
  * 일별 예보 (날짜순)
  * - 기본은 단기
  * - 단기에 없는 날짜는 중기 (한쪽만 있어도 사용)
- * - 단기가 불완전([DailyForecast.isPartial])한 날은 단기를 쓰되, 최저/최고기온은 중기기온 값
+ * - 단기가 불완전([ShortForecastApiResult.Daily.isPartial])한 날은 단기를 쓰되, 최저/최고기온은 중기기온 값
  * - 불완전한 날에 중기기온이 없으면(오늘) 단기 그대로. 남은 시간의 최저/최고기온이다
  * - 불완전한 날의 비어 있는 오전/오후 날씨는 중기로 채우지 않는다
  *
@@ -47,9 +44,9 @@ class GetWeatherForecastUseCase @Inject constructor(
 }
 
 private fun toWeatherForecast(
-    short: ShortForecast,
-    midLand: MidLandForecast?,
-    midTa: MidTaForecast?,
+    short: ShortForecastApiResult,
+    midLand: MidLandForecastApiResult?,
+    midTa: MidTaForecastApiResult?,
 ): WeatherForecast {
     val errors = buildList {
         if (midLand == null) add(ForecastError.MID_LAND_UNAVAILABLE)
@@ -86,9 +83,9 @@ private fun toWeatherForecast(
 
 /** 날짜마다 일별 항목 하나를 만든다. 규칙은 [GetWeatherForecastUseCase] 참고. */
 private fun toDaily(
-    short: ShortForecast,
-    midLand: MidLandForecast?,
-    midTa: MidTaForecast?,
+    short: ShortForecastApiResult,
+    midLand: MidLandForecastApiResult?,
+    midTa: MidTaForecastApiResult?,
 ): List<DailyForecastItem> {
     val shortByDate = short.dailyForecast.associateBy { it.date }
     val midByDate = toMidDaily(midLand, midTa).associateBy { it.date }
@@ -109,7 +106,7 @@ private fun toDaily(
     }
 }
 
-private fun DailyForecast.toItem() = ShortDailyForecastItem(
+private fun ShortForecastApiResult.Daily.toItem() = ShortDailyForecastItem(
     date = date,
     minTemp = minTemp,
     maxTemp = maxTemp,
@@ -122,10 +119,10 @@ private fun DailyForecast.toItem() = ShortDailyForecastItem(
 )
 
 /** 중기육상예보(날씨, 강수확률)와 중기기온예보(기온)를 날짜로 맞춘다. 한쪽에만 있는 날짜는 없는 값을 null로 둔다. */
-private fun toMidDaily(midLand: MidLandForecast?, midTa: MidTaForecast?): List<MidDailyForecastItem> {
-    val landByDate: Map<LocalDate, MidLandForecastDay> =
+private fun toMidDaily(midLand: MidLandForecastApiResult?, midTa: MidTaForecastApiResult?): List<MidDailyForecastItem> {
+    val landByDate: Map<LocalDate, MidLandForecastApiResult.Day> =
         midLand?.days.orEmpty().associateBy { it.date }
-    val taByDate: Map<LocalDate, MidTaForecastDay> =
+    val taByDate: Map<LocalDate, MidTaForecastApiResult.Day> =
         midTa?.days.orEmpty().associateBy { it.date }
 
     return (landByDate.keys + taByDate.keys).sorted().map { date ->

@@ -1,17 +1,11 @@
 package seriouschoi.aircheck.core.weatherapi
 
-import seriouschoi.aircheck.core.domain.model.v2.api.forecast.CurrentWeather
-import seriouschoi.aircheck.core.domain.model.v2.api.forecast.DailyForecast
-import seriouschoi.aircheck.core.domain.model.v2.api.forecast.HourlyForecast
-import seriouschoi.aircheck.core.domain.model.v2.api.forecast.KmaWeather
-import seriouschoi.aircheck.core.domain.model.v2.api.forecast.MidLandForecast
-import seriouschoi.aircheck.core.domain.model.v2.api.forecast.MidLandForecastDay
-import seriouschoi.aircheck.core.domain.model.v2.api.forecast.MidLandWeather
+import seriouschoi.aircheck.core.domain.model.v2.api.forecast.KmaWeatherApiResult
+import seriouschoi.aircheck.core.domain.model.v2.api.forecast.MidLandForecastApiResult
 import seriouschoi.aircheck.core.domain.model.v2.api.forecast.MidLandWeatherType
-import seriouschoi.aircheck.core.domain.model.v2.api.forecast.MidTaForecast
-import seriouschoi.aircheck.core.domain.model.v2.api.forecast.MidTaForecastDay
+import seriouschoi.aircheck.core.domain.model.v2.api.forecast.MidTaForecastApiResult
 import seriouschoi.aircheck.core.domain.model.v2.api.forecast.PrecipitationType
-import seriouschoi.aircheck.core.domain.model.v2.api.forecast.ShortForecast
+import seriouschoi.aircheck.core.domain.model.v2.api.forecast.ShortForecastApiResult
 import seriouschoi.aircheck.core.domain.model.v2.api.forecast.SkyCondition
 import seriouschoi.aircheck.core.weatherapi.dto.CurrentWeatherDto
 import seriouschoi.aircheck.core.weatherapi.dto.DailyForecastDto
@@ -29,21 +23,21 @@ import java.time.LocalDate
  * 서버 enum에 없는 이름이 오면 서버·앱 계약이 어긋난 것이므로 실패로 드러낸다.
  */
 
-internal fun KmaWeatherDto.toDomain() = KmaWeather(
+internal fun KmaWeatherDto.toDomain() = KmaWeatherApiResult(
     shortForecast = shortForecast?.toDomain(),
-    midLandForecast = midLandForecast?.let { dto -> MidLandForecast(dto.days.map { it.toDomain() }) },
+    midLandForecast = midLandForecast?.let { dto -> MidLandForecastApiResult(dto.days.map { it.toDomain() }) },
     midTaForecast = midTaForecast?.let { dto ->
-        MidTaForecast(dto.days.map { MidTaForecastDay(LocalDate.parse(it.date), it.minTemp, it.maxTemp) })
+        MidTaForecastApiResult(dto.days.map { MidTaForecastApiResult.Day(LocalDate.parse(it.date), it.minTemp, it.maxTemp) })
     },
 )
 
-private fun ShortForecastDto.toDomain() = ShortForecast(
+private fun ShortForecastDto.toDomain() = ShortForecastApiResult(
     current = current.toDomain(),
     hourlyForecast = hourlyForecast.map { it.toDomain() },
     dailyForecast = dailyForecast.map { it.toDomain() },
 )
 
-private fun CurrentWeatherDto.toDomain() = CurrentWeather(
+private fun CurrentWeatherDto.toDomain() = ShortForecastApiResult.Current(
     temperature = temperature,
     feelsLike = feelsLike,
     precipitation = precipitation,
@@ -53,7 +47,7 @@ private fun CurrentWeatherDto.toDomain() = CurrentWeather(
     precipitationType = precipitationType?.let { PrecipitationType.valueOf(it) },
 )
 
-private fun HourlyForecastDto.toDomain() = HourlyForecast(
+private fun HourlyForecastDto.toDomain() = ShortForecastApiResult.Hourly(
     time = Instant.parse(time),
     temperature = temperature,
     feelsLike = feelsLike,
@@ -63,7 +57,7 @@ private fun HourlyForecastDto.toDomain() = HourlyForecast(
     precipitationType = precipitationType?.let { PrecipitationType.valueOf(it) },
 )
 
-private fun DailyForecastDto.toDomain() = DailyForecast(
+private fun DailyForecastDto.toDomain() = ShortForecastApiResult.Daily(
     date = LocalDate.parse(date),
     minTemp = minTemp,
     maxTemp = maxTemp,
@@ -76,7 +70,7 @@ private fun DailyForecastDto.toDomain() = DailyForecast(
     isPartial = isPartial,
 )
 
-private fun MidLandForecastDayDto.toDomain() = MidLandForecastDay(
+private fun MidLandForecastDayDto.toDomain() = MidLandForecastApiResult.Day(
     date = LocalDate.parse(date),
     amPrecipProb = amPrecipProb,
     pmPrecipProb = pmPrecipProb,
@@ -84,7 +78,7 @@ private fun MidLandForecastDayDto.toDomain() = MidLandForecastDay(
     pmWeather = pmWeather?.toDomain(),
 )
 
-private fun MidLandWeatherDto.toDomain() = MidLandWeather(
+private fun MidLandWeatherDto.toDomain() = MidLandForecastApiResult.Weather(
     type = MidLandWeatherType.valueOf(type),
     text = text,
 )

@@ -15,11 +15,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import seriouschoi.aircheck.core.domain.model.v2.api.air.AirQuality
+import seriouschoi.aircheck.core.domain.model.v2.api.air.AirQualityApiResult
 import seriouschoi.aircheck.core.domain.model.v2.api.air.MeasurementFlag
-import seriouschoi.aircheck.core.domain.model.v2.api.forecast.CurrentWeather
-import seriouschoi.aircheck.core.domain.model.v2.api.forecast.KmaWeather
-import seriouschoi.aircheck.core.domain.model.v2.api.forecast.ShortForecast
+import seriouschoi.aircheck.core.domain.model.v2.api.forecast.ShortForecastApiResult
+import seriouschoi.aircheck.core.domain.model.v2.api.forecast.KmaWeatherApiResult
 import seriouschoi.aircheck.core.domain.repository.AirMeasurementRepository
 import seriouschoi.aircheck.core.domain.repository.ForecastRepository
 import seriouschoi.aircheck.core.resource.UiText
@@ -130,9 +129,9 @@ class WeatherPageViewModelTest {
 
     private class FakeForecastRepository : ForecastRepository {
         var calls = 0
-        var result: Result<KmaWeather> = Result.success(kmaWeather())
+        var result: Result<KmaWeatherApiResult> = Result.success(kmaWeather())
 
-        override suspend fun fetch(lat: Double, lng: Double): Result<KmaWeather> {
+        override suspend fun fetch(lat: Double, lng: Double): Result<KmaWeatherApiResult> {
             calls++
             return result
         }
@@ -140,12 +139,12 @@ class WeatherPageViewModelTest {
 
     private class FakeAirRepository : AirMeasurementRepository {
         var calls = 0
-        var result: Result<AirQuality> = Result.success(airQuality())
+        var result: Result<AirQualityApiResult> = Result.success(airQuality())
 
         /** 정하면 완료될 때까지 응답하지 않는다 */
         var gate: CompletableDeferred<Unit>? = null
 
-        override suspend fun fetch(lat: Double, lng: Double): Result<AirQuality> {
+        override suspend fun fetch(lat: Double, lng: Double): Result<AirQualityApiResult> {
             calls++
             val response = result // 요청한 시점의 응답
             gate?.await()
@@ -154,9 +153,9 @@ class WeatherPageViewModelTest {
     }
 }
 
-private fun kmaWeather() = KmaWeather(
-    shortForecast = ShortForecast(
-        current = CurrentWeather(
+private fun kmaWeather() = KmaWeatherApiResult(
+    shortForecast = ShortForecastApiResult(
+        current = ShortForecastApiResult.Current(
             temperature = 20.0,
             feelsLike = 19.0,
             precipitation = 0.0,
@@ -172,7 +171,7 @@ private fun kmaWeather() = KmaWeather(
     midTaForecast = null,
 )
 
-private fun airQuality(stationName: String = "중구") = AirQuality(
+private fun airQuality(stationName: String = "중구") = AirQualityApiResult(
     stationName = stationName,
     sidoName = "서울",
     dataTime = Instant.parse("2026-12-01T00:00:00Z"),

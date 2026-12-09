@@ -1,6 +1,6 @@
 package seriouschoi.aircheck.core.domain.usecase.v2
 
-import seriouschoi.aircheck.core.domain.model.v2.api.air.AirQuality
+import seriouschoi.aircheck.core.domain.model.v2.api.air.AirQualityApiResult
 import seriouschoi.aircheck.core.domain.model.v2.weather.AirQualityInfo
 import seriouschoi.aircheck.core.domain.model.v2.weather.GasMeasurement
 import seriouschoi.aircheck.core.domain.model.v2.weather.ParticulateMeasurement
@@ -15,7 +15,7 @@ class GetAirQualityUseCase @Inject constructor(
         repository.fetch(lat, lng).map { it.toAirQualityInfo() }
 }
 
-private fun AirQuality.toAirQualityInfo() = AirQualityInfo(
+private fun AirQualityApiResult.toAirQualityInfo() = AirQualityInfo(
     measuredAt = dataTime,
     mainStation = stationName,
     pm10 = ParticulateMeasurement(value = pm10, station = pm10Station, grade = pm10GradeAirKorea),
