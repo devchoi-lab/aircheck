@@ -18,10 +18,10 @@ class GetAirQualityUseCase @Inject constructor(
 private fun AirQualityApiResult.toAirQualityInfo() = AirQualityInfo(
     measuredAt = dataTime,
     mainStation = stationName,
-    pm10 = ParticulateMeasurement(value = pm10, station = pm10Station, grade = pm10GradeAirKorea),
-    pm25 = ParticulateMeasurement(value = pm25, station = pm25Station, grade = pm25GradeAirKorea),
-    so2 = GasMeasurement(value = so2, grade = so2GradeAirKorea),
-    co = GasMeasurement(value = co, grade = coGradeAirKorea),
-    o3 = GasMeasurement(value = o3, grade = o3GradeAirKorea),
-    no2 = GasMeasurement(value = no2, grade = no2GradeAirKorea),
+    pm10 = ParticulateMeasurement(value = pm10, station = pm10Station, grade = pm10Grade),
+    pm25 = ParticulateMeasurement(value = pm25, station = pm25Station, grade = pm25Grade),
+    so2 = GasMeasurement(value = so2, grade = so2Grade),
+    co = GasMeasurement(value = co, grade = coGrade),
+    o3 = GasMeasurement(value = o3, grade = o3Grade),
+    no2 = GasMeasurement(value = no2, grade = no2Grade),
 )

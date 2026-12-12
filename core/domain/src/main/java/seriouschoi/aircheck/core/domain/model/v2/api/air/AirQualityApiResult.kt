@@ -5,7 +5,7 @@ import java.time.Instant
 /**
  * 서버 `/api/v1/weather/air` 응답. 서버 모델(AirQuality) 구조를 그대로 옮긴다.
  *
- * - `*GradeAirKorea`: 에어코리아 1시간 등급 (1:좋음/2:보통/3:나쁨/4:매우나쁨). WHO 등급은 앱에서 계산한다
+ * - `*Grade`: 에어코리아 1시간 등급 (1:좋음/2:보통/3:나쁨/4:매우나쁨)
  * - pm10/pm25 값이 메인 측정소에 없으면 서버가 주변 측정소 값을 쓰고, `pm10Station`/`pm25Station`에 그 측정소를 담는다
  * - 가스류 단위는 ppm, 미세먼지는 μg/m³
  */
@@ -21,7 +21,7 @@ data class AirQualityApiResult(
     /** PM10을 측정한 측정소. 메인 측정소에 값이 없으면 주변 측정소 */
     val pm10Station: String,
     /** PM10 에어코리아 1시간 등급 (1:좋음/2:보통/3:나쁨/4:매우나쁨) */
-    val pm10GradeAirKorea: Int?,
+    val pm10Grade: Int?,
     /** PM10 측정기기 상태 */
     val pm10Flag: MeasurementFlag,
     /** 초미세먼지(PM2.5) 농도 (μg/m³) */
@@ -29,7 +29,7 @@ data class AirQualityApiResult(
     /** PM2.5를 측정한 측정소. 메인 측정소에 값이 없으면 주변 측정소 */
     val pm25Station: String,
     /** PM2.5 에어코리아 1시간 등급 (1:좋음/2:보통/3:나쁨/4:매우나쁨) */
-    val pm25GradeAirKorea: Int?,
+    val pm25Grade: Int?,
     /** PM2.5 측정기기 상태 */
     val pm25Flag: MeasurementFlag,
     /** 통합대기환경지수(CAI) 값 */
@@ -39,25 +39,25 @@ data class AirQualityApiResult(
     /** 아황산가스(SO2) 농도 (ppm) */
     val so2: Double?,
     /** SO2 에어코리아 등급 (1:좋음/2:보통/3:나쁨/4:매우나쁨) */
-    val so2GradeAirKorea: Int?,
+    val so2Grade: Int?,
     /** SO2 측정기기 상태 */
     val so2Flag: MeasurementFlag,
     /** 일산화탄소(CO) 농도 (ppm) */
     val co: Double?,
     /** CO 에어코리아 등급 (1:좋음/2:보통/3:나쁨/4:매우나쁨) */
-    val coGradeAirKorea: Int?,
+    val coGrade: Int?,
     /** CO 측정기기 상태 */
     val coFlag: MeasurementFlag,
     /** 오존(O3) 농도 (ppm) */
     val o3: Double?,
     /** O3 에어코리아 등급 (1:좋음/2:보통/3:나쁨/4:매우나쁨) */
-    val o3GradeAirKorea: Int?,
+    val o3Grade: Int?,
     /** O3 측정기기 상태 */
     val o3Flag: MeasurementFlag,
     /** 이산화질소(NO2) 농도 (ppm) */
     val no2: Double?,
     /** NO2 에어코리아 등급 (1:좋음/2:보통/3:나쁨/4:매우나쁨) */
-    val no2GradeAirKorea: Int?,
+    val no2Grade: Int?,
     /** NO2 측정기기 상태 */
     val no2Flag: MeasurementFlag,
 )
