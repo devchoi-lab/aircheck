@@ -96,6 +96,7 @@ data class VersionCheckResponse(
 
 interface AircheckApi {
 
+    @Deprecated("서버에서 제거됨 (서버 #193). 대체: api/v1/weather/summary")
     @OptIn(InternalSerializationApi::class)
     @GET("api/v1/weather")
     suspend fun getWeather(
@@ -103,6 +104,7 @@ interface AircheckApi {
         @Query("lng") lng: Double
     ): AircheckWeatherResponse
 
+    @Deprecated("서버에서 제거됨 (서버 #193). 대체: api/v1/weather/summary")
     @OptIn(InternalSerializationApi::class)
     @POST("api/v1/weather/batch")
     suspend fun getBatchWeather(
