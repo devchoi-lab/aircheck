@@ -12,7 +12,7 @@ retrofit-kotlinx-serialization = "1.0.0"
 kotlinx-serialization = "1.7.3"
 kotlinx-coroutines = "1.10.2"
 hilt = "2.59.2"
-ksp = "2.3.2"
+ksp = "2.3.4"
 javax-inject = "1"
 google-services = "4.4.2"
 work = "2.10.0"
@@ -69,7 +69,6 @@ turbine = { module = "app.cash.turbine:turbine", version = "1.2.0" }
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }

@@ -4,7 +4,6 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
@@ -73,35 +72,31 @@ android {
         create("prod") { dimension = "environment" }
     }
 
-    // 빌드 파일명에 버전정보 + 날짜시간 추가
-    val buildTime = SimpleDateFormat("yyyyMMdd-HHmm").format(Date())
-    val vCode = defaultConfig.versionCode
-    val vName = defaultConfig.versionName
-    
-    // APK 파일명
-    applicationVariants.all {
-        val variant = this
-        outputs.all {
-            val output = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
-            output.outputFileName = "aircheck-${variant.flavorName}-${variant.buildType.name}-${vCode}-${vName}-${buildTime}.apk"
-        }
-    }
-    
-    // AAB 파일명 (base.archivesName)
-    base.archivesName.set("aircheck-${vCode}-${vName}-${buildTime}")
-
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-    kotlinOptions {
-        jvmTarget = "17"
     }
     buildFeatures { 
         compose = true
         buildConfig = true
     }
 }
+
+// 빌드 파일명에 버전정보 + 날짜시간 추가
+val buildTime = SimpleDateFormat("yyyyMMdd-HHmm").format(Date())
+val vCode = android.defaultConfig.versionCode
+val vName = android.defaultConfig.versionName
+
+// APK 파일명
+androidComponents {
+    onVariants { variant ->
+        val name = "aircheck-${variant.flavorName}-${variant.buildType}-$vCode-$vName-$buildTime.apk"
+        variant.outputs.forEach { it.outputFileName.set(name) }
+    }
+}
+
+// AAB 파일명 (base.archivesName)
+base.archivesName.set("aircheck-$vCode-$vName-$buildTime")
 
 dependencies {
     implementation(project(":core:config"))
