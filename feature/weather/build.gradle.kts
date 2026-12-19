@@ -27,6 +27,7 @@ dependencies {
     api(project(":core:resource"))
     implementation(project(":core:domain"))
     implementation(project(":core:ui"))
+    implementation(project(":core:designsystem"))
     
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)

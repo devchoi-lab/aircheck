@@ -45,6 +45,9 @@ fun Double?.toDecimalText(): UiText = toText(R.string.format_decimal)
 /** 시(hour). 예: 15시, 3 PM (로케일이 정한다). [zone]이 null이면 기기 시간대 */
 fun Instant.toHourText(zone: ZoneId? = null): UiText = UiText.DateTime(this, zone, "j")
 
+/** 24시간제 시(hour). 예: 15시. 폭이 좁은 곳에 쓴다. [zone]이 null이면 기기 시간대 */
+fun Instant.toHour24Text(zone: ZoneId? = null): UiText = UiText.DateTime(this, zone, "H")
+
 /** 날짜와 시각. 예: 12/6 15:30 */
 fun Instant.toDateTimeText(zone: ZoneId? = null): UiText = UiText.DateTime(this, zone, "Mdjm")
 
@@ -56,3 +59,7 @@ fun Instant.toDateTimeText(zone: ZoneId? = null): UiText = UiText.DateTime(this,
  */
 fun LocalDate.toDateText(): UiText =
     UiText.DateTime(atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC, "Md")
+
+/** 요일. 예: 목. 시간대는 [toDateText]와 같은 이유로 UTC를 쓴다. */
+fun LocalDate.toDayOfWeekText(): UiText =
+    UiText.DateTime(atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC, "E")
