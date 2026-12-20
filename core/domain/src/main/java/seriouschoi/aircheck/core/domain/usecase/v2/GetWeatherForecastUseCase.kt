@@ -32,6 +32,7 @@ class ShortForecastMissingException : IllegalStateException("단기예보가 없
  *
  * 시간별 예보는 시간순
  */
+@Deprecated("호출하는 API가 서버에서 제거됨 (서버 #193). 대체: GetWeatherSummaryUseCase")
 class GetWeatherForecastUseCase @Inject constructor(
     private val repository: ForecastRepository,
 ) {

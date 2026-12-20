@@ -1,0 +1,33 @@
+{
+  "locationName": "명동",
+  "current": {
+    "observedAt": "2026-12-21T03:00:00Z",
+    "condition": "MOSTLY_CLOUDY",
+    "temperature": 3.2,
+    "feelsLike": null
+  },
+  "airQuality": {
+    "worst": { "pollutant": "PM25", "value": 38.0, "grade": 3 },
+    "measurements": [
+      { "pollutant": "PM25", "value": 38.0, "grade": 3 },
+      { "pollutant": "PM10", "value": 62.0, "grade": 2 },
+      { "pollutant": "O3", "value": 0.021, "grade": 1 },
+      { "pollutant": "NO2", "value": 0.035, "grade": 2 },
+      { "pollutant": "SO2", "value": null, "grade": null },
+      { "pollutant": "CO", "value": 0.5, "grade": 1 }
+    ]
+  },
+  "hourly": [
+    { "time": "2026-12-21T03:00:00Z", "condition": "RAIN_SNOW", "temperature": 3.0, "feelsLike": -1.2 }
+  ],
+  "daily": [
+    {
+      "date": "2026-12-21",
+      "condition": "SNOW",
+      "precipitationProbability": 70,
+      "minTemperature": -4.0,
+      "maxTemperature": 6.0
+    }
+  ],
+  "errors": []
+}

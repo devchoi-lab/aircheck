@@ -8,6 +8,7 @@ import seriouschoi.aircheck.core.domain.repository.AirMeasurementRepository
 import javax.inject.Inject
 
 /** 한 지역의 공기질 조회 UseCase. 예보와 별개 API라서 따로 실패한다. */
+@Deprecated("호출하는 API의 응답 구조가 바뀌어 실패함 (서버 #211). 대체: GetWeatherSummaryUseCase")
 class GetAirQualityUseCase @Inject constructor(
     private val repository: AirMeasurementRepository,
 ) {
