@@ -29,8 +29,9 @@ jobs:
       - name: Run Lint
         run: ./gradlew lintDebug :app:lintDevDebug
 
+      # core:domain은 순수 Kotlin 모듈이라 태스크 이름이 test다. 따로 적지 않으면 조용히 빠진다
       - name: Run Unit Tests
-        run: ./gradlew testDebugUnitTest :app:testDevDebugUnitTest
+        run: ./gradlew testDebugUnitTest :app:testDevDebugUnitTest :core:domain:test
 
       # 호스티드 리눅스 러너에서 에뮬레이터 하드웨어 가속(KVM) 사용
       - name: Enable KVM
