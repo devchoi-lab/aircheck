@@ -1,4 +1,4 @@
-package seriouschoi.aircheck.core.designsystem.icon
+package seriouschoi.aircheck.core.designsystem.theme
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,40 +12,47 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
-import seriouschoi.aircheck.core.designsystem.theme.AcSpacing
-import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
+import seriouschoi.aircheck.core.designsystem.icon.AcIcon
+import seriouschoi.aircheck.core.designsystem.icon.AcScaledIcon
 
 /**
  * 정보성 아이콘 크기 단계. [AcScaledIcon]과 함께 쓴다.
  *
  * sp라 글자 크기 설정을 따라 커진다. 고정 크기 아이콘(dp)은 여기 넣지 않는다.
- * enum이라 단계를 추가하면 아래 Preview에 자동으로 나온다.
+ * [AcTheme.iconSize]로만 꺼내 쓰도록 생성자를 막아 둔다.
  */
-enum class AcIconSize(val sp: TextUnit) {
+class AcIconSize internal constructor() {
     /** 작은 글자 옆 (일별 강수확률, 시간별 체감) */
-    Small(14.sp),
+    val small: TextUnit = 14.sp
 
     /** 본문·제목 글자 옆 (위치, 상단 체감) */
-    Medium(18.sp),
+    val medium: TextUnit = 18.sp
 
     /** 단독으로 뜻을 전하는 아이콘 (시간별·일별 날씨) */
-    Large(24.sp),
+    val large: TextUnit = 24.sp
 }
 
+/** 목록은 직접 적는다. 단계를 추가하면 여기에도 넣는다. */
 @Preview(name = "아이콘 크기 100%")
 @Preview(name = "아이콘 크기 200%", fontScale = 2f)
 @Composable
 private fun AcIconSizePreview() = AcThemePreview {
+    val iconSize = AcTheme.iconSize
+    val steps = listOf(
+        "small" to iconSize.small,
+        "medium" to iconSize.medium,
+        "large" to iconSize.large,
+    )
     Column(
-        Modifier.padding(AcSpacing.Large.dp),
-        verticalArrangement = Arrangement.spacedBy(AcSpacing.Small.dp),
+        Modifier.padding(AcTheme.spacing.large),
+        verticalArrangement = Arrangement.spacedBy(AcTheme.spacing.small),
     ) {
-        AcIconSize.entries.forEach { size ->
+        steps.forEach { (name, size) ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                AcScaledIcon(AcIcon.Clear.vector, contentDescription = null, size = size.sp)
+                AcScaledIcon(AcIcon.Clear.vector, contentDescription = null, size = size)
                 Text(
-                    "${size.name} ${size.sp.value.toInt()}sp",
-                    Modifier.padding(start = AcSpacing.Small.dp),
+                    "$name ${size.value.toInt()}sp",
+                    Modifier.padding(start = AcTheme.spacing.small),
                     style = MaterialTheme.typography.labelMedium,
                 )
             }

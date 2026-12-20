@@ -35,8 +35,8 @@ enum class AirGradeColor(val color: Color, val onColor: Color) {
 @Composable
 private fun AirGradeColorPreview() = AcThemePreview {
     Column(
-        Modifier.padding(AcSpacing.Large.dp),
-        verticalArrangement = Arrangement.spacedBy(AcSpacing.Small.dp),
+        Modifier.padding(AcTheme.spacing.large),
+        verticalArrangement = Arrangement.spacedBy(AcTheme.spacing.small),
     ) {
         AirGradeColor.entries.forEach { grade ->
             Surface(
@@ -46,7 +46,7 @@ private fun AirGradeColorPreview() = AcThemePreview {
             ) {
                 Text(
                     grade.name,
-                    Modifier.padding(AcSpacing.Medium.dp),
+                    Modifier.padding(AcTheme.spacing.medium),
                     style = MaterialTheme.typography.titleMedium,
                 )
             }

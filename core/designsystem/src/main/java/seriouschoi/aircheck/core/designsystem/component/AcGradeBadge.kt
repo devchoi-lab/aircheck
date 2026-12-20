@@ -11,7 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
-import seriouschoi.aircheck.core.designsystem.theme.AcSpacing
+import seriouschoi.aircheck.core.designsystem.theme.AcTheme
 import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
 import seriouschoi.aircheck.core.designsystem.theme.AirGradeColor
 
@@ -40,8 +40,8 @@ fun AcGradeBadge(
         Text(
             text,
             modifier = Modifier.padding(
-                horizontal = if (large) AcSpacing.Large.dp else AcSpacing.Medium.dp,
-                vertical = if (large) AcSpacing.Small.dp else AcSpacing.ExtraSmall.dp,
+                horizontal = if (large) AcTheme.spacing.large else AcTheme.spacing.medium,
+                vertical = if (large) AcTheme.spacing.small else AcTheme.spacing.extraSmall,
             ),
             style = if (large) {
                 MaterialTheme.typography.titleMedium
@@ -57,8 +57,8 @@ fun AcGradeBadge(
 @Composable
 private fun AcGradeBadgePreview() = AcThemePreview {
     Column(
-        Modifier.padding(AcSpacing.Large.dp),
-        verticalArrangement = Arrangement.spacedBy(AcSpacing.Small.dp),
+        Modifier.padding(AcTheme.spacing.large),
+        verticalArrangement = Arrangement.spacedBy(AcTheme.spacing.small),
     ) {
         AcGradeBadge("공기 나쁨", AirGradeColor.Bad, size = AcGradeBadgeSize.Large)
         AcGradeBadge("좋음", AirGradeColor.Good)

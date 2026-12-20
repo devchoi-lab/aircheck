@@ -21,7 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import seriouschoi.aircheck.core.designsystem.theme.AcSpacing
+import seriouschoi.aircheck.core.designsystem.theme.AcTheme
 import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
 import seriouschoi.aircheck.core.resource.R
 import seriouschoi.aircheck.core.resource.UiText
@@ -68,12 +68,12 @@ internal fun ErrorBanner(
     Card(
         modifier
             .fillMaxWidth()
-            .padding(horizontal = AcSpacing.ScreenHorizontal.dp),
+            .padding(horizontal = AcTheme.spacing.screenHorizontal),
     ) {
         Row(
             modifier = Modifier.padding(
-                horizontal = AcSpacing.Large.dp,
-                vertical = AcSpacing.ExtraSmall.dp,
+                horizontal = AcTheme.spacing.large,
+                vertical = AcTheme.spacing.extraSmall,
             ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -100,7 +100,7 @@ internal fun EmptyNotice(message: String, modifier: Modifier = Modifier) {
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = EmptyNoticeMinHeight)
-                .padding(AcSpacing.Large.dp),
+                .padding(AcTheme.spacing.large),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -117,10 +117,10 @@ private fun CenteredColumn(modifier: Modifier, content: @Composable () -> Unit) 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(AcSpacing.ScreenHorizontal.dp),
+            .padding(AcTheme.spacing.screenHorizontal),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(
-            AcSpacing.Large.dp,
+            AcTheme.spacing.large,
             Alignment.CenterVertically,
         ),
     ) {

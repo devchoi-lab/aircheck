@@ -19,11 +19,9 @@ import androidx.compose.ui.unit.dp
 import seriouschoi.aircheck.core.designsystem.component.AcGradeBadge
 import seriouschoi.aircheck.core.designsystem.component.AcGradeBadgeSize
 import seriouschoi.aircheck.core.designsystem.icon.AcIcon
-import seriouschoi.aircheck.core.designsystem.icon.AcIconSize
 import seriouschoi.aircheck.core.designsystem.icon.AcScaledIcon
-import seriouschoi.aircheck.core.designsystem.theme.AcSpacing
+import seriouschoi.aircheck.core.designsystem.theme.AcTheme
 import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
-import seriouschoi.aircheck.core.designsystem.theme.AcTypography
 import seriouschoi.aircheck.core.resource.R
 import seriouschoi.aircheck.core.resource.UiText
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.CurrentState
@@ -42,19 +40,19 @@ internal fun CurrentSection(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = AcSpacing.ScreenHorizontal.dp),
+            .padding(horizontal = AcTheme.spacing.screenHorizontal),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             AcScaledIcon(
                 AcIcon.Location.vector,
                 contentDescription = null,
-                size = AcIconSize.Medium.sp,
+                size = AcTheme.iconSize.medium,
             )
-            Spacer(Modifier.width(AcSpacing.ExtraSmall.dp))
+            Spacer(Modifier.width(AcTheme.spacing.extraSmall))
             Text(locationName.asString(), style = MaterialTheme.typography.titleMedium)
         }
-        Spacer(Modifier.size(AcSpacing.Large.dp))
+        Spacer(Modifier.size(AcTheme.spacing.large))
         // 바로 아래에 이름이 글자로 있어 아이콘은 읽지 않는다
         Icon(
             current.condition.icon.vector,
@@ -66,9 +64,9 @@ internal fun CurrentSection(
             style = MaterialTheme.typography.titleMedium,
         )
         // 화면의 대표 숫자
-        Text(current.temperature.asString(), style = AcTypography.Hero.style)
+        Text(current.temperature.asString(), style = AcTheme.typography.hero)
         current.feelsLike?.let { FeelsLikeWithLabel(it) }
-        Spacer(Modifier.size(AcSpacing.Small.dp))
+        Spacer(Modifier.size(AcTheme.spacing.small))
         Text(
             stringResource(
                 R.string.weather_summary_max_min,
@@ -78,7 +76,7 @@ internal fun CurrentSection(
             style = MaterialTheme.typography.bodyLarge,
         )
         current.airGrade?.let {
-            Spacer(Modifier.size(AcSpacing.Large.dp))
+            Spacer(Modifier.size(AcTheme.spacing.large))
             AcGradeBadge(
                 stringResource(R.string.weather_summary_air_grade, stringResource(it.label)),
                 it.color,
@@ -95,7 +93,7 @@ private fun FeelsLikeWithLabel(value: UiText) {
         AcScaledIcon(
             AcIcon.FeelsLike.vector,
             contentDescription = null,
-            size = AcIconSize.Medium.sp,
+            size = AcTheme.iconSize.medium,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(

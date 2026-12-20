@@ -16,11 +16,12 @@ import androidx.compose.ui.unit.sp
  * Material 글자 단계(MaterialTheme.typography)에 없는 글자 스타일.
  *
  * 제목·본문 등은 Material 단계를 그대로 쓰고, 여기에는 그보다 큰 것만 둔다.
- * 다른 토큰과 같이 enum으로 두고, 아래 Preview에서 Material 단계와 함께 본다.
+ * 아래 Preview에서 Material 단계와 함께 본다.
+ * [AcTheme.typography]로만 꺼내 쓰도록 생성자를 막아 둔다.
  */
-enum class AcTypography(val style: TextStyle) {
+class AcTypography internal constructor() {
     /** 화면의 대표 숫자 (현재 기온). Material 최대(displayLarge 57sp)보다 크게, 얇게. */
-    Hero(TextStyle(fontSize = 88.sp, fontWeight = FontWeight.Light)),
+    val hero: TextStyle = TextStyle(fontSize = 88.sp, fontWeight = FontWeight.Light)
 }
 
 /** 앱에서 쓰는 글자 단계 전체. 글자를 키웠을 때 너무 작은 단계가 없는지 본다. */
@@ -31,7 +32,8 @@ private fun AcTypographyPreview() = AcThemePreview {
     // Material 글자 단계 15개. Material3 체계에서 고정이라 손으로 적어도 관리할 필요가 없다.
     // 값은 MaterialTheme.typography에서 읽으므로 AcTheme에서 바꾸면 자동으로 따라온다.
     val t = MaterialTheme.typography
-    val styles = AcTypography.entries.map { it.name to it.style } + listOf(
+    val styles = listOf(
+        "hero" to AcTheme.typography.hero,
         "displayLarge" to t.displayLarge,
         "displayMedium" to t.displayMedium,
         "displaySmall" to t.displaySmall,
@@ -49,8 +51,8 @@ private fun AcTypographyPreview() = AcThemePreview {
         "labelSmall" to t.labelSmall,
     )
     Column(
-        Modifier.padding(AcSpacing.Large.dp),
-        verticalArrangement = Arrangement.spacedBy(AcSpacing.Small.dp),
+        Modifier.padding(AcTheme.spacing.large),
+        verticalArrangement = Arrangement.spacedBy(AcTheme.spacing.small),
     ) {
         styles.forEach { (name, style) ->
             Text("$name ${style.fontSize.value.toInt()}sp 23°", style = style)
