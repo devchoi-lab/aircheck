@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.reflect.KProperty1
 
 /**
  * 여백 단계 (디자인 토큰). 화면은 여백에 숫자 대신 이 이름을 쓴다.
@@ -28,24 +29,14 @@ import androidx.compose.ui.unit.dp
  * [AcTheme.spacing]으로만 꺼내 쓰도록 생성자를 막아 둔다.
  */
 class AcSpacing internal constructor() {
-    val extraSmall: Dp = SpacingStep.ExtraSmall.dp
-    val small: Dp = SpacingStep.Small.dp
-    val medium: Dp = SpacingStep.Medium.dp
-    val large: Dp = SpacingStep.Large.dp
-    val extraLarge: Dp = SpacingStep.ExtraLarge.dp
+    val extraSmall: Dp = 4.dp
+    val small: Dp = 8.dp
+    val medium: Dp = 12.dp
+    val large: Dp = 16.dp
+    val extraLarge: Dp = 24.dp
 
     /** 화면 좌우 여백 */
-    val screenHorizontal: Dp = SpacingStep.ScreenHorizontal.dp
-}
-
-/** 단계별 값. enum이라 단계를 추가하면 아래 Preview에 자동으로 나온다. */
-private enum class SpacingStep(val dp: Dp) {
-    ExtraSmall(4.dp),
-    Small(8.dp),
-    Medium(12.dp),
-    Large(16.dp),
-    ExtraLarge(24.dp),
-    ScreenHorizontal(24.dp),
+    val screenHorizontal: Dp = 24.dp
 }
 
 @Preview(name = "여백 단계")
@@ -55,21 +46,31 @@ private fun AcSpacingPreview() = AcThemePreview {
         Modifier.padding(AcTheme.spacing.large),
         verticalArrangement = Arrangement.spacedBy(AcTheme.spacing.small),
     ) {
-        SpacingStep.entries.forEach { step ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "${step.name} ${step.dp.value.toInt()}dp",
-                    Modifier.width(SPACING_LABEL_WIDTH),
-                    style = MaterialTheme.typography.labelMedium,
-                )
-                Box(
-                    Modifier
-                        .width(step.dp)
-                        .height(AcTheme.spacing.large)
-                        .background(MaterialTheme.colorScheme.primary),
-                )
-            }
-        }
+        AcSpacingItem(AcSpacing::extraSmall)
+        AcSpacingItem(AcSpacing::small)
+        AcSpacingItem(AcSpacing::medium)
+        AcSpacingItem(AcSpacing::large)
+        AcSpacingItem(AcSpacing::extraLarge)
+        AcSpacingItem(AcSpacing::screenHorizontal)
+    }
+}
+
+/** 이름과 값을 한 번에 얻으려고 속성 자체를 받는다. */
+@Composable
+private fun AcSpacingItem(property: KProperty1<AcSpacing, Dp>) {
+    val size = property.get(AcTheme.spacing)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            "${property.name} ${size.value.toInt()}dp",
+            Modifier.width(SPACING_LABEL_WIDTH),
+            style = MaterialTheme.typography.labelMedium,
+        )
+        Box(
+            Modifier
+                .width(size)
+                .height(AcTheme.spacing.large)
+                .background(MaterialTheme.colorScheme.primary),
+        )
     }
 }
 

@@ -5,12 +5,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
+import kotlin.reflect.KProperty1
 
 /**
  * Material 글자 단계(MaterialTheme.typography)에 없는 글자 스타일.
@@ -21,12 +23,7 @@ import androidx.compose.ui.unit.sp
  */
 class AcTypography internal constructor() {
     /** 화면의 대표 숫자 (현재 기온). Material 최대(displayLarge 57sp)보다 크게, 얇게. */
-    val hero: TextStyle = TypographyStep.Hero.style
-}
-
-/** 단계별 값. enum이라 단계를 추가하면 아래 Preview에 자동으로 나온다. */
-private enum class TypographyStep(val style: TextStyle) {
-    Hero(TextStyle(fontSize = 88.sp, fontWeight = FontWeight.Light)),
+    val hero: TextStyle = TextStyle(fontSize = 88.sp, fontWeight = FontWeight.Light)
 }
 
 /** 앱에서 쓰는 글자 단계 전체. 글자를 키웠을 때 너무 작은 단계가 없는지 본다. */
@@ -34,32 +31,42 @@ private enum class TypographyStep(val style: TextStyle) {
 @Preview(name = "글자 단계 200%", fontScale = 2f, heightDp = 2400)
 @Composable
 private fun AcTypographyPreview() = AcThemePreview {
-    // Material 글자 단계 15개. Material3 체계에서 고정이라 손으로 적어도 관리할 필요가 없다.
-    // 값은 MaterialTheme.typography에서 읽으므로 AcTheme에서 바꾸면 자동으로 따라온다.
-    val t = MaterialTheme.typography
-    val styles = TypographyStep.entries.map { it.name to it.style } + listOf(
-        "displayLarge" to t.displayLarge,
-        "displayMedium" to t.displayMedium,
-        "displaySmall" to t.displaySmall,
-        "headlineLarge" to t.headlineLarge,
-        "headlineMedium" to t.headlineMedium,
-        "headlineSmall" to t.headlineSmall,
-        "titleLarge" to t.titleLarge,
-        "titleMedium" to t.titleMedium,
-        "titleSmall" to t.titleSmall,
-        "bodyLarge" to t.bodyLarge,
-        "bodyMedium" to t.bodyMedium,
-        "bodySmall" to t.bodySmall,
-        "labelLarge" to t.labelLarge,
-        "labelMedium" to t.labelMedium,
-        "labelSmall" to t.labelSmall,
-    )
     Column(
         Modifier.padding(AcTheme.spacing.large),
         verticalArrangement = Arrangement.spacedBy(AcTheme.spacing.small),
     ) {
-        styles.forEach { (name, style) ->
-            Text("$name ${style.fontSize.value.toInt()}sp 23°", style = style)
-        }
+        AcTypographyItem(AcTypography::hero)
+
+        // Material 글자 단계 15개. 값은 MaterialTheme.typography에서 읽으므로
+        // AcTheme에서 바꾸면 자동으로 따라온다.
+        MaterialTypographyItem(Typography::displayLarge)
+        MaterialTypographyItem(Typography::displayMedium)
+        MaterialTypographyItem(Typography::displaySmall)
+        MaterialTypographyItem(Typography::headlineLarge)
+        MaterialTypographyItem(Typography::headlineMedium)
+        MaterialTypographyItem(Typography::headlineSmall)
+        MaterialTypographyItem(Typography::titleLarge)
+        MaterialTypographyItem(Typography::titleMedium)
+        MaterialTypographyItem(Typography::titleSmall)
+        MaterialTypographyItem(Typography::bodyLarge)
+        MaterialTypographyItem(Typography::bodyMedium)
+        MaterialTypographyItem(Typography::bodySmall)
+        MaterialTypographyItem(Typography::labelLarge)
+        MaterialTypographyItem(Typography::labelMedium)
+        MaterialTypographyItem(Typography::labelSmall)
     }
+}
+
+/** 이름과 값을 한 번에 얻으려고 속성 자체를 받는다. */
+@Composable
+private fun AcTypographyItem(property: KProperty1<AcTypography, TextStyle>) =
+    TypographyItem(property.name, property.get(AcTheme.typography))
+
+@Composable
+private fun MaterialTypographyItem(property: KProperty1<Typography, TextStyle>) =
+    TypographyItem(property.name, property.get(MaterialTheme.typography))
+
+@Composable
+private fun TypographyItem(name: String, style: TextStyle) {
+    Text("$name ${style.fontSize.value.toInt()}sp 23°", style = style)
 }
