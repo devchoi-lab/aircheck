@@ -21,7 +21,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import seriouschoi.aircheck.core.designsystem.theme.AcSpacing
 import seriouschoi.aircheck.core.designsystem.theme.AcTheme
 import seriouschoi.aircheck.core.resource.R
 import seriouschoi.aircheck.core.resource.UiText
@@ -100,10 +99,10 @@ private fun WeatherSummaryContent(
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
-                top = AcSpacing.ExtraLarge.dp,
-                bottom = insets.calculateBottomPadding() + AcSpacing.ExtraLarge.dp,
+                top = AcTheme.spacing.extraLarge,
+                bottom = insets.calculateBottomPadding() + AcTheme.spacing.extraLarge,
             ),
-            verticalArrangement = Arrangement.spacedBy(AcSpacing.ExtraLarge.dp),
+            verticalArrangement = Arrangement.spacedBy(AcTheme.spacing.extraLarge),
         ) {
             if (error != null) item { ErrorBanner(error, onRetry) }
             item { CurrentSection(content.locationName, content.current) }

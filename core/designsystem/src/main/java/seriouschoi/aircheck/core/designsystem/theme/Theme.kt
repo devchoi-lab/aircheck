@@ -24,6 +24,21 @@ fun AcTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = DarkNavyColors, content = content)
 }
 
+/**
+ * Material에 없어서 직접 정한 값. `AcTheme.spacing.small`처럼 꺼내 쓴다.
+ *
+ * MaterialTheme의 확장 속성으로 넣지 않은 이유: 코드만 보고 Material 기본값(MaterialTheme.*)과
+ * 우리가 정한 값(AcTheme.*)을 구분하기 위해서다.
+ *
+ * 테마가 하나라 값이 바뀔 일이 없어 CompositionLocal 없이 고정값으로 둔다.
+ * 등급 색 [AirGradeColor]는 크기 값이 아니라 등급마다 고르는 색이라 여기 넣지 않는다.
+ */
+object AcTheme {
+    val spacing: AcSpacing = AcSpacing()
+    val iconSize: AcIconSize = AcIconSize()
+    val typography: AcTypography = AcTypography()
+}
+
 private val NavyBackground = Color(0xFF101828)
 
 private val DarkNavyColors = darkColorScheme(

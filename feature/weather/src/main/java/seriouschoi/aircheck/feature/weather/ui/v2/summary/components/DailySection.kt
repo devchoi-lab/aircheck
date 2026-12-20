@@ -18,9 +18,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import seriouschoi.aircheck.core.designsystem.icon.AcIcon
-import seriouschoi.aircheck.core.designsystem.icon.AcIconSize
 import seriouschoi.aircheck.core.designsystem.icon.AcScaledIcon
-import seriouschoi.aircheck.core.designsystem.theme.AcSpacing
+import seriouschoi.aircheck.core.designsystem.theme.AcTheme
 import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
 import seriouschoi.aircheck.core.resource.R
 import seriouschoi.aircheck.core.resource.UiText
@@ -34,8 +33,8 @@ private val DayColumnMinWidth = 64.dp
 @Composable
 internal fun DailySection(daily: List<DailyState>, modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier.padding(horizontal = AcSpacing.ScreenHorizontal.dp),
-        verticalArrangement = Arrangement.spacedBy(AcSpacing.ExtraLarge.dp),
+        modifier = modifier.padding(horizontal = AcTheme.spacing.screenHorizontal),
+        verticalArrangement = Arrangement.spacedBy(AcTheme.spacing.extraLarge),
     ) {
         Text(
             stringResource(R.string.weather_summary_daily_title),
@@ -62,13 +61,13 @@ private fun DailyRow(day: DailyState) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Spacer(Modifier.width(AcSpacing.Small.dp))
+        Spacer(Modifier.width(AcTheme.spacing.small))
         AcScaledIcon(
             day.condition.icon.vector,
             contentDescription = stringResource(day.condition.label),
-            size = AcIconSize.Large.sp,
+            size = AcTheme.iconSize.large,
         )
-        Spacer(Modifier.width(AcSpacing.Small.dp))
+        Spacer(Modifier.width(AcTheme.spacing.small))
         // 글자를 크게 키워 한 줄에 다 안 들어가면 기온이 다음 줄로 내려간다
         FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.SpaceBetween) {
             // 강수확률이 없어도 빈 Row를 둬서 기온이 오른쪽 끝에 붙게 한다
@@ -101,7 +100,7 @@ private fun PrecipitationProbability(value: UiText) {
     AcScaledIcon(
         AcIcon.Precipitation.vector,
         contentDescription = stringResource(R.string.label_precipitation_prob),
-        size = AcIconSize.Small.sp,
+        size = AcTheme.iconSize.small,
         tint = MaterialTheme.colorScheme.primary,
     )
     Text(

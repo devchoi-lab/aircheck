@@ -28,11 +28,8 @@ import androidx.compose.ui.unit.dp
 import seriouschoi.aircheck.core.designsystem.component.AcGradeBadge
 import seriouschoi.aircheck.core.designsystem.component.AcGradeBadgeSize
 import seriouschoi.aircheck.core.designsystem.icon.AcIcon
-import seriouschoi.aircheck.core.designsystem.icon.AcIconSize
 import seriouschoi.aircheck.core.designsystem.icon.AcScaledIcon
-import seriouschoi.aircheck.core.designsystem.theme.AcSpacing
 import seriouschoi.aircheck.core.designsystem.theme.AcTheme
-import seriouschoi.aircheck.core.designsystem.theme.AcTypography
 import seriouschoi.aircheck.core.designsystem.theme.AirGradeColor
 
 /**
@@ -51,15 +48,15 @@ internal fun WeatherSampleScreen() {
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(vertical = AcSpacing.ExtraLarge.dp),
-            verticalArrangement = Arrangement.spacedBy(AcSpacing.ExtraLarge.dp),
+            contentPadding = PaddingValues(vertical = AcTheme.spacing.extraLarge),
+            verticalArrangement = Arrangement.spacedBy(AcTheme.spacing.extraLarge),
         ) {
             item { CurrentSection(SampleCurrent) }
             item { HourlySection(SampleHourly) }
             item {
                 Text(
                     "10일 예보",
-                    Modifier.padding(horizontal = AcSpacing.ScreenHorizontal.dp),
+                    Modifier.padding(horizontal = AcTheme.spacing.screenHorizontal),
                     style = MaterialTheme.typography.titleMedium,
                 )
             }
@@ -79,19 +76,19 @@ private fun CurrentSection(current: SampleCurrentWeather) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = AcSpacing.ScreenHorizontal.dp),
+            .padding(horizontal = AcTheme.spacing.screenHorizontal),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             AcScaledIcon(
                 AcIcon.Location.vector,
                 contentDescription = null,
-                size = AcIconSize.Medium.sp,
+                size = AcTheme.iconSize.medium,
             )
-            Spacer(Modifier.width(AcSpacing.ExtraSmall.dp))
+            Spacer(Modifier.width(AcTheme.spacing.extraSmall))
             Text(current.location, style = MaterialTheme.typography.titleMedium)
         }
-        Spacer(Modifier.size(AcSpacing.Large.dp))
+        Spacer(Modifier.size(AcTheme.spacing.large))
         Icon(
             current.condition.icon.vector,
             contentDescription = current.condition.label,
@@ -99,15 +96,15 @@ private fun CurrentSection(current: SampleCurrentWeather) {
         )
         Text(current.condition.label, style = MaterialTheme.typography.titleMedium)
         // 화면의 대표 숫자
-        Text("${current.temperature}°", style = AcTypography.Hero.style)
+        Text("${current.temperature}°", style = AcTheme.typography.hero)
         // 체감온도가 없으면 줄째 숨긴다
         current.feelsLike?.let { FeelsLike(it, withLabel = true) }
-        Spacer(Modifier.size(AcSpacing.Small.dp))
+        Spacer(Modifier.size(AcTheme.spacing.small))
         Text(
             "최고 ${current.max}° / 최저 ${current.min}°",
             style = MaterialTheme.typography.bodyLarge,
         )
-        Spacer(Modifier.size(AcSpacing.Large.dp))
+        Spacer(Modifier.size(AcTheme.spacing.large))
         AcGradeBadge(
             "공기 ${current.airGrade.label}",
             current.airGrade.color,
@@ -124,7 +121,7 @@ private fun FeelsLike(value: Int?, withLabel: Boolean) {
         AcScaledIcon(
             AcIcon.FeelsLike.vector,
             contentDescription = "체감온도",
-            size = if (withLabel) AcIconSize.Medium.sp else AcIconSize.Small.sp,
+            size = if (withLabel) AcTheme.iconSize.medium else AcTheme.iconSize.small,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
@@ -152,13 +149,13 @@ private fun HourlySection(hourly: List<SampleHourlyWeather>) {
     Column {
         Text(
             "시간별 예보",
-            Modifier.padding(horizontal = AcSpacing.ScreenHorizontal.dp),
+            Modifier.padding(horizontal = AcTheme.spacing.screenHorizontal),
             style = MaterialTheme.typography.titleMedium,
         )
-        Spacer(Modifier.size(AcSpacing.Small.dp))
+        Spacer(Modifier.size(AcTheme.spacing.small))
         LazyRow(
-            contentPadding = PaddingValues(horizontal = AcSpacing.ScreenHorizontal.dp),
-            horizontalArrangement = Arrangement.spacedBy(AcSpacing.Small.dp),
+            contentPadding = PaddingValues(horizontal = AcTheme.spacing.screenHorizontal),
+            horizontalArrangement = Arrangement.spacedBy(AcTheme.spacing.small),
         ) {
             items(hourly) { HourlyItem(it) }
         }
@@ -169,15 +166,15 @@ private fun HourlySection(hourly: List<SampleHourlyWeather>) {
 private fun HourlyItem(hour: SampleHourlyWeather) {
     Card {
         Column(
-            modifier = Modifier.padding(AcSpacing.Medium.dp),
+            modifier = Modifier.padding(AcTheme.spacing.medium),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(AcSpacing.Small.dp),
+            verticalArrangement = Arrangement.spacedBy(AcTheme.spacing.small),
         ) {
             Text("${hour.hour}시", style = MaterialTheme.typography.labelMedium)
             AcScaledIcon(
                 hour.condition.icon.vector,
                 contentDescription = hour.condition.label,
-                size = AcIconSize.Large.sp,
+                size = AcTheme.iconSize.large,
             )
             Text("${hour.temperature}°", style = MaterialTheme.typography.titleMedium)
             FeelsLike(hour.feelsLike, withLabel = false)
@@ -194,7 +191,7 @@ private fun DailyRow(day: SampleDailyWeather) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = AcSpacing.ScreenHorizontal.dp),
+            .padding(horizontal = AcTheme.spacing.screenHorizontal),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // 글자를 키우면 요일·날짜가 넓어지므로 고정 너비 대신 최소 너비
@@ -206,20 +203,20 @@ private fun DailyRow(day: SampleDailyWeather) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Spacer(Modifier.width(AcSpacing.Small.dp))
+        Spacer(Modifier.width(AcTheme.spacing.small))
         AcScaledIcon(
             day.condition.icon.vector,
             contentDescription = day.condition.label,
-            size = AcIconSize.Large.sp,
+            size = AcTheme.iconSize.large,
         )
-        Spacer(Modifier.width(AcSpacing.Small.dp))
+        Spacer(Modifier.width(AcTheme.spacing.small))
         // 강수확률은 있을 때만
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
             if (day.precipitationProbability != null && day.precipitationProbability > 0) {
                 AcScaledIcon(
                     AcIcon.Precipitation.vector,
                     contentDescription = "강수확률",
-                    size = AcIconSize.Small.sp,
+                    size = AcTheme.iconSize.small,
                     tint = MaterialTheme.colorScheme.primary,
                 )
                 Text(
@@ -245,31 +242,31 @@ private fun DailyRow(day: SampleDailyWeather) {
 
 @Composable
 private fun AirDetailSection(detail: SampleAirDetail) {
-    Column(Modifier.padding(horizontal = AcSpacing.ScreenHorizontal.dp)) {
+    Column(Modifier.padding(horizontal = AcTheme.spacing.screenHorizontal)) {
         Text("공기질", style = MaterialTheme.typography.titleMedium)
         Text(
             "측정소 ${detail.station}",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Spacer(Modifier.size(AcSpacing.Small.dp))
+        Spacer(Modifier.size(AcTheme.spacing.small))
         detail.items.forEachIndexed { index, item ->
             if (index > 0) HorizontalDivider()
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = AcSpacing.Medium.dp),
+                    .padding(vertical = AcTheme.spacing.medium),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(item.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                 // 글자를 키우면 이름이 측정값까지 차서 붙어 보인다
-                Spacer(Modifier.width(AcSpacing.Medium.dp))
+                Spacer(Modifier.width(AcTheme.spacing.medium))
                 Text(
                     "${item.value} ${item.unit}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Spacer(Modifier.width(AcSpacing.Medium.dp))
+                Spacer(Modifier.width(AcTheme.spacing.medium))
                 AcGradeBadge(item.grade.label, item.grade.color)
             }
         }
