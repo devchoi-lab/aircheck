@@ -28,43 +28,43 @@ import androidx.compose.ui.unit.dp
  * [AcTheme.spacing]으로만 꺼내 쓰도록 생성자를 막아 둔다.
  */
 class AcSpacing internal constructor() {
-    val extraSmall: Dp = 4.dp
-    val small: Dp = 8.dp
-    val medium: Dp = 12.dp
-    val large: Dp = 16.dp
-    val extraLarge: Dp = 24.dp
+    val extraSmall: Dp = SpacingStep.ExtraSmall.dp
+    val small: Dp = SpacingStep.Small.dp
+    val medium: Dp = SpacingStep.Medium.dp
+    val large: Dp = SpacingStep.Large.dp
+    val extraLarge: Dp = SpacingStep.ExtraLarge.dp
 
     /** 화면 좌우 여백 */
-    val screenHorizontal: Dp = 24.dp
+    val screenHorizontal: Dp = SpacingStep.ScreenHorizontal.dp
 }
 
-/** 목록은 직접 적는다. 단계를 추가하면 여기에도 넣는다. */
+/** 단계별 값. enum이라 단계를 추가하면 아래 Preview에 자동으로 나온다. */
+private enum class SpacingStep(val dp: Dp) {
+    ExtraSmall(4.dp),
+    Small(8.dp),
+    Medium(12.dp),
+    Large(16.dp),
+    ExtraLarge(24.dp),
+    ScreenHorizontal(24.dp),
+}
+
 @Preview(name = "여백 단계")
 @Composable
 private fun AcSpacingPreview() = AcThemePreview {
-    val spacing = AcTheme.spacing
-    val steps = listOf(
-        "extraSmall" to spacing.extraSmall,
-        "small" to spacing.small,
-        "medium" to spacing.medium,
-        "large" to spacing.large,
-        "extraLarge" to spacing.extraLarge,
-        "screenHorizontal" to spacing.screenHorizontal,
-    )
     Column(
         Modifier.padding(AcTheme.spacing.large),
         verticalArrangement = Arrangement.spacedBy(AcTheme.spacing.small),
     ) {
-        steps.forEach { (name, size) ->
+        SpacingStep.entries.forEach { step ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "$name ${size.value.toInt()}dp",
+                    "${step.name} ${step.dp.value.toInt()}dp",
                     Modifier.width(SPACING_LABEL_WIDTH),
                     style = MaterialTheme.typography.labelMedium,
                 )
                 Box(
                     Modifier
-                        .width(size)
+                        .width(step.dp)
                         .height(AcTheme.spacing.large)
                         .background(MaterialTheme.colorScheme.primary),
                 )

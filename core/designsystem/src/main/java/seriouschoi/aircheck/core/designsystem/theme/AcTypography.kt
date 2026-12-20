@@ -21,7 +21,12 @@ import androidx.compose.ui.unit.sp
  */
 class AcTypography internal constructor() {
     /** 화면의 대표 숫자 (현재 기온). Material 최대(displayLarge 57sp)보다 크게, 얇게. */
-    val hero: TextStyle = TextStyle(fontSize = 88.sp, fontWeight = FontWeight.Light)
+    val hero: TextStyle = TypographyStep.Hero.style
+}
+
+/** 단계별 값. enum이라 단계를 추가하면 아래 Preview에 자동으로 나온다. */
+private enum class TypographyStep(val style: TextStyle) {
+    Hero(TextStyle(fontSize = 88.sp, fontWeight = FontWeight.Light)),
 }
 
 /** 앱에서 쓰는 글자 단계 전체. 글자를 키웠을 때 너무 작은 단계가 없는지 본다. */
@@ -32,8 +37,7 @@ private fun AcTypographyPreview() = AcThemePreview {
     // Material 글자 단계 15개. Material3 체계에서 고정이라 손으로 적어도 관리할 필요가 없다.
     // 값은 MaterialTheme.typography에서 읽으므로 AcTheme에서 바꾸면 자동으로 따라온다.
     val t = MaterialTheme.typography
-    val styles = listOf(
-        "hero" to AcTheme.typography.hero,
+    val styles = TypographyStep.entries.map { it.name to it.style } + listOf(
         "displayLarge" to t.displayLarge,
         "displayMedium" to t.displayMedium,
         "displaySmall" to t.displaySmall,
