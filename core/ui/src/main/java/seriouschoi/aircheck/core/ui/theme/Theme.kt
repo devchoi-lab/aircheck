@@ -68,6 +68,7 @@ private val DarkColorScheme = darkColorScheme(
     outlineVariant = NeutralVar30,
 )
 
+@Deprecated("새 디자인 시스템으로 대체 (#201). 대체: core:designsystem의 AcTheme")
 @Composable
 fun AirCheckTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),

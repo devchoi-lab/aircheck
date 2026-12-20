@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -14,7 +13,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import seriouschoi.aircheck.core.designsystem.theme.AcSpacing
-import seriouschoi.aircheck.core.designsystem.theme.AcTheme
+import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
 
 /**
  * 정보성 아이콘 크기 단계. [AcScaledIcon]과 함께 쓴다.
@@ -36,23 +35,19 @@ enum class AcIconSize(val sp: TextUnit) {
 @Preview(name = "아이콘 크기 100%")
 @Preview(name = "아이콘 크기 200%", fontScale = 2f)
 @Composable
-private fun AcIconSizePreview() {
-    AcTheme {
-        Surface(color = MaterialTheme.colorScheme.background) {
-            Column(
-                Modifier.padding(AcSpacing.Large.dp),
-                verticalArrangement = Arrangement.spacedBy(AcSpacing.Small.dp),
-            ) {
-                AcIconSize.entries.forEach { size ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        AcScaledIcon(AcIcon.Clear.vector, contentDescription = null, size = size.sp)
-                        Text(
-                            "${size.name} ${size.sp.value.toInt()}sp",
-                            Modifier.padding(start = AcSpacing.Small.dp),
-                            style = MaterialTheme.typography.labelMedium,
-                        )
-                    }
-                }
+private fun AcIconSizePreview() = AcThemePreview {
+    Column(
+        Modifier.padding(AcSpacing.Large.dp),
+        verticalArrangement = Arrangement.spacedBy(AcSpacing.Small.dp),
+    ) {
+        AcIconSize.entries.forEach { size ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                AcScaledIcon(AcIcon.Clear.vector, contentDescription = null, size = size.sp)
+                Text(
+                    "${size.name} ${size.sp.value.toInt()}sp",
+                    Modifier.padding(start = AcSpacing.Small.dp),
+                    style = MaterialTheme.typography.labelMedium,
+                )
             }
         }
     }

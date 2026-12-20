@@ -189,8 +189,8 @@
     <string name="format_degree_int">%1$d°</string>
     <string name="format_mm">%1$.1fmm</string>
     <string name="format_mps">%1$.1fm/s</string>
-    <string name="format_microgram_per_m3">%1$dμg/m³</string>
-    <string name="format_ppm">%1$.3fppm</string>
+    <string name="format_microgram_per_m3">%1$d μg/m³</string>
+    <string name="format_ppm">%1$.3f ppm</string>
     <string name="format_decimal">%1$.1f</string>
 
     <!-- 새 날씨 화면 (v2) -->
@@ -198,4 +198,40 @@
     <string name="weather_v2_error_forecast">날씨 예보를 불러오지 못했어요</string>
     <string name="weather_v2_error_air">공기질을 불러오지 못했어요</string>
     <string name="weather_v2_notice_mid_unavailable">일부 중기 예보를 불러오지 못했어요</string>
+
+    <!-- 날씨 요약 화면 (#208) -->
+    <string name="weather_summary_feels_like">체감 %1$s</string>
+    <string name="weather_summary_max_min">최고 %1$s / 최저 %2$s</string>
+    <string name="weather_summary_air_grade">공기 %1$s</string>
+    <string name="weather_summary_hourly_title">시간별 예보</string>
+    <string name="weather_summary_daily_title">10일 예보</string>
+    <string name="weather_summary_error">날씨를 불러오지 못했어요</string>
+    <string name="weather_summary_partial_error">일부 정보를 불러오지 못했어요</string>
+    <string name="weather_summary_hourly_empty">지금은 시간별 예보를 볼 수 없어요</string>
+    <string name="weather_summary_daily_empty">지금은 10일 예보를 볼 수 없어요</string>
+    <string name="weather_summary_air_empty">지금은 공기질을 볼 수 없어요</string>
+
+    <!-- 날씨 상태 (서버 WeatherCondition) -->
+    <string name="weather_condition_clear">맑음</string>
+    <string name="weather_condition_mostly_cloudy">구름많음</string>
+    <string name="weather_condition_overcast">흐림</string>
+    <string name="weather_condition_shower">소나기</string>
+    <string name="weather_condition_rain">비</string>
+    <string name="weather_condition_snow">눈</string>
+    <string name="weather_condition_rain_snow">비/눈</string>
+    <string name="weather_condition_unknown">날씨 알 수 없음</string>
+
+    <!-- 대기질 등급 표시 이름 (에어코리아 1~4등급) -->
+    <string name="air_grade_good">좋음</string>
+    <string name="air_grade_bad">나쁨</string>
+    <string name="air_grade_harmful">유해</string>
+    <string name="air_grade_severe">심각</string>
+
+    <!-- 대기오염 물질 -->
+    <string name="air_pollutant_pm10">미세먼지 PM10</string>
+    <string name="air_pollutant_pm25">초미세먼지 PM2.5</string>
+    <string name="air_pollutant_o3">오존</string>
+    <string name="air_pollutant_no2">이산화질소</string>
+    <string name="air_pollutant_co">일산화탄소</string>
+    <string name="air_pollutant_so2">아황산가스</string>
 </resources>

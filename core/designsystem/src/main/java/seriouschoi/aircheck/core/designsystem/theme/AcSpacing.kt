@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -41,28 +40,24 @@ enum class AcSpacing(val dp: Dp) {
 
 @Preview(name = "여백 단계")
 @Composable
-private fun AcSpacingPreview() {
-    AcTheme {
-        Surface(color = MaterialTheme.colorScheme.background) {
-            Column(
-                Modifier.padding(AcSpacing.Large.dp),
-                verticalArrangement = Arrangement.spacedBy(AcSpacing.Small.dp),
-            ) {
-                AcSpacing.entries.forEach { spacing ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            "${spacing.name} ${spacing.dp.value.toInt()}dp",
-                            Modifier.width(SPACING_LABEL_WIDTH),
-                            style = MaterialTheme.typography.labelMedium,
-                        )
-                        Box(
-                            Modifier
-                                .width(spacing.dp)
-                                .height(AcSpacing.Large.dp)
-                                .background(MaterialTheme.colorScheme.primary),
-                        )
-                    }
-                }
+private fun AcSpacingPreview() = AcThemePreview {
+    Column(
+        Modifier.padding(AcSpacing.Large.dp),
+        verticalArrangement = Arrangement.spacedBy(AcSpacing.Small.dp),
+    ) {
+        AcSpacing.entries.forEach { spacing ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "${spacing.name} ${spacing.dp.value.toInt()}dp",
+                    Modifier.width(SPACING_LABEL_WIDTH),
+                    style = MaterialTheme.typography.labelMedium,
+                )
+                Box(
+                    Modifier
+                        .width(spacing.dp)
+                        .height(AcSpacing.Large.dp)
+                        .background(MaterialTheme.colorScheme.primary),
+                )
             }
         }
     }

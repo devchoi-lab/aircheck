@@ -20,7 +20,6 @@ import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -28,7 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import seriouschoi.aircheck.core.designsystem.theme.AcTheme
+import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
 
 /**
  * 앱에서 쓰는 아이콘. 화면은 Material 아이콘을 직접 쓰지 않고 여기 이름으로 쓴다.
@@ -58,24 +57,20 @@ enum class AcIcon(val vector: ImageVector) {
 
 @Preview(name = "아이콘 목록", heightDp = 480)
 @Composable
-private fun AcIconPreview() {
-    AcTheme {
-        Surface(color = MaterialTheme.colorScheme.background) {
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = 96.dp),
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                items(AcIcon.entries) { icon ->
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(
-                            icon.vector,
-                            contentDescription = icon.name,
-                            modifier = Modifier.size(32.dp),
-                        )
-                        Text(icon.name, style = MaterialTheme.typography.labelSmall)
-                    }
-                }
+private fun AcIconPreview() = AcThemePreview {
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 96.dp),
+        modifier = Modifier.padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        items(AcIcon.entries) { icon ->
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Icon(
+                    icon.vector,
+                    contentDescription = icon.name,
+                    modifier = Modifier.size(32.dp),
+                )
+                Text(icon.name, style = MaterialTheme.typography.labelSmall)
             }
         }
     }
