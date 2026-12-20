@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import seriouschoi.aircheck.core.designsystem.theme.AcSpacing
 import seriouschoi.aircheck.core.resource.R
@@ -94,4 +95,10 @@ private fun CenteredColumn(modifier: Modifier, content: @Composable () -> Unit) 
     ) {
         content()
     }
+}
+
+@Preview
+@Composable
+private fun ErrorBannerPreview() = SectionPreview {
+    ErrorBanner(UiText.StringResource(R.string.weather_summary_partial_error), onRetry = {})
 }

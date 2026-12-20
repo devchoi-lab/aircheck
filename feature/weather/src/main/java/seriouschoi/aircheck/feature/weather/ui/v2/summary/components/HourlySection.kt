@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import seriouschoi.aircheck.core.designsystem.icon.AcIcon
 import seriouschoi.aircheck.core.designsystem.icon.AcIconSize
@@ -24,6 +25,7 @@ import seriouschoi.aircheck.core.designsystem.theme.AcSpacing
 import seriouschoi.aircheck.core.resource.R
 import seriouschoi.aircheck.core.resource.UiText
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.HourlyState
+import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryPreviewData
 
 /** 시간별 예보. 옆으로 넘겨 본다. */
 @Composable
@@ -80,4 +82,10 @@ private fun HourlyItem(hour: HourlyState) {
             }
         }
     }
+}
+
+@Preview
+@Composable
+private fun HourlySectionPreview() = SectionPreview {
+    HourlySection(WeatherSummaryPreviewData.content.hourly)
 }

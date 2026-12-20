@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import seriouschoi.aircheck.core.designsystem.icon.AcIcon
 import seriouschoi.aircheck.core.designsystem.icon.AcIconSize
@@ -23,6 +24,7 @@ import seriouschoi.aircheck.core.designsystem.theme.AcSpacing
 import seriouschoi.aircheck.core.resource.R
 import seriouschoi.aircheck.core.resource.UiText
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.DailyState
+import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryPreviewData
 
 /** 글자를 키우면 요일·날짜가 넓어지므로 고정 너비 대신 최소 너비로 쓴다. */
 private val DayColumnMinWidth = 64.dp
@@ -104,4 +106,12 @@ private fun PrecipitationProbability(value: UiText) {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.primary,
     )
+}
+
+/** 200%에서는 강수확률과 기온이 한 줄에 안 들어가는 날, 기온이 다음 줄로 내려가야 한다. */
+@Preview(name = "100%")
+@Preview(name = "200%", fontScale = 2f, heightDp = 1500)
+@Composable
+private fun DailySectionPreview() = SectionPreview {
+    DailySection(WeatherSummaryPreviewData.content.daily)
 }

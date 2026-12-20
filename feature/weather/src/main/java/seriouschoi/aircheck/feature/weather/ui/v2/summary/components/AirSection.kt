@@ -14,12 +14,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import seriouschoi.aircheck.core.designsystem.component.AcGradeBadge
 import seriouschoi.aircheck.core.designsystem.theme.AcSpacing
 import seriouschoi.aircheck.core.resource.R
 import seriouschoi.aircheck.core.resource.UiText
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.AirItemState
+import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryPreviewData
 
 /** 공기질 상세. 물질마다 농도와 등급을 한 줄로 보여 준다. */
 @Composable
@@ -65,4 +67,10 @@ private fun AirRow(item: AirItemState) {
             Text(UiText.Empty.asString())
         }
     }
+}
+
+@Preview
+@Composable
+private fun AirSectionPreview() = SectionPreview {
+    AirSection(WeatherSummaryPreviewData.content.air)
 }

@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import seriouschoi.aircheck.core.designsystem.component.AcGradeBadge
 import seriouschoi.aircheck.core.designsystem.component.AcGradeBadgeSize
@@ -25,6 +26,7 @@ import seriouschoi.aircheck.core.designsystem.theme.AcTypography
 import seriouschoi.aircheck.core.resource.R
 import seriouschoi.aircheck.core.resource.UiText
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.CurrentState
+import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryPreviewData
 
 /** 상단 메인 날씨 아이콘. 이미 커서 글자 크기를 따르지 않고 고정한다. */
 private val HeroIconSize = 56.dp
@@ -101,4 +103,18 @@ private fun FeelsLikeWithLabel(value: UiText) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+@Preview(name = "정상")
+@Composable
+private fun CurrentSectionPreview() = SectionPreview {
+    val content = WeatherSummaryPreviewData.content
+    CurrentSection(content.locationName, content.current)
+}
+
+@Preview(name = "값 없음")
+@Composable
+private fun CurrentSectionEmptyPreview() = SectionPreview {
+    val content = WeatherSummaryPreviewData.contentWithoutCurrentAndAir
+    CurrentSection(content.locationName, content.current)
 }
