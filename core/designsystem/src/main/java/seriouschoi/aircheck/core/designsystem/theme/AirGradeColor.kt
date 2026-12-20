@@ -33,26 +33,22 @@ enum class AirGradeColor(val color: Color, val onColor: Color) {
 
 @Preview(name = "대기질 등급 색")
 @Composable
-private fun AirGradeColorPreview() {
-    AcTheme {
-        Surface(color = MaterialTheme.colorScheme.background) {
-            Column(
-                Modifier.padding(AcSpacing.Large.dp),
-                verticalArrangement = Arrangement.spacedBy(AcSpacing.Small.dp),
+private fun AirGradeColorPreview() = AcThemePreview {
+    Column(
+        Modifier.padding(AcSpacing.Large.dp),
+        verticalArrangement = Arrangement.spacedBy(AcSpacing.Small.dp),
+    ) {
+        AirGradeColor.entries.forEach { grade ->
+            Surface(
+                Modifier.fillMaxWidth(),
+                color = grade.color,
+                contentColor = grade.onColor,
             ) {
-                AirGradeColor.entries.forEach { grade ->
-                    Surface(
-                        Modifier.fillMaxWidth(),
-                        color = grade.color,
-                        contentColor = grade.onColor,
-                    ) {
-                        Text(
-                            grade.name,
-                            Modifier.padding(AcSpacing.Medium.dp),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                    }
-                }
+                Text(
+                    grade.name,
+                    Modifier.padding(AcSpacing.Medium.dp),
+                    style = MaterialTheme.typography.titleMedium,
+                )
             }
         }
     }

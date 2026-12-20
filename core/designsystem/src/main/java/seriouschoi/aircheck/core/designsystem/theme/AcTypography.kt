@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -28,37 +27,33 @@ enum class AcTypography(val style: TextStyle) {
 @Preview(name = "글자 단계 100%", heightDp = 1200)
 @Preview(name = "글자 단계 200%", fontScale = 2f, heightDp = 2400)
 @Composable
-private fun AcTypographyPreview() {
-    AcTheme {
-        Surface(color = MaterialTheme.colorScheme.background) {
-            // Material 글자 단계 15개. Material3 체계에서 고정이라 손으로 적어도 관리할 필요가 없다.
-            // 값은 MaterialTheme.typography에서 읽으므로 AcTheme에서 바꾸면 자동으로 따라온다.
-            val t = MaterialTheme.typography
-            val styles = AcTypography.entries.map { it.name to it.style } + listOf(
-                "displayLarge" to t.displayLarge,
-                "displayMedium" to t.displayMedium,
-                "displaySmall" to t.displaySmall,
-                "headlineLarge" to t.headlineLarge,
-                "headlineMedium" to t.headlineMedium,
-                "headlineSmall" to t.headlineSmall,
-                "titleLarge" to t.titleLarge,
-                "titleMedium" to t.titleMedium,
-                "titleSmall" to t.titleSmall,
-                "bodyLarge" to t.bodyLarge,
-                "bodyMedium" to t.bodyMedium,
-                "bodySmall" to t.bodySmall,
-                "labelLarge" to t.labelLarge,
-                "labelMedium" to t.labelMedium,
-                "labelSmall" to t.labelSmall,
-            )
-            Column(
-                Modifier.padding(AcSpacing.Large.dp),
-                verticalArrangement = Arrangement.spacedBy(AcSpacing.Small.dp),
-            ) {
-                styles.forEach { (name, style) ->
-                    Text("$name ${style.fontSize.value.toInt()}sp 23°", style = style)
-                }
-            }
+private fun AcTypographyPreview() = AcThemePreview {
+    // Material 글자 단계 15개. Material3 체계에서 고정이라 손으로 적어도 관리할 필요가 없다.
+    // 값은 MaterialTheme.typography에서 읽으므로 AcTheme에서 바꾸면 자동으로 따라온다.
+    val t = MaterialTheme.typography
+    val styles = AcTypography.entries.map { it.name to it.style } + listOf(
+        "displayLarge" to t.displayLarge,
+        "displayMedium" to t.displayMedium,
+        "displaySmall" to t.displaySmall,
+        "headlineLarge" to t.headlineLarge,
+        "headlineMedium" to t.headlineMedium,
+        "headlineSmall" to t.headlineSmall,
+        "titleLarge" to t.titleLarge,
+        "titleMedium" to t.titleMedium,
+        "titleSmall" to t.titleSmall,
+        "bodyLarge" to t.bodyLarge,
+        "bodyMedium" to t.bodyMedium,
+        "bodySmall" to t.bodySmall,
+        "labelLarge" to t.labelLarge,
+        "labelMedium" to t.labelMedium,
+        "labelSmall" to t.labelSmall,
+    )
+    Column(
+        Modifier.padding(AcSpacing.Large.dp),
+        verticalArrangement = Arrangement.spacedBy(AcSpacing.Small.dp),
+    ) {
+        styles.forEach { (name, style) ->
+            Text("$name ${style.fontSize.value.toInt()}sp 23°", style = style)
         }
     }
 }

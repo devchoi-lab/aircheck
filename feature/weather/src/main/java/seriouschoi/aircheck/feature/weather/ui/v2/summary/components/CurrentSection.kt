@@ -22,6 +22,7 @@ import seriouschoi.aircheck.core.designsystem.icon.AcIcon
 import seriouschoi.aircheck.core.designsystem.icon.AcIconSize
 import seriouschoi.aircheck.core.designsystem.icon.AcScaledIcon
 import seriouschoi.aircheck.core.designsystem.theme.AcSpacing
+import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
 import seriouschoi.aircheck.core.designsystem.theme.AcTypography
 import seriouschoi.aircheck.core.resource.R
 import seriouschoi.aircheck.core.resource.UiText
@@ -107,14 +108,14 @@ private fun FeelsLikeWithLabel(value: UiText) {
 
 @Preview(name = "정상")
 @Composable
-private fun CurrentSectionPreview() = SectionPreview {
+private fun CurrentSectionPreview() = AcThemePreview {
     val content = WeatherSummaryPreviewData.content
     CurrentSection(content.locationName, content.current)
 }
 
 @Preview(name = "값 없음")
 @Composable
-private fun CurrentSectionEmptyPreview() = SectionPreview {
+private fun CurrentSectionEmptyPreview() = AcThemePreview {
     val content = WeatherSummaryPreviewData.contentWithoutCurrentAndAir
     CurrentSection(content.locationName, content.current)
 }

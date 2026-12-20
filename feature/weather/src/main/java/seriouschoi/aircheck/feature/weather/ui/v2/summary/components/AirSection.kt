@@ -18,6 +18,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import seriouschoi.aircheck.core.designsystem.component.AcGradeBadge
 import seriouschoi.aircheck.core.designsystem.theme.AcSpacing
+import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
 import seriouschoi.aircheck.core.resource.R
 import seriouschoi.aircheck.core.resource.UiText
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.AirItemState
@@ -32,7 +33,9 @@ internal fun AirSection(air: List<AirItemState>, modifier: Modifier = Modifier) 
             style = MaterialTheme.typography.titleMedium,
         )
         Spacer(Modifier.size(AcSpacing.Small.dp))
-        if (air.isEmpty()) Text(UiText.Empty.asString())
+        if (air.isEmpty()) {
+            EmptyNotice(stringResource(R.string.weather_summary_air_empty))
+        }
         air.forEachIndexed { index, item ->
             if (index > 0) HorizontalDivider()
             AirRow(item)
@@ -71,6 +74,12 @@ private fun AirRow(item: AirItemState) {
 
 @Preview
 @Composable
-private fun AirSectionPreview() = SectionPreview {
+private fun AirSectionPreview() = AcThemePreview {
     AirSection(WeatherSummaryPreviewData.content.air)
+}
+
+@Preview
+@Composable
+private fun EmptyPreview() = AcThemePreview {
+    AirSection(emptyList())
 }

@@ -21,6 +21,7 @@ import seriouschoi.aircheck.core.designsystem.icon.AcIcon
 import seriouschoi.aircheck.core.designsystem.icon.AcIconSize
 import seriouschoi.aircheck.core.designsystem.icon.AcScaledIcon
 import seriouschoi.aircheck.core.designsystem.theme.AcSpacing
+import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
 import seriouschoi.aircheck.core.resource.R
 import seriouschoi.aircheck.core.resource.UiText
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.DailyState
@@ -40,7 +41,9 @@ internal fun DailySection(daily: List<DailyState>, modifier: Modifier = Modifier
             stringResource(R.string.weather_summary_daily_title),
             style = MaterialTheme.typography.titleMedium,
         )
-        if (daily.isEmpty()) Text(UiText.Empty.asString())
+        if (daily.isEmpty()) {
+            EmptyNotice(stringResource(R.string.weather_summary_daily_empty))
+        }
         daily.forEach { DailyRow(it) }
     }
 }
@@ -112,6 +115,12 @@ private fun PrecipitationProbability(value: UiText) {
 @Preview(name = "100%")
 @Preview(name = "200%", fontScale = 2f, heightDp = 1500)
 @Composable
-private fun DailySectionPreview() = SectionPreview {
+private fun DailySectionPreview() = AcThemePreview {
     DailySection(WeatherSummaryPreviewData.content.daily)
+}
+
+@Preview
+@Composable
+private fun EmptyPreview() = AcThemePreview {
+    DailySection(emptyList())
 }

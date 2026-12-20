@@ -207,6 +207,9 @@
     <string name="weather_summary_daily_title">10일 예보</string>
     <string name="weather_summary_error">날씨를 불러오지 못했어요</string>
     <string name="weather_summary_partial_error">일부 정보를 불러오지 못했어요</string>
+    <string name="weather_summary_hourly_empty">지금은 시간별 예보를 볼 수 없어요</string>
+    <string name="weather_summary_daily_empty">지금은 10일 예보를 볼 수 없어요</string>
+    <string name="weather_summary_air_empty">지금은 공기질을 볼 수 없어요</string>
 
     <!-- 날씨 상태 (서버 WeatherCondition) -->
     <string name="weather_condition_clear">맑음</string>

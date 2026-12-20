@@ -22,8 +22,8 @@ import seriouschoi.aircheck.core.designsystem.icon.AcIcon
 import seriouschoi.aircheck.core.designsystem.icon.AcIconSize
 import seriouschoi.aircheck.core.designsystem.icon.AcScaledIcon
 import seriouschoi.aircheck.core.designsystem.theme.AcSpacing
+import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
 import seriouschoi.aircheck.core.resource.R
-import seriouschoi.aircheck.core.resource.UiText
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.HourlyState
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryPreviewData
 
@@ -38,8 +38,8 @@ internal fun HourlySection(hourly: List<HourlyState>, modifier: Modifier = Modif
         )
         Spacer(Modifier.size(AcSpacing.Small.dp))
         if (hourly.isEmpty()) {
-            Text(
-                UiText.Empty.asString(),
+            EmptyNotice(
+                stringResource(R.string.weather_summary_hourly_empty),
                 Modifier.padding(horizontal = AcSpacing.ScreenHorizontal.dp),
             )
         }
@@ -86,6 +86,14 @@ private fun HourlyItem(hour: HourlyState) {
 
 @Preview
 @Composable
-private fun HourlySectionPreview() = SectionPreview {
+private fun HourlySectionPreview() = AcThemePreview {
     HourlySection(WeatherSummaryPreviewData.content.hourly)
+}
+
+@Preview
+@Composable
+private fun EmptyPreview() = AcThemePreview {
+    HourlySection(
+        hourly = emptyList(),
+    )
 }

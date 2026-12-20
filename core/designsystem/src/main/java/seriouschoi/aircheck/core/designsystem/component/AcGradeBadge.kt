@@ -12,7 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import seriouschoi.aircheck.core.designsystem.theme.AcSpacing
-import seriouschoi.aircheck.core.designsystem.theme.AcTheme
+import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
 import seriouschoi.aircheck.core.designsystem.theme.AirGradeColor
 
 enum class AcGradeBadgeSize { Large, Small }
@@ -55,19 +55,15 @@ fun AcGradeBadge(
 
 @Preview
 @Composable
-private fun AcGradeBadgePreview() {
-    AcTheme {
-        Surface(color = MaterialTheme.colorScheme.background) {
-            Column(
-                Modifier.padding(AcSpacing.Large.dp),
-                verticalArrangement = Arrangement.spacedBy(AcSpacing.Small.dp),
-            ) {
-                AcGradeBadge("공기 나쁨", AirGradeColor.Bad, size = AcGradeBadgeSize.Large)
-                AcGradeBadge("좋음", AirGradeColor.Good)
-                AcGradeBadge("나쁨", AirGradeColor.Bad)
-                AcGradeBadge("유해", AirGradeColor.Harmful)
-                AcGradeBadge("심각", AirGradeColor.Severe)
-            }
-        }
+private fun AcGradeBadgePreview() = AcThemePreview {
+    Column(
+        Modifier.padding(AcSpacing.Large.dp),
+        verticalArrangement = Arrangement.spacedBy(AcSpacing.Small.dp),
+    ) {
+        AcGradeBadge("공기 나쁨", AirGradeColor.Bad, size = AcGradeBadgeSize.Large)
+        AcGradeBadge("좋음", AirGradeColor.Good)
+        AcGradeBadge("나쁨", AirGradeColor.Bad)
+        AcGradeBadge("유해", AirGradeColor.Harmful)
+        AcGradeBadge("심각", AirGradeColor.Severe)
     }
 }
