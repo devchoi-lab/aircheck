@@ -1,0 +1,71 @@
+package seriouschoi.aircheck.feature.weather.ui.v2.summary
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import seriouschoi.aircheck.core.domain.model.v2.weather.WeatherSummary
+import seriouschoi.aircheck.core.resource.UiText
+
+/** WeatherSummary → WeatherSummaryUiState 계약 */
+class WeatherSummaryStateMapperTest {
+
+    @Test
+    fun `WeatherSummary가 모두 비어 있으면 content 없이 error는 LOAD_FAILED다`() {
+        val state = WeatherSummaryUiState().withResult(Result.success(EMPTY_SUMMARY), TODAY)
+
+        assertNull(state.content)
+        assertEquals(WeatherSummaryUiState.Error.LOAD_FAILED, state.error)
+    }
+
+    @Test
+    fun `errors가 있어도 받은 것이 있으면 content를 보여 주고 error는 PARTIAL이다`() {
+        val summary = testSummary(
+            current = null,
+            errors = listOf(WeatherSummary.Error.ULTRA_SRT_NCST),
+        )
+
+        val state = WeatherSummaryUiState().withResult(Result.success(summary), TODAY)
+
+        assertEquals(ConditionState.UNKNOWN, state.content!!.current.condition)
+        assertEquals(WeatherSummaryUiState.Error.PARTIAL, state.error)
+    }
+
+    @Test
+    fun `CurrentState의 기온은 반올림하고, maxTemperature·minTemperature는 오늘의 daily, airGrade는 worst에서`() {
+        val current = WeatherSummaryUiState()
+            .withResult(Result.success(testSummary()), TODAY)
+            .content!!.current
+
+        assertEquals(3, current.temperature.arg())
+        assertEquals(6, current.maxTemperature.arg())
+        assertEquals(-4, current.minTemperature.arg())
+        assertEquals(AirGradeState.HARMFUL, current.airGrade)
+    }
+
+    @Test
+    fun `daily에 오늘이 없으면 maxTemperature·minTemperature는 비고 첫 날도 오늘로 표시하지 않는다`() {
+        val afterShortForecast = testSummary(daily = listOf(testDaily(date = TODAY.plusDays(3))))
+
+        val content = WeatherSummaryUiState()
+            .withResult(Result.success(afterShortForecast), TODAY)
+            .content!!
+
+        assertEquals(UiText.Empty, content.current.maxTemperature)
+        assertEquals(UiText.Empty, content.current.minTemperature)
+        assertTrue(content.daily.first().dayOfWeek is UiText.DateTime)
+    }
+
+    @Test
+    fun `새로고침이 실패하면 받아 둔 content를 남기고 error는 LOAD_FAILED다`() {
+        val loaded = WeatherSummaryUiState().withResult(Result.success(testSummary()), TODAY)
+
+        val failed = loaded.startLoading()
+            .withResult(Result.failure(IllegalStateException("네트워크 실패")), TODAY)
+
+        assertEquals(loaded.content, failed.content)
+        assertEquals(WeatherSummaryUiState.Error.LOAD_FAILED, failed.error)
+    }
+
+    private fun UiText.arg(): Any = (this as UiText.StringResource).args.single()
+}

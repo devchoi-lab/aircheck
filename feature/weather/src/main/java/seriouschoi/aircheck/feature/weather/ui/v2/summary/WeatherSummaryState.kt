@@ -3,8 +3,22 @@ package seriouschoi.aircheck.feature.weather.ui.v2.summary
 import androidx.annotation.StringRes
 import seriouschoi.aircheck.core.designsystem.icon.AcIcon
 import seriouschoi.aircheck.core.designsystem.theme.AirGradeColor
+import seriouschoi.aircheck.core.domain.model.Coordinate
 import seriouschoi.aircheck.core.resource.R
 import seriouschoi.aircheck.core.resource.UiText
+
+/**
+ * 날씨 요약 ViewModel이 관리하는 상태. 바뀌는 값은 모두 여기 둔다. (#208)
+ *
+ * 화면에는 [ui]만 내보낸다. 화면이 그리지 않는 값(위치)까지 넘기면 그 값이 바뀔 때도 상태가
+ * 새로 나가고, 화면이 쓰면 안 되는 값에 손댈 수 있다.
+ *
+ * @param location 지금 [ui]의 내용이 어느 위치의 것인지. [WeatherSummaryIntent.Show] 전에는 null
+ */
+internal data class WeatherSummaryState(
+    val location: Coordinate? = null,
+    val ui: WeatherSummaryUiState = WeatherSummaryUiState(),
+)
 
 /**
  * 날씨 요약 화면의 상태. 서버 응답이 아니라 화면에 보이는 모양대로 정의한다. (#208)
@@ -15,11 +29,20 @@ import seriouschoi.aircheck.core.resource.UiText
  *
  * @param isLoading 불러오는 중. [content]가 있으면 새로고침 중이다
  */
-internal data class WeatherSummaryState(
+internal data class WeatherSummaryUiState(
     val content: WeatherSummaryContent? = null,
     val isLoading: Boolean = false,
-    val error: UiText? = null,
-)
+    val error: Error? = null,
+) {
+    /** 화면이 보여 줄 오류. 문구는 화면이 정한다 */
+    enum class Error {
+        /** 불러오기 실패. 받아 둔 내용이 없으면 전체 오류 화면, 있으면 배너(새로고침 실패) */
+        LOAD_FAILED,
+
+        /** 일부 항목을 못 받음. 받은 내용 위에 배너 */
+        PARTIAL,
+    }
+}
 
 /**
  * 화면에 그릴 날씨. 값이 없는 글자는 [UiText.Empty]("-")다.

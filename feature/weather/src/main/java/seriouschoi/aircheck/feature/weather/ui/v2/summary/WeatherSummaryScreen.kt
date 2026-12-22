@@ -55,7 +55,7 @@ internal fun WeatherSummaryScreen(lat: Double, lng: Double, modifier: Modifier =
 /** 상태를 읽어 그리기만 한다. ViewModel을 모른다. */
 @Composable
 private fun WeatherSummaryScreen(
-    state: WeatherSummaryState,
+    state: WeatherSummaryUiState,
     onIntent: (WeatherSummaryIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -71,11 +71,11 @@ private fun WeatherSummaryScreen(
             state.content != null -> WeatherSummaryContent(
                 content = state.content,
                 isLoading = state.isLoading,
-                error = state.error,
+                error = state.error?.message(),
                 onRetry = onRetry,
             )
 
-            state.error != null -> FullScreenError(state.error, onRetry)
+            state.error != null -> FullScreenError(state.error.message(), onRetry)
             else -> FullScreenLoading()
         }
     }
@@ -114,37 +114,45 @@ private fun WeatherSummaryContent(
     }
 }
 
+private fun WeatherSummaryUiState.Error.message(): UiText = UiText.StringResource(
+    when (this) {
+        WeatherSummaryUiState.Error.LOAD_FAILED -> R.string.weather_summary_error
+        WeatherSummaryUiState.Error.PARTIAL -> R.string.weather_summary_partial_error
+    },
+)
+
 // region Preview
 
 @Preview(name = "정상")
 @Composable
 private fun WeatherSummaryPreview() = PreviewOf(
-    WeatherSummaryState(WeatherSummaryPreviewData.content),
+    WeatherSummaryUiState(WeatherSummaryPreviewData.content),
 )
 
 @Preview(name = "처음 불러오는 중")
 @Composable
-private fun WeatherSummaryFirstLoadingPreview() = PreviewOf(WeatherSummaryState(isLoading = true))
+private fun WeatherSummaryFirstLoadingPreview() =
+    PreviewOf(WeatherSummaryUiState(isLoading = true))
 
 @Preview(name = "새로고침 중")
 @Composable
 private fun WeatherSummaryRefreshingPreview() = PreviewOf(
-    WeatherSummaryState(WeatherSummaryPreviewData.content, isLoading = true),
+    WeatherSummaryUiState(WeatherSummaryPreviewData.content, isLoading = true),
 )
 
 @Preview(name = "전체 실패")
 @Composable
 private fun WeatherSummaryErrorPreview() = PreviewOf(
-    WeatherSummaryState(error = UiText.StringResource(R.string.weather_summary_error)),
+    WeatherSummaryUiState(error = WeatherSummaryUiState.Error.LOAD_FAILED),
 )
 
 /** 현재 날씨와 공기질을 못 받고 예보만 받은 경우 */
 @Preview(name = "일부 실패", heightDp = 2000)
 @Composable
 private fun WeatherSummaryPartialErrorPreview() = PreviewOf(
-    WeatherSummaryState(
+    WeatherSummaryUiState(
         content = WeatherSummaryPreviewData.contentWithoutCurrentAndAir,
-        error = UiText.StringResource(R.string.weather_summary_partial_error),
+        error = WeatherSummaryUiState.Error.PARTIAL,
     ),
 )
 
@@ -159,11 +167,11 @@ private fun WeatherSummaryPartialErrorPreview() = PreviewOf(
 @Preview(name = "200%", fontScale = 2f, device = "spec:width=411dp,height=3000dp,dpi=160")
 @Composable
 private fun WeatherSummaryFontScalePreview() = PreviewOf(
-    WeatherSummaryState(WeatherSummaryPreviewData.content),
+    WeatherSummaryUiState(WeatherSummaryPreviewData.content),
 )
 
 @Composable
-private fun PreviewOf(state: WeatherSummaryState) {
+private fun PreviewOf(state: WeatherSummaryUiState) {
     AcTheme { WeatherSummaryScreen(state = state, onIntent = {}) }
 }
 
