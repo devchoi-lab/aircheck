@@ -193,7 +193,7 @@ class ResolveEventLocationUseCaseTest {
     // ── 3. CURRENT_LOCATION ─────────────────────────────────────────────────
 
     @Test
-    fun `매핑도 없고 텍스트도 비어있으면 현재위치 fallback`() = runTest {
+    fun `매핑도 없고 텍스트도 비어있으면 CURRENT_LOCATION 반환`() = runTest {
         coEvery { mappingRepo.findByEventId(any()) } returns null
         coEvery { locationProvider.getCurrentSmartLocation() } returns
             SmartLocation("1168010100", "서울특별시 강남구 역삼동", 37.5, 127.0)
@@ -205,7 +205,7 @@ class ResolveEventLocationUseCaseTest {
     }
 
     @Test
-    fun `매핑도 없고 텍스트 유추 실패하면 현재위치 fallback`() = runTest {
+    fun `매핑도 없고 텍스트 유추 실패하면 CURRENT_LOCATION 반환`() = runTest {
         coEvery { mappingRepo.findByEventId(any()) } returns null
         coEvery { regionRepo.deepSearchRegions(any()) } returns emptyList()
         coEvery { locationProvider.getCurrentSmartLocation() } returns
@@ -218,7 +218,7 @@ class ResolveEventLocationUseCaseTest {
     }
 
     @Test
-    fun `현재위치도 못 얻으면 빈 코드와 placeholder 라벨을 반환`() = runTest {
+    fun `현재위치도 못 얻으면 빈 bjdCode와 CURRENT_LOCATION_FALLBACK_NAME 반환`() = runTest {
         coEvery { mappingRepo.findByEventId(any()) } returns null
         coEvery { locationProvider.getCurrentSmartLocation() } returns null
 
