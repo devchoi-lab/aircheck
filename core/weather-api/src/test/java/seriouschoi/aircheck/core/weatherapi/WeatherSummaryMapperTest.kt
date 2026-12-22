@@ -63,6 +63,11 @@ class WeatherSummaryMapperTest {
         parse(TestResponses.read("summary.json").replace("MOSTLY_CLOUDY", "TYPHOON"))
     }
 
+    @Test(expected = IllegalArgumentException::class)
+    fun `AirMeasurement grade가 1~4 밖이면 기본값으로 채우지 않고 실패한다`() {
+        parse(TestResponses.read("summary.json").replace("\"grade\": 3", "\"grade\": 5"))
+    }
+
     private fun parse(body: String): WeatherSummary =
         json.decodeFromString<WeatherSummaryDto>(body).toDomain()
 }
