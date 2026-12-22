@@ -23,7 +23,7 @@ data class WeatherSummary(
     val air: Air?,
     val hourly: List<Hourly>,
     val daily: List<Daily>,
-    val errors: List<WeatherSummaryError>,
+    val errors: List<Error>,
 ) {
     /**
      * 현재 날씨. 값이 없으면 null
@@ -80,54 +80,25 @@ data class WeatherSummary(
         val worst: AirMeasurement?,
         val measurements: List<AirMeasurement>,
     )
-}
 
-/**
- * 물질 하나의 농도와 등급. 값이 없으면 null
- *
- * @param value 농도. 단위는 [AirPollutant] 참고
- * @param grade 에어코리아 1시간 등급 (1~4, 클수록 나쁨)
- */
-data class AirMeasurement(
-    val pollutant: AirPollutant,
-    val value: Double?,
-    val grade: Int?,
-)
+    /** 날씨 요약에서 못 가져온 정보 */
+    enum class Error {
+        /** 초단기실황 (현재 날씨) */
+        ULTRA_SRT_NCST,
 
-/** 대기오염 물질. 농도 단위는 PM25·PM10이 μg/m³, 나머지는 ppm */
-enum class AirPollutant { PM25, PM10, O3, NO2, SO2, CO }
+        /** 단기예보 (시간별, 가까운 날짜의 일별) */
+        VILAGE_FCST,
 
-/** 날씨 상태. 비나 눈이 오면 하늘상태(흐림, 구름많음)는 구분하지 않는다. */
-enum class WeatherCondition {
-    CLEAR,
-    MOSTLY_CLOUDY,
-    OVERCAST,
-    SHOWER,
-    RAIN,
-    SNOW,
-    RAIN_SNOW,
+        /** 오늘 00시부터의 단기예보 (오늘 최저·최고기온) */
+        VILAGE_FCST_OF_DAY,
 
-    /** 기상청 문서에 없는 값이라 서버가 판단하지 못한 날씨 */
-    UNKNOWN,
-}
+        /** 중기육상예보 (먼 날짜의 날씨, 강수확률) */
+        MID_LAND_FORECAST,
 
-/** 날씨 요약에서 못 가져온 정보 */
-enum class WeatherSummaryError {
-    /** 초단기실황 (현재 날씨) */
-    ULTRA_SRT_NCST,
+        /** 중기기온예보 (먼 날짜의 최저·최고기온) */
+        MID_TA_FORECAST,
 
-    /** 단기예보 (시간별, 가까운 날짜의 일별) */
-    VILAGE_FCST,
-
-    /** 오늘 00시부터의 단기예보 (오늘 최저·최고기온) */
-    VILAGE_FCST_OF_DAY,
-
-    /** 중기육상예보 (먼 날짜의 날씨, 강수확률) */
-    MID_LAND_FORECAST,
-
-    /** 중기기온예보 (먼 날짜의 최저·최고기온) */
-    MID_TA_FORECAST,
-
-    /** 공기질 */
-    AIR_QUALITY,
+        /** 공기질 */
+        AIR_QUALITY,
+    }
 }

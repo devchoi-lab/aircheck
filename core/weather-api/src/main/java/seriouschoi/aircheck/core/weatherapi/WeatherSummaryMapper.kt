@@ -4,7 +4,6 @@ import seriouschoi.aircheck.core.domain.model.v2.weather.AirMeasurement
 import seriouschoi.aircheck.core.domain.model.v2.weather.AirPollutant
 import seriouschoi.aircheck.core.domain.model.v2.weather.WeatherCondition
 import seriouschoi.aircheck.core.domain.model.v2.weather.WeatherSummary
-import seriouschoi.aircheck.core.domain.model.v2.weather.WeatherSummaryError
 import seriouschoi.aircheck.core.weatherapi.dto.SummaryAirDto
 import seriouschoi.aircheck.core.weatherapi.dto.SummaryAirMeasurementDto
 import seriouschoi.aircheck.core.weatherapi.dto.SummaryCurrentDto
@@ -26,7 +25,7 @@ internal fun WeatherSummaryDto.toDomain() = WeatherSummary(
     air = airQuality?.toDomain(),
     hourly = hourly.map { it.toDomain() },
     daily = daily.map { it.toDomain() },
-    errors = errors.map { WeatherSummaryError.valueOf(it.target) },
+    errors = errors.map { WeatherSummary.Error.valueOf(it.target) },
 )
 
 private fun SummaryCurrentDto.toDomain() = WeatherSummary.Current(

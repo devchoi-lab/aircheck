@@ -7,7 +7,6 @@ import seriouschoi.aircheck.core.domain.model.v2.weather.AirMeasurement
 import seriouschoi.aircheck.core.domain.model.v2.weather.AirPollutant
 import seriouschoi.aircheck.core.domain.model.v2.weather.WeatherCondition
 import seriouschoi.aircheck.core.domain.model.v2.weather.WeatherSummary
-import seriouschoi.aircheck.core.domain.model.v2.weather.WeatherSummaryError
 import seriouschoi.aircheck.core.weatherapi.TestResponses.json
 import seriouschoi.aircheck.core.weatherapi.dto.WeatherSummaryDto
 import java.time.Instant
@@ -44,7 +43,7 @@ class WeatherSummaryMapperTest {
         )
         assertEquals(AirMeasurement(AirPollutant.PM25, 38.0, 3), summary.air!!.worst)
         assertEquals(AirPollutant.entries, summary.air!!.measurements.map { it.pollutant })
-        assertEquals(emptyList<WeatherSummaryError>(), summary.errors)
+        assertEquals(emptyList<WeatherSummary.Error>(), summary.errors)
     }
 
     @Test
@@ -54,7 +53,7 @@ class WeatherSummaryMapperTest {
         assertNull(summary.current)
         assertNull(summary.air)
         assertEquals(
-            listOf(WeatherSummaryError.ULTRA_SRT_NCST, WeatherSummaryError.AIR_QUALITY),
+            listOf(WeatherSummary.Error.ULTRA_SRT_NCST, WeatherSummary.Error.AIR_QUALITY),
             summary.errors,
         )
     }
