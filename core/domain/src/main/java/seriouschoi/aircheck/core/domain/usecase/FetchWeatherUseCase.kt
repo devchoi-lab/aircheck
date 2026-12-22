@@ -14,6 +14,7 @@ import javax.inject.Inject
  * 법정동 코드를 기반으로 centroid 좌표를 조회한 뒤 API를 호출하여,
  * 같은 동네의 요청이 동일한 캐시 키를 사용하도록 보장한다.
  */
+@Deprecated("호출하는 API가 서버에서 제거됨 (서버 #193). 대체: GetWeatherSummaryUseCase")
 class FetchWeatherUseCase @Inject constructor(
     private val locationProvider: LocationProvider,
     private val weatherRepository: CombinedWeatherRepository

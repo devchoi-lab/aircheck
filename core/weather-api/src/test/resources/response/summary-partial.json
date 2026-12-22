@@ -1,0 +1,11 @@
+{
+  "locationName": "명동",
+  "current": null,
+  "airQuality": null,
+  "hourly": [],
+  "daily": [],
+  "errors": [
+    { "target": "ULTRA_SRT_NCST", "errorCode": "API_UNAVAILABLE", "errorId": "test-error-1" },
+    { "target": "AIR_QUALITY", "errorCode": "API_UNAVAILABLE", "errorId": "test-error-2" }
+  ]
+}
