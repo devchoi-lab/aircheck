@@ -69,14 +69,13 @@ private fun WeatherSummaryScreen(
     ) {
         when {
             state.content != null -> WeatherSummaryContent(
-                locationName = state.locationName ?: UiText.Empty,
                 content = state.content,
                 isLoading = state.isLoading,
                 error = state.error,
                 onRetry = onRetry,
             )
 
-            state.error != null -> FullScreenError(state.locationName, state.error, onRetry)
+            state.error != null -> FullScreenError(state.error, onRetry)
             else -> FullScreenLoading()
         }
     }
@@ -84,7 +83,6 @@ private fun WeatherSummaryScreen(
 
 @Composable
 private fun WeatherSummaryContent(
-    locationName: UiText,
     content: WeatherSummaryContent,
     isLoading: Boolean,
     error: UiText?,
@@ -107,7 +105,7 @@ private fun WeatherSummaryContent(
             verticalArrangement = Arrangement.spacedBy(AcTheme.spacing.extraLarge),
         ) {
             if (error != null) item { ErrorBanner(error, onRetry) }
-            item { CurrentSection(locationName, content.current) }
+            item { CurrentSection(content.locationName, content.current) }
             item { HourlySection(content.hourly) }
             item { DailySection(content.daily) }
             item { AirSection(content.air) }
@@ -121,10 +119,7 @@ private fun WeatherSummaryContent(
 @Preview(name = "정상")
 @Composable
 private fun WeatherSummaryPreview() = PreviewOf(
-    WeatherSummaryUiState(
-        locationName = WeatherSummaryPreviewData.locationName,
-        content = WeatherSummaryPreviewData.content,
-    ),
+    WeatherSummaryUiState(WeatherSummaryPreviewData.content),
 )
 
 @Preview(name = "처음 불러오는 중")
@@ -135,20 +130,13 @@ private fun WeatherSummaryFirstLoadingPreview() =
 @Preview(name = "새로고침 중")
 @Composable
 private fun WeatherSummaryRefreshingPreview() = PreviewOf(
-    WeatherSummaryUiState(
-        locationName = WeatherSummaryPreviewData.locationName,
-        content = WeatherSummaryPreviewData.content,
-        isLoading = true,
-    ),
+    WeatherSummaryUiState(WeatherSummaryPreviewData.content, isLoading = true),
 )
 
 @Preview(name = "전체 실패")
 @Composable
 private fun WeatherSummaryErrorPreview() = PreviewOf(
-    WeatherSummaryUiState(
-        locationName = WeatherSummaryPreviewData.locationName,
-        error = UiText.StringResource(R.string.weather_summary_error),
-    ),
+    WeatherSummaryUiState(error = UiText.StringResource(R.string.weather_summary_error)),
 )
 
 /** 현재 날씨와 공기질을 못 받고 예보만 받은 경우 */
@@ -156,7 +144,6 @@ private fun WeatherSummaryErrorPreview() = PreviewOf(
 @Composable
 private fun WeatherSummaryPartialErrorPreview() = PreviewOf(
     WeatherSummaryUiState(
-        locationName = WeatherSummaryPreviewData.locationName,
         content = WeatherSummaryPreviewData.contentWithoutCurrentAndAir,
         error = UiText.StringResource(R.string.weather_summary_partial_error),
     ),
@@ -173,10 +160,7 @@ private fun WeatherSummaryPartialErrorPreview() = PreviewOf(
 @Preview(name = "200%", fontScale = 2f, device = "spec:width=411dp,height=3000dp,dpi=160")
 @Composable
 private fun WeatherSummaryFontScalePreview() = PreviewOf(
-    WeatherSummaryUiState(
-        locationName = WeatherSummaryPreviewData.locationName,
-        content = WeatherSummaryPreviewData.content,
-    ),
+    WeatherSummaryUiState(WeatherSummaryPreviewData.content),
 )
 
 @Composable

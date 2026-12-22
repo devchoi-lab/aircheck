@@ -41,25 +41,17 @@ internal fun FullScreenLoading(modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * 전체 실패. 보여 줄 내용이 하나도 없을 때 화면 전체에 쓴다.
- *
- * @param locationName 어느 지역을 못 불러왔는지. 모르면 null이고 숨긴다
- */
+/** 전체 실패. 보여 줄 내용이 하나도 없을 때 화면 전체에 쓴다. */
 @Composable
 internal fun FullScreenError(
-    locationName: UiText?,
     message: UiText,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     CenteredColumn(modifier) {
-        if (locationName != null) {
-            Text(locationName.asString(), style = MaterialTheme.typography.titleMedium)
-        }
         Text(
             message.asString(),
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center,
         )
         Button(onClick = onRetry) { Text(stringResource(R.string.button_retry_again)) }
@@ -152,7 +144,6 @@ private fun LoadingPreview() = AcThemePreview {
 @Composable
 private fun FullScreenErrorPreview() = AcThemePreview {
     FullScreenError(
-        locationName = UiText.DynamicString("역삼동"),
         message = UiText.StringResource(R.string.weather_summary_error),
         onRetry = {
 

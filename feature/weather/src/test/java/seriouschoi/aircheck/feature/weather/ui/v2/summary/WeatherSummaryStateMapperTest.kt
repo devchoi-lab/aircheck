@@ -12,11 +12,10 @@ import seriouschoi.aircheck.core.resource.UiText
 class WeatherSummaryStateMapperTest {
 
     @Test
-    fun `WeatherSummary가 모두 비어 있으면 content 없이 locationName과 weather_summary_error다`() {
+    fun `WeatherSummary가 모두 비어 있으면 content 없이 weather_summary_error다`() {
         val state = WeatherSummaryUiState().withResult(Result.success(EMPTY_SUMMARY), TODAY)
 
         assertNull(state.content)
-        assertEquals(UiText.DynamicString("역삼동"), state.locationName)
         assertEquals(R.string.weather_summary_error, state.error.resId())
     }
 
@@ -59,13 +58,12 @@ class WeatherSummaryStateMapperTest {
     }
 
     @Test
-    fun `새로고침이 실패하면 받아 둔 locationName과 content를 남기고 weather_summary_error를 붙인다`() {
+    fun `새로고침이 실패하면 받아 둔 content를 남기고 weather_summary_error를 붙인다`() {
         val loaded = WeatherSummaryUiState().withResult(Result.success(testSummary()), TODAY)
 
         val failed = loaded.startLoading()
             .withResult(Result.failure(IllegalStateException("네트워크 실패")), TODAY)
 
-        assertEquals(loaded.locationName, failed.locationName)
         assertEquals(loaded.content, failed.content)
         assertEquals(R.string.weather_summary_error, failed.error.resId())
     }

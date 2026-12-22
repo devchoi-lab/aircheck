@@ -108,12 +108,12 @@ private fun FeelsLikeWithLabel(value: UiText) {
 @Composable
 private fun CurrentSectionPreview() = AcThemePreview {
     val content = WeatherSummaryPreviewData.content
-    CurrentSection(WeatherSummaryPreviewData.locationName, content.current)
+    CurrentSection(content.locationName, content.current)
 }
 
 @Preview(name = "값 없음")
 @Composable
 private fun CurrentSectionEmptyPreview() = AcThemePreview {
     val content = WeatherSummaryPreviewData.contentWithoutCurrentAndAir
-    CurrentSection(WeatherSummaryPreviewData.locationName, content.current)
+    CurrentSection(content.locationName, content.current)
 }
