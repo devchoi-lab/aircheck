@@ -19,7 +19,8 @@ import kotlin.math.roundToInt
 
 /**
  * 임시. 예보 시각과 오늘 날짜를 정할 시간대. 지금은 지원하는 지역이 모두 한국이라 한국 시간으로 고정한다.
- * 서버가 응답에 지역 시간대를 담아 주면 그 값으로 대체하고 지운다 (#190).
+ * 서버가 응답에 지역 시간대를 담아 주면 그 값으로 대체하고 지운다
+ * (#190, devchoi-lab/aircheck-server#215).
  */
 internal val LOCATION_ZONE: ZoneId = ZoneId.of("Asia/Seoul")
 
@@ -39,18 +40,22 @@ internal fun WeatherSummaryUiState.startLoading(): WeatherSummaryUiState =
  *
  * - 보여 줄 것이 있음: 새 내용으로 바꾼다. 못 가져온 것이 있으면 일부 오류를 붙인다
  * - 실패했거나 보여 줄 것이 하나도 없음: 전체 오류. 받아 둔 내용이 있으면 남긴다(새로고침 실패)
+ * - 지역 이름: 응답을 받으면 모두 비었어도 바꾼다. 조회에 실패하면 이전 이름을 남긴다
  */
 internal fun WeatherSummaryUiState.withResult(
     result: Result<WeatherSummary>,
     today: LocalDate,
 ): WeatherSummaryUiState {
     val summary = result.getOrNull()
+    val locationName = summary?.let { UiText.DynamicString(it.locationName) } ?: this.locationName
     val content = summary?.toContent(today) ?: return copy(
+        locationName = locationName,
         isLoading = false,
         error = UiText.StringResource(R.string.weather_summary_error),
     )
 
     return WeatherSummaryUiState(
+        locationName = locationName,
         content = content,
         isLoading = false,
         error = if (summary.errors.isEmpty()) null else {
@@ -59,14 +64,13 @@ internal fun WeatherSummaryUiState.withResult(
     )
 }
 
-/** 보여 줄 것이 하나도 없으면 null. 지역 이름만으로는 화면을 그리지 않는다. */
+/** 보여 줄 것이 하나도 없으면 null. 이때는 전체 오류 화면에 지역 이름만 보여 준다. */
 private fun WeatherSummary.toContent(today: LocalDate): WeatherSummaryContent? {
     if (current == null && air == null && hourly.isEmpty() && daily.isEmpty()) return null
 
     val todayForecast: WeatherSummary.Daily? = daily.find { it.date == today }
 
     return WeatherSummaryContent(
-        locationName = UiText.DynamicString(locationName),
         current = currentState(current, todayForecast, air?.worst),
         hourly = hourly.map { it.toState() },
         daily = daily.map { it.toState(isToday = it.date == today) },

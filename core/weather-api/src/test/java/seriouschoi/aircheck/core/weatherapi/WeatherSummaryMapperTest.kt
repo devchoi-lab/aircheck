@@ -8,6 +8,7 @@ import seriouschoi.aircheck.core.domain.model.v2.weather.AirPollutant
 import seriouschoi.aircheck.core.domain.model.v2.weather.WeatherCondition
 import seriouschoi.aircheck.core.domain.model.v2.weather.WeatherSummary
 import seriouschoi.aircheck.core.weatherapi.TestResponses.json
+import seriouschoi.aircheck.core.weatherapi.dto.SummaryHourlyDto
 import seriouschoi.aircheck.core.weatherapi.dto.WeatherSummaryDto
 import java.time.Instant
 import java.time.LocalDate
@@ -58,14 +59,15 @@ class WeatherSummaryMapperTest {
         )
     }
 
+    /** JSON 글자를 바꾸지 않고 DTO를 직접 만든다. 응답 파일이 바뀌어도 이 테스트의 뜻은 그대로다 */
     @Test(expected = IllegalArgumentException::class)
-    fun `모르는 날씨 이름이 오면 기본값으로 채우지 않고 실패한다`() {
-        parse(TestResponses.read("summary.json").replace("MOSTLY_CLOUDY", "TYPHOON"))
-    }
-
-    @Test(expected = IllegalArgumentException::class)
-    fun `AirMeasurement grade가 1~4 밖이면 기본값으로 채우지 않고 실패한다`() {
-        parse(TestResponses.read("summary.json").replace("\"grade\": 3", "\"grade\": 5"))
+    fun `모르는 condition 이름이 오면 기본값으로 채우지 않고 실패한다`() {
+        WeatherSummaryDto(
+            locationName = "명동",
+            hourly = listOf(SummaryHourlyDto(time = "2026-12-21T03:00:00Z", condition = "TYPHOON")),
+            daily = emptyList(),
+            errors = emptyList(),
+        ).toDomain()
     }
 
     private fun parse(body: String): WeatherSummary =

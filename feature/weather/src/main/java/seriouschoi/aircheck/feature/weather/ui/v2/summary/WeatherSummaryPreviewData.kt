@@ -63,8 +63,9 @@ internal object WeatherSummaryPreviewData {
         air(R.string.air_pollutant_so2, UiText.Empty, null),
     )
 
+    val locationName = UiText.DynamicString("역삼동")
+
     val content = WeatherSummaryContent(
-        locationName = UiText.DynamicString("역삼동"),
         current = current,
         hourly = hourly,
         daily = daily,

@@ -27,9 +27,12 @@ internal data class WeatherSummaryState(
  * - [content] 없음 + [error] 있음: 전체 실패. 다시 시도만 할 수 있다
  * - [content] 있음 + [error] 있음: 일부를 못 받았거나 새로고침에 실패했다. 받은 내용은 남긴다
  *
+ * @param locationName 지역 이름. 전체 실패에도 어느 지역을 못 불러왔는지 보여 주려고 [content] 밖에
+ * 둔다. 서버가 주는 값이라 응답을 한 번도 못 받았으면 null이다
  * @param isLoading 불러오는 중. [content]가 있으면 새로고침 중이다
  */
 internal data class WeatherSummaryUiState(
+    val locationName: UiText? = null,
     val content: WeatherSummaryContent? = null,
     val isLoading: Boolean = false,
     val error: UiText? = null,
@@ -43,7 +46,6 @@ internal data class WeatherSummaryUiState(
  * @param air 공기질 상세. 못 받았으면 비어 있다
  */
 internal data class WeatherSummaryContent(
-    val locationName: UiText,
     val current: CurrentState,
     val hourly: List<HourlyState>,
     val daily: List<DailyState>,
