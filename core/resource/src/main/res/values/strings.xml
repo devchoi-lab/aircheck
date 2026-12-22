@@ -193,12 +193,6 @@
     <string name="format_ppm">%1$.3f ppm</string>
     <string name="format_decimal">%1$.1f</string>
 
-    <!-- 새 날씨 화면 (v2) -->
-    <string name="weather_v2_grade">등급 %1$d</string>
-    <string name="weather_v2_error_forecast">날씨 예보를 불러오지 못했어요</string>
-    <string name="weather_v2_error_air">공기질을 불러오지 못했어요</string>
-    <string name="weather_v2_notice_mid_unavailable">일부 중기 예보를 불러오지 못했어요</string>
-
     <!-- 날씨 요약 화면 (#208) -->
     <string name="weather_summary_feels_like">체감 %1$s</string>
     <string name="weather_summary_max_min">최고 %1$s / 최저 %2$s</string>
