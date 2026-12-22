@@ -16,7 +16,7 @@ import java.time.LocalDate
 class WeatherSummaryMapperTest {
 
     @Test
-    fun `요약 응답의 현재, 시간별, 일별, 공기질을 읽는다`() {
+    fun `WeatherSummary의 current, hourly, daily, air를 읽는다`() {
         val summary = parse(TestResponses.read("summary.json"))
 
         val noon = Instant.parse("2026-12-21T03:00:00Z")
