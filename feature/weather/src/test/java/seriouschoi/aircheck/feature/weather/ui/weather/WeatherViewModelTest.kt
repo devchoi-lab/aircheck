@@ -155,7 +155,7 @@ class WeatherViewModelTest {
     // ══════════════════════════════════════════════════════════════════════════
 
     @Test
-    fun `위치_있으면_데이터_로드`() = runTest {
+    fun `위치_있으면_weather와_airQuality_로드`() = runTest {
         // Given
         every { getLocationListUseCase() } returns flowOf(createMockLocationList())
         coEvery { fetchWeatherUseCase(any<String>()) } returns createMockFetchOutput()
@@ -180,7 +180,7 @@ class WeatherViewModelTest {
     // ══════════════════════════════════════════════════════════════════════════
 
     @Test
-    fun `대기질_실패해도_날씨는_표시`() = runTest {
+    fun `airQuality_실패해도_weather는_표시`() = runTest {
         // Given
         every { getLocationListUseCase() } returns flowOf(createMockLocationList())
         coEvery { fetchWeatherUseCase(any<String>()) } returns createMockFetchOutput(
@@ -205,7 +205,7 @@ class WeatherViewModelTest {
     }
 
     @Test
-    fun `날씨_실패해도_대기질은_표시`() = runTest {
+    fun `weather_실패해도_airQuality는_표시`() = runTest {
         // Given
         every { getLocationListUseCase() } returns flowOf(createMockLocationList())
         coEvery { fetchWeatherUseCase(any<String>()) } returns createMockFetchOutput(
