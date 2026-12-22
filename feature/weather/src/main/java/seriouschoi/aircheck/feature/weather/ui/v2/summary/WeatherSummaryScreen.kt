@@ -71,11 +71,11 @@ private fun WeatherSummaryScreen(
             state.content != null -> WeatherSummaryContent(
                 content = state.content,
                 isLoading = state.isLoading,
-                error = state.error,
+                error = state.error?.message(),
                 onRetry = onRetry,
             )
 
-            state.error != null -> FullScreenError(state.error, onRetry)
+            state.error != null -> FullScreenError(state.error.message(), onRetry)
             else -> FullScreenLoading()
         }
     }
@@ -114,6 +114,13 @@ private fun WeatherSummaryContent(
     }
 }
 
+private fun WeatherSummaryUiState.Error.message(): UiText = UiText.StringResource(
+    when (this) {
+        WeatherSummaryUiState.Error.LOAD_FAILED -> R.string.weather_summary_error
+        WeatherSummaryUiState.Error.PARTIAL -> R.string.weather_summary_partial_error
+    },
+)
+
 // region Preview
 
 @Preview(name = "정상")
@@ -136,7 +143,7 @@ private fun WeatherSummaryRefreshingPreview() = PreviewOf(
 @Preview(name = "전체 실패")
 @Composable
 private fun WeatherSummaryErrorPreview() = PreviewOf(
-    WeatherSummaryUiState(error = UiText.StringResource(R.string.weather_summary_error)),
+    WeatherSummaryUiState(error = WeatherSummaryUiState.Error.LOAD_FAILED),
 )
 
 /** 현재 날씨와 공기질을 못 받고 예보만 받은 경우 */
@@ -145,7 +152,7 @@ private fun WeatherSummaryErrorPreview() = PreviewOf(
 private fun WeatherSummaryPartialErrorPreview() = PreviewOf(
     WeatherSummaryUiState(
         content = WeatherSummaryPreviewData.contentWithoutCurrentAndAir,
-        error = UiText.StringResource(R.string.weather_summary_partial_error),
+        error = WeatherSummaryUiState.Error.PARTIAL,
     ),
 )
 

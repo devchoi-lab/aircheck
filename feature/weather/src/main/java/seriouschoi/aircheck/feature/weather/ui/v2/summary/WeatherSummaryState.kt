@@ -32,8 +32,17 @@ internal data class WeatherSummaryState(
 internal data class WeatherSummaryUiState(
     val content: WeatherSummaryContent? = null,
     val isLoading: Boolean = false,
-    val error: UiText? = null,
-)
+    val error: Error? = null,
+) {
+    /** 화면이 보여 줄 오류. 문구는 화면이 정한다 */
+    enum class Error {
+        /** 불러오기 실패. 받아 둔 내용이 없으면 전체 오류 화면, 있으면 배너(새로고침 실패) */
+        LOAD_FAILED,
+
+        /** 일부 항목을 못 받음. 받은 내용 위에 배너 */
+        PARTIAL,
+    }
+}
 
 /**
  * 화면에 그릴 날씨. 값이 없는 글자는 [UiText.Empty]("-")다.

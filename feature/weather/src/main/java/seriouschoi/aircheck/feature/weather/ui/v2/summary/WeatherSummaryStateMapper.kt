@@ -48,15 +48,13 @@ internal fun WeatherSummaryUiState.withResult(
     val summary = result.getOrNull()
     val content = summary?.toContent(today) ?: return copy(
         isLoading = false,
-        error = UiText.StringResource(R.string.weather_summary_error),
+        error = WeatherSummaryUiState.Error.LOAD_FAILED,
     )
 
     return WeatherSummaryUiState(
         content = content,
         isLoading = false,
-        error = if (summary.errors.isEmpty()) null else {
-            UiText.StringResource(R.string.weather_summary_partial_error)
-        },
+        error = if (summary.errors.isEmpty()) null else WeatherSummaryUiState.Error.PARTIAL,
     )
 }
 
