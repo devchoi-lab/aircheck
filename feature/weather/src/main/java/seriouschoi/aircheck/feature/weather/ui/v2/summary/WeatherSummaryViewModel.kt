@@ -5,10 +5,12 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import seriouschoi.aircheck.core.domain.model.Coordinate
@@ -27,12 +29,13 @@ internal class WeatherSummaryViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(WeatherSummaryState())
-    val state: StateFlow<WeatherSummaryState> = _state.asStateFlow()
+
+    /** 화면에는 UI 상태만 내보낸다. 이유는 [WeatherSummaryState] 참고 */
+    val state: StateFlow<WeatherSummaryUiState> = _state
+        .map { it.ui }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, _state.value.ui)
 
     private val intents = Channel<WeatherSummaryIntent>(Channel.UNLIMITED)
-
-    /** 지금 상태의 내용이 어느 위치의 것인지 */
-    private var location: Coordinate? = null
 
     init {
         viewModelScope.launch {
@@ -49,21 +52,25 @@ internal class WeatherSummaryViewModel @Inject constructor(
     private suspend fun handle(intent: WeatherSummaryIntent) {
         when (intent) {
             is WeatherSummaryIntent.Show -> show(Coordinate(intent.lat, intent.lng))
-            WeatherSummaryIntent.Refresh -> if (location != null) load()
+            WeatherSummaryIntent.Refresh -> load()
         }
     }
 
     private suspend fun show(newLocation: Coordinate) {
         // 위치가 바뀌면 이전 위치의 내용을 비운다. 같은 위치면 새 결과가 올 때까지 남긴다
-        if (newLocation != location) _state.value = WeatherSummaryState()
-        location = newLocation
+        _state.update {
+            if (newLocation == it.location) it else WeatherSummaryState(location = newLocation)
+        }
         load()
     }
 
+    /** 위치를 받기 전(Show 전)의 Refresh는 무시한다. */
     private suspend fun load() {
-        val location = location ?: return
-        _state.update { it.startLoading() }
+        val location = _state.value.location ?: return
+        _state.update { it.copy(ui = it.ui.startLoading()) }
         val result = getWeatherSummary(location.latitude, location.longitude)
-        _state.update { it.withResult(result, today = LocalDate.now(LOCATION_ZONE)) }
+        _state.update {
+            it.copy(ui = it.ui.withResult(result, today = LocalDate.now(LOCATION_ZONE)))
+        }
     }
 }

@@ -24,14 +24,14 @@ import kotlin.math.roundToInt
 internal val LOCATION_ZONE: ZoneId = ZoneId.of("Asia/Seoul")
 
 /*
- * 도메인 모델(WeatherSummary) → 화면 상태(WeatherSummaryState) 변환. (#208)
+ * 도메인 모델(WeatherSummary) → 화면 상태(WeatherSummaryUiState) 변환. (#208)
  *
  * - 기온은 반올림한 정수로 보여 준다. 시안과 같고, 카드 폭이 일정해진다
  * - 오늘은 밖에서 받는다. daily의 첫 날로 정하면, 단기예보를 못 받아 중기만 왔을 때 틀린다
  */
 
 /** 다시 받기 시작할 때. 받아 둔 내용은 남기고 로딩 표시를 켜고 이전 오류를 지운다. */
-internal fun WeatherSummaryState.startLoading(): WeatherSummaryState =
+internal fun WeatherSummaryUiState.startLoading(): WeatherSummaryUiState =
     copy(isLoading = true, error = null)
 
 /**
@@ -40,17 +40,17 @@ internal fun WeatherSummaryState.startLoading(): WeatherSummaryState =
  * - 보여 줄 것이 있음: 새 내용으로 바꾼다. 못 가져온 것이 있으면 일부 오류를 붙인다
  * - 실패했거나 보여 줄 것이 하나도 없음: 전체 오류. 받아 둔 내용이 있으면 남긴다(새로고침 실패)
  */
-internal fun WeatherSummaryState.withResult(
+internal fun WeatherSummaryUiState.withResult(
     result: Result<WeatherSummary>,
     today: LocalDate,
-): WeatherSummaryState {
+): WeatherSummaryUiState {
     val summary = result.getOrNull()
     val content = summary?.toContent(today) ?: return copy(
         isLoading = false,
         error = UiText.StringResource(R.string.weather_summary_error),
     )
 
-    return WeatherSummaryState(
+    return WeatherSummaryUiState(
         content = content,
         isLoading = false,
         error = if (summary.errors.isEmpty()) null else {
