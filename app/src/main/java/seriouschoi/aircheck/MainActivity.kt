@@ -15,8 +15,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
-import seriouschoi.aircheck.feature.weather.navigation.WeatherRoute
 import seriouschoi.aircheck.feature.weather.navigation.weatherScreen
+import seriouschoi.aircheck.feature.weather.navigation.v2.WeatherV2Route
+import seriouschoi.aircheck.feature.weather.navigation.v2.weatherV2Graph
 import seriouschoi.aircheck.core.ui.theme.AirCheckTheme
 import seriouschoi.aircheck.core.resource.R as CoreR
 import androidx.core.net.toUri
@@ -58,9 +59,10 @@ class MainActivity : ComponentActivity() {
 
                 NavHost(
                     navController = navController,
-                    startDestination = WeatherRoute.DevMain
+                    startDestination = WeatherV2Route.Graph
                 ) {
                     weatherScreen(navController = navController)
+                    weatherV2Graph()
                 }
             }
         }
