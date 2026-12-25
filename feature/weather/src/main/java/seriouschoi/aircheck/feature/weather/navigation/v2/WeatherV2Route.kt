@@ -18,4 +18,8 @@ sealed interface WeatherV2Route {
         const val DEV_LAT = 37.5665
         const val DEV_LNG = 126.9780
     }
+
+    /** 법정동 검색 (#226) */
+    @Serializable
+    data object BjdSearch : WeatherV2Route
 }
