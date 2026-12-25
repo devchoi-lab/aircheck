@@ -11,8 +11,20 @@ import seriouschoi.aircheck.core.resource.UiText
 class WeatherSummaryStateMapperTest {
 
     @Test
+    fun `locationName을 주면 그 이름을, null이면 서버가 준 locationName을 쓴다`() {
+        val chosen = WeatherSummaryUiState()
+            .withResult(Result.success(testSummary()), TODAY, locationName = "고른동")
+        val fromServer = WeatherSummaryUiState()
+            .withResult(Result.success(testSummary()), TODAY, locationName = null)
+
+        assertEquals(UiText.DynamicString("고른동"), chosen.content?.locationName)
+        assertEquals(UiText.DynamicString("역삼동"), fromServer.content?.locationName)
+    }
+
+    @Test
     fun `WeatherSummary가 모두 비어 있으면 content 없이 error는 LOAD_FAILED다`() {
-        val state = WeatherSummaryUiState().withResult(Result.success(EMPTY_SUMMARY), TODAY)
+        val state = WeatherSummaryUiState()
+            .withResult(Result.success(EMPTY_SUMMARY), TODAY, locationName = null)
 
         assertNull(state.content)
         assertEquals(WeatherSummaryUiState.Error.LOAD_FAILED, state.error)
@@ -25,7 +37,8 @@ class WeatherSummaryStateMapperTest {
             errors = listOf(WeatherSummary.Error.ULTRA_SRT_NCST),
         )
 
-        val state = WeatherSummaryUiState().withResult(Result.success(summary), TODAY)
+        val state = WeatherSummaryUiState()
+            .withResult(Result.success(summary), TODAY, locationName = null)
 
         assertEquals(ConditionState.UNKNOWN, state.content!!.current.condition)
         assertEquals(WeatherSummaryUiState.Error.PARTIAL, state.error)
@@ -34,7 +47,7 @@ class WeatherSummaryStateMapperTest {
     @Test
     fun `CurrentState의 기온은 반올림하고, maxTemperature·minTemperature는 오늘의 daily, airGrade는 worst에서`() {
         val current = WeatherSummaryUiState()
-            .withResult(Result.success(testSummary()), TODAY)
+            .withResult(Result.success(testSummary()), TODAY, locationName = null)
             .content!!.current
 
         assertEquals(3, current.temperature.arg())
@@ -48,7 +61,7 @@ class WeatherSummaryStateMapperTest {
         val afterShortForecast = testSummary(daily = listOf(testDaily(date = TODAY.plusDays(3))))
 
         val content = WeatherSummaryUiState()
-            .withResult(Result.success(afterShortForecast), TODAY)
+            .withResult(Result.success(afterShortForecast), TODAY, locationName = null)
             .content!!
 
         assertEquals(UiText.Empty, content.current.maxTemperature)
@@ -58,10 +71,15 @@ class WeatherSummaryStateMapperTest {
 
     @Test
     fun `새로고침이 실패하면 받아 둔 content를 남기고 error는 LOAD_FAILED다`() {
-        val loaded = WeatherSummaryUiState().withResult(Result.success(testSummary()), TODAY)
+        val loaded = WeatherSummaryUiState()
+            .withResult(Result.success(testSummary()), TODAY, locationName = null)
 
         val failed = loaded.startLoading()
-            .withResult(Result.failure(IllegalStateException("네트워크 실패")), TODAY)
+            .withResult(
+                Result.failure(IllegalStateException("네트워크 실패")),
+                TODAY,
+                locationName = null,
+            )
 
         assertEquals(loaded.content, failed.content)
         assertEquals(WeatherSummaryUiState.Error.LOAD_FAILED, failed.error)

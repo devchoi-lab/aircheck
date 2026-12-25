@@ -3,12 +3,16 @@ package seriouschoi.aircheck.feature.weather.ui.v2.summary
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -35,15 +39,23 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.HourlySecti
 /**
  * 한 위치([lat], [lng])의 날씨 요약 화면. (#208)
  *
- * 화면이 보이거나 좌표가 바뀔 때 [WeatherSummaryIntent.Show]를 보낸다.
+ * 화면이 보이거나 위치가 바뀔 때 [WeatherSummaryIntent.Show]를 보낸다.
+ *
+ * @param locationName 보여 줄 지역 이름. 고른 법정동처럼 이름을 아는 경우에 넘긴다.
+ *   null이면(현재 위치 등) 서버가 좌표로 찾아 준 이름을 쓴다
  */
 @Composable
-internal fun WeatherSummaryScreen(lat: Double, lng: Double, modifier: Modifier = Modifier) {
+internal fun WeatherSummaryScreen(
+    lat: Double,
+    lng: Double,
+    locationName: String?,
+    modifier: Modifier = Modifier,
+) {
     val viewModel: WeatherSummaryViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    LaunchedEffect(viewModel, lat, lng) {
-        viewModel.onIntent(WeatherSummaryIntent.Show(lat, lng))
+    LaunchedEffect(viewModel, lat, lng, locationName) {
+        viewModel.onIntent(WeatherSummaryIntent.Show(lat, lng, locationName))
     }
 
     // 앱 전체는 아직 예전 테마(AirCheckTheme)라서 이 화면만 새 테마로 감싼다
@@ -88,20 +100,17 @@ private fun WeatherSummaryContent(
     error: UiText?,
     onRetry: () -> Unit,
 ) {
-    val insets = WindowInsets.safeDrawing.asPaddingValues()
-
+    // 시스템 바 여백은 modifier로 준다. modifier는 바깥(툴바가 있는 화면 등)에서 이미 쓴 여백을 빼고
+    // 계산해서, 이 화면을 다른 화면 안에 넣어도 여백이 두 번 들어가지 않는다.
     // 스크롤한 글자가 상태 바의 시계와 겹치지 않게 위쪽은 상태 바 아래에서 자른다
     Box(
         Modifier
             .fillMaxSize()
-            .padding(top = insets.calculateTopPadding()),
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)),
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                top = AcTheme.spacing.extraLarge,
-                bottom = insets.calculateBottomPadding() + AcTheme.spacing.extraLarge,
-            ),
+            contentPadding = PaddingValues(top = AcTheme.spacing.extraLarge),
             verticalArrangement = Arrangement.spacedBy(AcTheme.spacing.extraLarge),
         ) {
             if (error != null) item { ErrorBanner(error, onRetry) }
@@ -109,6 +118,9 @@ private fun WeatherSummaryContent(
             item { HourlySection(content.hourly) }
             item { DailySection(content.daily) }
             item { AirSection(content.air) }
+            // 아래쪽은 잘라내지 않고 내비게이션 바 뒤로 스크롤되게, 마지막 줄 뒤에 그 높이만큼 비운다.
+            // 위의 spacedBy 간격이 이 줄 앞에도 들어가서 끝 여백이 된다
+            item { Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.safeDrawing)) }
         }
         if (isLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
     }

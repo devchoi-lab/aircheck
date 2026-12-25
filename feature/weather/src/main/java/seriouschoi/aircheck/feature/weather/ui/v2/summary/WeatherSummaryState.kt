@@ -14,9 +14,11 @@ import seriouschoi.aircheck.core.resource.UiText
  * 새로 나가고, 화면이 쓰면 안 되는 값에 손댈 수 있다.
  *
  * @param location 지금 [ui]의 내용이 어느 위치의 것인지. [WeatherSummaryIntent.Show] 전에는 null
+ * @param locationName 보여 줄 지역 이름. null이면 서버가 준 이름을 쓴다
  */
 internal data class WeatherSummaryState(
     val location: Coordinate? = null,
+    val locationName: String? = null,
     val ui: WeatherSummaryUiState = WeatherSummaryUiState(),
 )
 
@@ -123,8 +125,16 @@ internal enum class AirGradeState(@param:StringRes val label: Int, val color: Ai
 
 /** 화면에서 일어나는 동작 */
 internal sealed interface WeatherSummaryIntent {
-    /** 이 위치의 날씨를 보여 주기. 화면이 보일 때 보낸다 */
-    data class Show(val lat: Double, val lng: Double) : WeatherSummaryIntent
+    /**
+     * 이 위치의 날씨를 보여 주기. 화면이 보일 때 보낸다
+     *
+     * @param locationName 보여 줄 지역 이름. null이면 서버가 준 이름을 쓴다
+     */
+    data class Show(
+        val lat: Double,
+        val lng: Double,
+        val locationName: String?,
+    ) : WeatherSummaryIntent
 
     /** 다시 받기 (실패 후 다시 시도) */
     data object Refresh : WeatherSummaryIntent
