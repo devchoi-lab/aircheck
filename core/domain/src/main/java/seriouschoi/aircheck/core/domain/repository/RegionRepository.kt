@@ -6,6 +6,7 @@ import seriouschoi.aircheck.core.domain.model.RegionSearchResult
 /**
  * 행정구역 데이터 조회
  */
+@Deprecated("korean_regions_2.json 기반이라 bjdCode가 진짜 법정동 코드가 아님 (#223). 대체: 서버 api/v1/bjd/search")
 interface RegionRepository {
     /** 최상위 지역 목록 (시/도) */
     suspend fun getTopLevelRegions(): List<Region>

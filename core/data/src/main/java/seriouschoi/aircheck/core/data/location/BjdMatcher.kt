@@ -16,6 +16,7 @@ import kotlin.math.*
  * GPS 좌표를 받아서 가장 가까운 법정동의 centroid 좌표를 반환
  * 격자 인덱싱으로 O(1) 버킷 조회 후 haversine 거리 계산
  */
+@Deprecated("korean_regions_2.json 기반이라 bjdCode가 진짜 법정동 코드가 아님 (#223). 대체: 서버 api/v1/bjd/search")
 @Singleton
 class BjdMatcher @Inject constructor(
     @ApplicationContext private val context: Context
@@ -127,11 +128,13 @@ class BjdMatcher @Inject constructor(
 
 // ── 모델 ───────────────────────────────────────────────────────────────────
 
+@Deprecated("korean_regions_2.json 기반이라 bjdCode가 진짜 법정동 코드가 아님 (#223). 대체: 서버 api/v1/bjd/search")
 @Serializable
 data class RegionData(
     val regions: List<Region> = emptyList()
 )
 
+@Deprecated("korean_regions_2.json 기반이라 bjdCode가 진짜 법정동 코드가 아님 (#223). 대체: 서버 api/v1/bjd/search")
 @Serializable
 data class Region(
     val id: Int,
@@ -142,6 +145,7 @@ data class Region(
     val parentId: Int? = null
 )
 
+@Deprecated("korean_regions_2.json 기반이라 bjdCode가 진짜 법정동 코드가 아님 (#223). 대체: 서버 api/v1/bjd/search")
 data class BjdDistrict(
     val code: String,
     val name: String,
@@ -152,6 +156,7 @@ data class BjdDistrict(
 /**
  * 법정동 매칭 결과
  */
+@Deprecated("korean_regions_2.json 기반이라 bjdCode가 진짜 법정동 코드가 아님 (#223). 대체: 서버 api/v1/bjd/search")
 data class BjdResult(
     val code: String,      // 법정동 코드
     val name: String,      // 법정동 이름

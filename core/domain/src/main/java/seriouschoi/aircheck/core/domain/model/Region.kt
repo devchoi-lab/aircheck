@@ -6,6 +6,7 @@ package seriouschoi.aircheck.core.domain.model
  * 플랫 JSON(korean_regions_2.json)에서 파싱 후 트리로 조립된다.
  * 모든 노드에 lat/lng가 존재한다 (parent는 하위 leaf의 centroid).
  */
+@Deprecated("korean_regions_2.json 기반이라 bjdCode가 진짜 법정동 코드가 아님 (#223). 대체: 서버 api/v1/bjd/search")
 data class Region(
     val id: Int,
     val name: String,
@@ -22,6 +23,7 @@ data class Region(
 /**
  * 지역 검색 결과 (지역 + 상위 경로)
  */
+@Deprecated("korean_regions_2.json 기반이라 bjdCode가 진짜 법정동 코드가 아님 (#223). 대체: 서버 api/v1/bjd/search")
 data class RegionSearchResult(
     val region: Region,
     val path: List<String>        // 상위 경로 (예: ["서울특별시", "강남구"])
