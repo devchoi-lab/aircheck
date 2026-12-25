@@ -13,6 +13,7 @@ rootProject.name = "aircheck"
 include(":app")
 include(":core:config")
 include(":core:domain")
+include(":core:bjd-api")
 include(":core:data")
 include(":core:network")
 include(":core:system-calendar")
