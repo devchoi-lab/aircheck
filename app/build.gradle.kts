@@ -104,6 +104,7 @@ dependencies {
     implementation(project(":core:data"))
     implementation(project(":core:system-calendar"))
     implementation(project(":core:weather-api"))
+    implementation(project(":core:bjd-api"))
     implementation(project(":core:ui"))
     implementation(project(":core:firebase"))
     implementation(project(":feature:weather"))
