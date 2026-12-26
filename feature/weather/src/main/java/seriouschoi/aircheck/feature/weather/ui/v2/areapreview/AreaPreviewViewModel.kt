@@ -46,7 +46,8 @@ internal class AreaPreviewViewModel @Inject constructor(
     }
 
     /**
-     * 보고 있는 동을 저장하고, 끝나면 [AreaPreviewEffect.Saved]를 알린다.
+     * 보고 있는 동을 저장하고, 끝나면 [AreaPreviewEffect.Saved],
+     * 실패하면 [AreaPreviewEffect.SaveFailed]를 알린다.
      *
      * 화면은 처음 그릴 때 Show를 보내므로 버튼을 누를 때는 상태가 있다. 없으면 순서가 잘못된 것이다.
      * 같은 동을 여러 번 눌러도 덮어쓰기라 막지 않는다
@@ -56,7 +57,7 @@ internal class AreaPreviewViewModel @Inject constructor(
         viewModelScope.launch {
             saveBjd(code = area.code, name = area.name, lat = area.lat, lng = area.lng)
                 .onSuccess { _effects.trySend(AreaPreviewEffect.Saved) }
-            // TODO(#228): 실패를 어떻게 보여 줄지는 저장 뒤 흐름을 정할 때 같이 정한다
+                .onFailure { _effects.trySend(AreaPreviewEffect.SaveFailed) }
         }
     }
 }

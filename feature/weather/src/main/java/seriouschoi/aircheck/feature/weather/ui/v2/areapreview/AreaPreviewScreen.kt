@@ -16,14 +16,18 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
+import kotlinx.coroutines.launch
 import seriouschoi.aircheck.core.designsystem.theme.AcTheme
 import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
 import seriouschoi.aircheck.core.resource.R
@@ -42,6 +46,9 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryScreen
  * 값은 파라미터로 받는다. 라우트를 아는 곳은 그래프뿐이라, 내비게이션 밖에서도 띄울 수 있다.
  * 요약 화면에는 받은 값을 바로 넘겨서 첫 프레임부터 그린다
  *
+ * 저장 실패는 스낵바로 알린다. 다시 누르면 되는 일이라 화면을 막는 다이얼로그는 무겁고,
+ * 토스트는 테마를 따르지 않는다. "다시 시도" 액션은 없다. 추가하기 버튼이 늘 보여서다
+ *
  * @param code 법정동 코드. 저장할 때 쓴다
  * @param name 화면에 보여 줄 동 이름
  * @param onSaved 이 동을 저장했을 때 부른다. 다음에 무엇을 할지는 부르는 쪽이 정한다
@@ -57,11 +64,17 @@ internal fun AreaPreviewScreen(
     modifier: Modifier = Modifier,
 ) {
     val viewModel: AreaPreviewViewModel = hiltViewModel()
+    val snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
+    val saveFailedMessage: String = stringResource(R.string.area_preview_save_failed)
 
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
             when (effect) {
                 AreaPreviewEffect.Saved -> onSaved()
+                // showSnackbar는 사라질 때까지 멈춘다. 그동안 다음 Effect를 막지 않게 따로 띄운다
+                AreaPreviewEffect.SaveFailed -> launch {
+                    snackbarHostState.showSnackbar(saveFailedMessage)
+                }
             }
         }
     }
@@ -75,6 +88,7 @@ internal fun AreaPreviewScreen(
         AreaPreviewScreen(
             onBack = onBack,
             onIntent = viewModel::onIntent,
+            snackbarHostState = snackbarHostState,
             modifier = modifier,
         ) { contentModifier ->
             WeatherSummaryScreen(
@@ -96,11 +110,14 @@ internal fun AreaPreviewScreen(
 private fun AreaPreviewScreen(
     onBack: () -> Unit,
     onIntent: (AreaPreviewIntent) -> Unit,
+    snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
     content: @Composable (Modifier) -> Unit,
 ) {
     Scaffold(
         modifier = modifier,
+        // 하단 버튼 바로 위에 떠서 어느 동작이 실패했는지 바로 보인다
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             // bottomBar는 시스템 여백을 스스로 처리해야 한다. 내비게이션 바 위에 버튼을 둔다
             Button(
@@ -149,7 +166,11 @@ private fun AreaPreviewScreen(
 @Composable
 private fun AreaPreviewScreenPreview() {
     AcThemePreview {
-        AreaPreviewScreen(onBack = {}, onIntent = {}) { contentModifier ->
+        AreaPreviewScreen(
+            onBack = {},
+            onIntent = {},
+            snackbarHostState = remember { SnackbarHostState() },
+        ) { contentModifier ->
             Box(contentModifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text("요약 화면 자리")
             }

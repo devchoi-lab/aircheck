@@ -34,4 +34,7 @@ internal sealed interface AreaPreviewIntent {
 internal sealed interface AreaPreviewEffect {
     /** 보고 있는 동을 저장함 */
     data object Saved : AreaPreviewEffect
+
+    /** 저장하지 못함. 버튼이 늘 보이니 다시 누르면 된다 */
+    data object SaveFailed : AreaPreviewEffect
 }
