@@ -36,7 +36,9 @@ internal class AreaPreviewViewModel @Inject constructor(
         when (intent) {
             is AreaPreviewIntent.Show -> _state.value = AreaPreviewState(
                 code = intent.code,
-                name = intent.name,
+                doName = intent.doName,
+                sigunguName = intent.sigunguName,
+                dongName = intent.dongName,
                 lat = intent.lat,
                 lng = intent.lng,
             )
@@ -55,7 +57,14 @@ internal class AreaPreviewViewModel @Inject constructor(
     private fun save() {
         val area = checkNotNull(_state.value) { "Show 전에 AddClicked가 왔다" }
         viewModelScope.launch {
-            saveBjd(code = area.code, name = area.name, lat = area.lat, lng = area.lng)
+            saveBjd(
+                code = area.code,
+                doName = area.doName,
+                sigunguName = area.sigunguName,
+                dongName = area.dongName,
+                lat = area.lat,
+                lng = area.lng,
+            )
                 .onSuccess { _effects.trySend(AreaPreviewEffect.Saved) }
                 .onFailure { _effects.trySend(AreaPreviewEffect.SaveFailed) }
         }

@@ -33,7 +33,9 @@ fun NavGraphBuilder.weatherV2Graph(navController: NavController) {
                     navController.navigate(
                         WeatherV2Route.AreaPreview(
                             code = area.code,
-                            name = area.dongName,
+                            doName = area.doName,
+                            sigunguName = area.sigunguName,
+                            dongName = area.dongName,
                             lat = area.lat,
                             lng = area.lng,
                         ),
@@ -45,7 +47,9 @@ fun NavGraphBuilder.weatherV2Graph(navController: NavController) {
             val route: WeatherV2Route.AreaPreview = entry.toRoute()
             AreaPreviewScreen(
                 code = route.code,
-                name = route.name,
+                doName = route.doName,
+                sigunguName = route.sigunguName,
+                dongName = route.dongName,
                 lat = route.lat,
                 lng = route.lng,
                 onBack = { navController.popBackStack() },

@@ -33,12 +33,16 @@ sealed interface WeatherV2Route {
      * 도메인 타입(BjdArea)을 통째로 넣지 않고 저장·표시에 쓰는 값만 넣는다
      *
      * @param code 법정동 코드. 저장할 때 쓴다
-     * @param name 화면에 보여 줄 동 이름
+     * @param doName 시도 이름. 저장할 때 쓴다
+     * @param sigunguName 시군구 이름. 저장할 때 쓴다
+     * @param dongName 읍면동 이름. 화면 제목과 저장에 쓴다
      */
     @Serializable
     data class AreaPreview(
         val code: String,
-        val name: String,
+        val doName: String,
+        val sigunguName: String,
+        val dongName: String,
         val lat: Double,
         val lng: Double,
     ) : WeatherV2Route

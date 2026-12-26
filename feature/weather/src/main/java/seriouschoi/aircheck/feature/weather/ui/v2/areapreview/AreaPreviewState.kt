@@ -7,11 +7,15 @@ package seriouschoi.aircheck.feature.weather.ui.v2.areapreview
  * 날씨 자체는 요약 화면이 따로 불러온다
  *
  * @param code 법정동 코드. 저장할 때 쓴다
- * @param name 화면에 보여 줄 동 이름
+ * @param doName 시도 이름. 저장할 때 쓴다
+ * @param sigunguName 시군구 이름. 저장할 때 쓴다
+ * @param dongName 읍면동 이름. 요약 화면 제목과 저장에 쓴다
  */
 internal data class AreaPreviewState(
     val code: String,
-    val name: String,
+    val doName: String,
+    val sigunguName: String,
+    val dongName: String,
     val lat: Double,
     val lng: Double,
 )
@@ -21,7 +25,9 @@ internal sealed interface AreaPreviewIntent {
     /** 이 동을 보여 줌. 화면이 보이거나 값이 바뀔 때 보낸다 */
     data class Show(
         val code: String,
-        val name: String,
+        val doName: String,
+        val sigunguName: String,
+        val dongName: String,
         val lat: Double,
         val lng: Double,
     ) : AreaPreviewIntent
