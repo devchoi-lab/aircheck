@@ -13,12 +13,10 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -39,6 +37,7 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryScreen
  * 요약 화면은 어디에 넣어도 같은 날씨 요약이라, 저장 전 동에만 있는 버튼은 이 화면이 맡는다.
  *
  * 두 버튼은 스크롤해도 계속 보인다. 그래야 무슨 화면인지 안다.
+ * 뒤로가기는 앱바 대신 날씨 위에 떠 있게 둔다. 앱바 한 줄이 스크롤하는 날씨를 가리지 않게.
  * 추가는 아이콘 대신 글자 버튼으로 둔다. 눈이 잘 안 보여도 알아보기 쉽고 엄지가 닿기 쉽다
  */
 @Composable
@@ -64,11 +63,10 @@ internal fun AreaPreviewScreen(onBack: () -> Unit, modifier: Modifier = Modifier
 }
 
 /**
- * 앱바와 본문 자리만 그린다. ViewModel을 모른다.
+ * 버튼과 본문 자리만 그린다. ViewModel을 모른다.
  *
  * 본문은 [content]로 받는다. 요약 화면은 ViewModel이 있어 미리보기에서 그릴 수 없기 때문이다
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AreaPreviewScreen(
     onBack: () -> Unit,
@@ -78,19 +76,6 @@ private fun AreaPreviewScreen(
 ) {
     Scaffold(
         modifier = modifier,
-        topBar = {
-            TopAppBar(
-                title = {},
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.content_description_back),
-                        )
-                    }
-                },
-            )
-        },
         bottomBar = {
             // bottomBar는 시스템 여백을 스스로 처리해야 한다. 내비게이션 바 위에 버튼을 둔다
             Button(
@@ -111,13 +96,27 @@ private fun AreaPreviewScreen(
             }
         },
     ) { innerPadding ->
-        // 앱바·하단 버튼·시스템 바가 차지한 여백을 소비했다고 알린다.
+        // 하단 버튼·시스템 바가 차지한 여백을 소비했다고 알린다.
         // 그래야 요약 화면 안쪽의 시스템 여백이 0이 되어 여백이 두 번 생기지 않는다
-        content(
+        Box(
             Modifier
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding),
-        )
+        ) {
+            content(Modifier.fillMaxSize())
+            // 스크롤하면 날씨가 밑으로 지나가므로 배경이 있는 버튼으로 둔다
+            FilledTonalIconButton(
+                onClick = onBack,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(AcTheme.spacing.small),
+            ) {
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.content_description_back),
+                )
+            }
+        }
     }
 }
 
