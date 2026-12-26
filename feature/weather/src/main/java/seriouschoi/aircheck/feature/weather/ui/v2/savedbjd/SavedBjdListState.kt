@@ -10,6 +10,10 @@ internal data class SavedBjdListUiState(
     val isEditing: Boolean = false,
     val status: Status = Status.LOADING,
 ) {
+    /** [isEditing]에서 만든다. 따로 저장하면 둘이 어긋날 수 있다 */
+    val topBarAction: TopBarAction
+        get() = if (isEditing) TopBarAction.DONE else TopBarAction.EDIT
+
     enum class Status {
         /** 첫 목록을 기다림. 로컬 DB라 금방이어서 아무것도 그리지 않는다 */
         LOADING,
@@ -18,6 +22,16 @@ internal data class SavedBjdListUiState(
         /** 목록을 읽지 못함. 다시 시도할 수 있다 */
         FAILED,
     }
+}
+
+/**
+ * 상단 바 오른쪽 버튼. 누르면 보낼 Intent를 함께 갖는다. 글자는 화면이 정한다
+ *
+ * @param intent 버튼을 누르면 보낸다
+ */
+internal enum class TopBarAction(val intent: SavedBjdListIntent) {
+    EDIT(SavedBjdListIntent.StartEdit),
+    DONE(SavedBjdListIntent.FinishEdit),
 }
 
 /**
@@ -32,8 +46,11 @@ internal data class SavedBjdItem(
 
 /** 화면에서 일어나는 동작 */
 internal sealed interface SavedBjdListIntent {
-    /** 편집·완료 버튼을 누름 */
-    data object EditClicked : SavedBjdListIntent
+    /** 편집 모드로 들어감 */
+    data object StartEdit : SavedBjdListIntent
+
+    /** 편집 모드를 끝냄 */
+    data object FinishEdit : SavedBjdListIntent
 
     /** 한 줄의 삭제 버튼을 누름 */
     data class DeleteClicked(val code: String) : SavedBjdListIntent

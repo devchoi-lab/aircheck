@@ -110,12 +110,15 @@ private fun SavedBjdListScreen(
                     }
                 },
                 actions = {
+                    val action: TopBarAction = state.topBarAction
                     TextButton(
-                        onClick = { onIntent(SavedBjdListIntent.EditClicked) },
+                        onClick = { onIntent(action.intent) },
                         enabled = state.items.isNotEmpty(),
                     ) {
-                        val label: Int =
-                            if (state.isEditing) R.string.saved_bjd_done else R.string.saved_bjd_edit
+                        val label: Int = when (action) {
+                            TopBarAction.EDIT -> R.string.saved_bjd_edit
+                            TopBarAction.DONE -> R.string.saved_bjd_done
+                        }
                         Text(stringResource(label))
                     }
                 },
@@ -247,6 +250,33 @@ private fun SavedBjdListScreenEmptyPreview() {
             onBack = {},
             onSearch = {},
             snackbarHostState = remember { SnackbarHostState() },
+        )
+    }
+}
+
+/**
+ * 삭제에 실패했을 때 모양. 스낵바는 코루틴에서 띄워야 해서 일반 미리보기에는 안 보이고,
+ * 인터랙티브 모드나 Run Preview로 열어야 보인다
+ */
+@Preview
+@Composable
+private fun SavedBjdListScreenDeleteFailedPreview() {
+    val snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
+    val message: String = stringResource(R.string.saved_bjd_delete_failed)
+    LaunchedEffect(snackbarHostState) {
+        snackbarHostState.showSnackbar(message)
+    }
+    AcThemePreview {
+        SavedBjdListScreen(
+            state = SavedBjdListUiState(
+                items = SavedBjdListPreviewData.items,
+                isEditing = true,
+                status = SavedBjdListUiState.Status.LOADED,
+            ),
+            onIntent = {},
+            onBack = {},
+            onSearch = {},
+            snackbarHostState = snackbarHostState,
         )
     }
 }

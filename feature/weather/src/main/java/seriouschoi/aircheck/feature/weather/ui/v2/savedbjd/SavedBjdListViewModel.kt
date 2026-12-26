@@ -43,7 +43,8 @@ internal class SavedBjdListViewModel @Inject constructor(
 
     fun onIntent(intent: SavedBjdListIntent) {
         when (intent) {
-            SavedBjdListIntent.EditClicked -> _state.update { it.copy(isEditing = !it.isEditing) }
+            SavedBjdListIntent.StartEdit -> _state.update { it.copy(isEditing = true) }
+            SavedBjdListIntent.FinishEdit -> _state.update { it.copy(isEditing = false) }
             is SavedBjdListIntent.DeleteClicked -> delete(intent.code)
             SavedBjdListIntent.Retry -> observe()
         }
