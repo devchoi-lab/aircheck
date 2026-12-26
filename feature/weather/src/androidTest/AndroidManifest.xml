@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    이 모듈만 담은 테스트 APK의 매니페스트. Run Preview도 이 APK로 뜬다.
+
+    core:ui가 광고 SDK를 가져오는데, SDK는 시작할 때 MobileAdsInitProvider가 AdMob 앱 ID를
+    찾는다. 앱 ID는 app 모듈에만 있어서 이 APK는 켜자마자 죽는다.
+    미리보기와 테스트에는 광고가 필요 없으니 provider를 뺀다. 진짜 앱에는 영향이 없다
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <provider
+            android:name="com.google.android.gms.ads.MobileAdsInitProvider"
+            android:authorities="${applicationId}.mobileadsinitprovider"
+            tools:node="remove" />
+    </application>
+</manifest>

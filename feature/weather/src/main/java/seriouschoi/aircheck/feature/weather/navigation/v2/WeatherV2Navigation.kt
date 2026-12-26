@@ -42,6 +42,8 @@ fun NavGraphBuilder.weatherV2Graph(navController: NavController) {
                 lat = route.lat,
                 lng = route.lng,
                 onBack = { navController.popBackStack() },
+                // TODO(#228): 저장 뒤 안내와 이동은 저장된 법정동 관리 화면이 생기면 정한다
+                onSaved = {},
             )
         }
     }

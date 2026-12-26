@@ -211,6 +211,7 @@
     <string name="bjd_search_not_found">찾는 동이 없어요</string>
     <string name="bjd_search_error">검색하지 못했어요</string>
     <string name="area_preview_add">추가하기</string>
+    <string name="area_preview_save_failed">저장하지 못했어요</string>
 
     <!-- 날씨 상태 (서버 WeatherCondition) -->
     <string name="weather_condition_clear">맑음</string>

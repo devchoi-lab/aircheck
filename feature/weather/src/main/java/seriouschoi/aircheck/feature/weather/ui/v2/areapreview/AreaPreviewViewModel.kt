@@ -1,10 +1,16 @@
 package seriouschoi.aircheck.feature.weather.ui.v2.areapreview
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.launch
+import seriouschoi.aircheck.core.domain.usecase.v2.SaveBjdUseCase
 import javax.inject.Inject
 
 /**
@@ -14,12 +20,17 @@ import javax.inject.Inject
  * 쓸 수 있다. 날씨는 안에 들어가는 요약 화면이 따로 불러온다
  */
 @HiltViewModel
-internal class AreaPreviewViewModel @Inject constructor() : ViewModel() {
+internal class AreaPreviewViewModel @Inject constructor(
+    private val saveBjd: SaveBjdUseCase,
+) : ViewModel() {
 
     private val _state = MutableStateFlow<AreaPreviewState?>(null)
 
     /** Show를 받기 전에는 null이다 */
     val state: StateFlow<AreaPreviewState?> = _state.asStateFlow()
+
+    private val _effects = Channel<AreaPreviewEffect>(Channel.BUFFERED)
+    val effects: Flow<AreaPreviewEffect> = _effects.receiveAsFlow()
 
     fun onIntent(intent: AreaPreviewIntent) {
         when (intent) {
@@ -30,10 +41,23 @@ internal class AreaPreviewViewModel @Inject constructor() : ViewModel() {
                 lng = intent.lng,
             )
 
-            // TODO(#228): SaveBjdUseCase를 생성자에 넣고 여기서 부른다.
-            //  SavedBjdRepository 구현과 Hilt 바인딩이 아직 없어서, 지금 넣으면 빌드가 깨진다.
-            //  저장 뒤 이동은 저장된 법정동 관리 화면이 생기면 정한다
-            AreaPreviewIntent.AddClicked -> Unit
+            AreaPreviewIntent.AddClicked -> save()
+        }
+    }
+
+    /**
+     * 보고 있는 동을 저장하고, 끝나면 [AreaPreviewEffect.Saved],
+     * 실패하면 [AreaPreviewEffect.SaveFailed]를 알린다.
+     *
+     * 화면은 처음 그릴 때 Show를 보내므로 버튼을 누를 때는 상태가 있다. 없으면 순서가 잘못된 것이다.
+     * 같은 동을 여러 번 눌러도 덮어쓰기라 막지 않는다
+     */
+    private fun save() {
+        val area = checkNotNull(_state.value) { "Show 전에 AddClicked가 왔다" }
+        viewModelScope.launch {
+            saveBjd(code = area.code, name = area.name, lat = area.lat, lng = area.lng)
+                .onSuccess { _effects.trySend(AreaPreviewEffect.Saved) }
+                .onFailure { _effects.trySend(AreaPreviewEffect.SaveFailed) }
         }
     }
 }
