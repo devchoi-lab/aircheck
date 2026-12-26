@@ -37,6 +37,7 @@ internal fun WeatherSummaryUiState.startLoading(): WeatherSummaryUiState =
 
 /**
  * 조회 결과를 반영한다. [today]는 그 지역의 오늘 날짜다.
+ * 지역 이름은 [locationName]을 쓰고, null이면 서버가 준 이름을 쓴다
  *
  * - 보여 줄 것이 있음: 새 내용으로 바꾼다. 못 가져온 것이 있으면 일부 오류를 붙인다
  * - 실패했거나 보여 줄 것이 하나도 없음: 전체 오류. 받아 둔 내용이 있으면 남긴다(새로고침 실패)
@@ -44,9 +45,10 @@ internal fun WeatherSummaryUiState.startLoading(): WeatherSummaryUiState =
 internal fun WeatherSummaryUiState.withResult(
     result: Result<WeatherSummary>,
     today: LocalDate,
+    locationName: String?,
 ): WeatherSummaryUiState {
     val summary = result.getOrNull()
-    val content = summary?.toContent(today) ?: return copy(
+    val content = summary?.toContent(today, locationName) ?: return copy(
         isLoading = false,
         error = WeatherSummaryUiState.Error.LOAD_FAILED,
     )
@@ -59,13 +61,16 @@ internal fun WeatherSummaryUiState.withResult(
 }
 
 /** 보여 줄 것이 하나도 없으면 null. 지역 이름만으로는 화면을 그리지 않는다. */
-private fun WeatherSummary.toContent(today: LocalDate): WeatherSummaryContent? {
+private fun WeatherSummary.toContent(
+    today: LocalDate,
+    chosenName: String?,
+): WeatherSummaryContent? {
     if (current == null && air == null && hourly.isEmpty() && daily.isEmpty()) return null
 
     val todayForecast: WeatherSummary.Daily? = daily.find { it.date == today }
 
     return WeatherSummaryContent(
-        locationName = UiText.DynamicString(locationName),
+        locationName = UiText.DynamicString(chosenName ?: locationName),
         current = currentState(current, todayForecast, air?.worst),
         hourly = hourly.map { it.toState() },
         daily = daily.map { it.toState(isToday = it.date == today) },

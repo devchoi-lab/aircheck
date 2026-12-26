@@ -51,15 +51,22 @@ internal class WeatherSummaryViewModel @Inject constructor(
 
     private suspend fun handle(intent: WeatherSummaryIntent) {
         when (intent) {
-            is WeatherSummaryIntent.Show -> show(Coordinate(intent.lat, intent.lng))
+            is WeatherSummaryIntent.Show -> show(
+                newLocation = Coordinate(intent.lat, intent.lng),
+                newName = intent.locationName,
+            )
             WeatherSummaryIntent.Refresh -> load()
         }
     }
 
-    private suspend fun show(newLocation: Coordinate) {
+    private suspend fun show(newLocation: Coordinate, newName: String?) {
         // 위치가 바뀌면 이전 위치의 내용을 비운다. 같은 위치면 새 결과가 올 때까지 남긴다
         _state.update {
-            if (newLocation == it.location) it else WeatherSummaryState(location = newLocation)
+            if (newLocation == it.location && newName == it.locationName) {
+                it
+            } else {
+                WeatherSummaryState(location = newLocation, locationName = newName)
+            }
         }
         load()
     }
@@ -67,10 +74,12 @@ internal class WeatherSummaryViewModel @Inject constructor(
     /** 위치를 받기 전(Show 전)의 Refresh는 무시한다. */
     private suspend fun load() {
         val location = _state.value.location ?: return
+        val locationName = _state.value.locationName
         _state.update { it.copy(ui = it.ui.startLoading()) }
         val result = getWeatherSummary(location.latitude, location.longitude)
         _state.update {
-            it.copy(ui = it.ui.withResult(result, today = LocalDate.now(LOCATION_ZONE)))
+            val today = LocalDate.now(LOCATION_ZONE)
+            it.copy(ui = it.ui.withResult(result, today = today, locationName = locationName))
         }
     }
 }

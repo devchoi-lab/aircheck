@@ -14,6 +14,7 @@ fun NavGraphBuilder.weatherV2Graph() {
             WeatherSummaryScreen(
                 lat = WeatherV2Route.Main.DEV_LAT,
                 lng = WeatherV2Route.Main.DEV_LNG,
+                locationName = null,
             )
         }
         composable<WeatherV2Route.BjdSearch> {
