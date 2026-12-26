@@ -141,7 +141,7 @@ private fun SavedBjdListScreen(
 
                 SavedBjdListUiState.Status.LOADED -> SavedBjdList(
                     items = state.items,
-                    isEditing = state.isEditing,
+                    mode = state.mode,
                     onDelete = { code -> onIntent(SavedBjdListIntent.DeleteClicked(code)) },
                     onSearch = onSearch,
                 )
@@ -153,7 +153,7 @@ private fun SavedBjdListScreen(
 @Composable
 private fun SavedBjdList(
     items: List<SavedBjdItem>,
-    isEditing: Boolean,
+    mode: SavedBjdListUiState.Mode,
     onDelete: (String) -> Unit,
     onSearch: () -> Unit,
 ) {
@@ -173,17 +173,18 @@ private fun SavedBjdList(
         items(items, key = { it.code }) { item ->
             ListItem(
                 headlineContent = { Text(item.name) },
-                trailingContent = if (isEditing) {
-                    {
-                        IconButton(onClick = { onDelete(item.code) }) {
-                            Icon(
-                                Icons.Default.Delete,
-                                contentDescription = stringResource(R.string.saved_bjd_delete),
-                            )
+                trailingContent = when (mode) {
+                    SavedBjdListUiState.Mode.VIEWING -> null
+                    SavedBjdListUiState.Mode.EDITING -> {
+                        {
+                            IconButton(onClick = { onDelete(item.code) }) {
+                                Icon(
+                                    Icons.Default.Delete,
+                                    contentDescription = stringResource(R.string.saved_bjd_delete),
+                                )
+                            }
                         }
                     }
-                } else {
-                    null
                 },
             )
         }
@@ -229,7 +230,7 @@ private fun SavedBjdListScreenEditingPreview() {
         SavedBjdListScreen(
             state = SavedBjdListUiState(
                 items = SavedBjdListPreviewData.items,
-                isEditing = true,
+                mode = SavedBjdListUiState.Mode.EDITING,
                 status = SavedBjdListUiState.Status.LOADED,
             ),
             onIntent = {},
@@ -270,7 +271,7 @@ private fun SavedBjdListScreenDeleteFailedPreview() {
         SavedBjdListScreen(
             state = SavedBjdListUiState(
                 items = SavedBjdListPreviewData.items,
-                isEditing = true,
+                mode = SavedBjdListUiState.Mode.EDITING,
                 status = SavedBjdListUiState.Status.LOADED,
             ),
             onIntent = {},

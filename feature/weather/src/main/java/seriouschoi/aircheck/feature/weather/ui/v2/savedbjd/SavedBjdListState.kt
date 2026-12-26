@@ -3,16 +3,30 @@ package seriouschoi.aircheck.feature.weather.ui.v2.savedbjd
 /**
  * 저장한 법정동 관리 화면의 상태. (#235)
  *
- * @param isEditing 편집 모드. 동마다 삭제 버튼이 보인다. 목록이 비면 끈다
+ * @param mode 화면 모드. 목록이 비면 [Mode.VIEWING]으로 돌아간다
  */
 internal data class SavedBjdListUiState(
     val items: List<SavedBjdItem> = emptyList(),
-    val isEditing: Boolean = false,
+    val mode: Mode = Mode.VIEWING,
     val status: Status = Status.LOADING,
 ) {
-    /** [isEditing]에서 만든다. 따로 저장하면 둘이 어긋날 수 있다 */
+    /**
+     * [mode]에서 만든다. 따로 저장하면 둘이 어긋날 수 있다.
+     * 모드는 화면의 상태, 이건 그 상태에서 버튼이 할 일이라 지금은 짝이 맞아도 따로 둔다
+     */
     val topBarAction: TopBarAction
-        get() = if (isEditing) TopBarAction.DONE else TopBarAction.EDIT
+        get() = when (mode) {
+            Mode.VIEWING -> TopBarAction.EDIT
+            Mode.EDITING -> TopBarAction.DONE
+        }
+
+    enum class Mode {
+        /** 목록만 본다 */
+        VIEWING,
+
+        /** 동마다 삭제 버튼이 보인다 */
+        EDITING,
+    }
 
     enum class Status {
         /** 첫 목록을 기다림. 로컬 DB라 금방이어서 아무것도 그리지 않는다 */

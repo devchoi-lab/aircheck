@@ -43,8 +43,11 @@ internal class SavedBjdListViewModel @Inject constructor(
 
     fun onIntent(intent: SavedBjdListIntent) {
         when (intent) {
-            SavedBjdListIntent.StartEdit -> _state.update { it.copy(isEditing = true) }
-            SavedBjdListIntent.FinishEdit -> _state.update { it.copy(isEditing = false) }
+            SavedBjdListIntent.StartEdit ->
+                _state.update { it.copy(mode = SavedBjdListUiState.Mode.EDITING) }
+
+            SavedBjdListIntent.FinishEdit ->
+                _state.update { it.copy(mode = SavedBjdListUiState.Mode.VIEWING) }
             is SavedBjdListIntent.DeleteClicked -> delete(intent.code)
             SavedBjdListIntent.Retry -> observe()
         }
@@ -60,11 +63,13 @@ internal class SavedBjdListViewModel @Inject constructor(
                 .catch { _state.update { it.copy(status = SavedBjdListUiState.Status.FAILED) } }
                 .collect { items ->
                     _state.update {
+                        // 다 지우면 편집할 게 없으니 보기 모드로 돌아간다
+                        val mode: SavedBjdListUiState.Mode =
+                            if (items.isEmpty()) SavedBjdListUiState.Mode.VIEWING else it.mode
                         it.copy(
                             items = items,
                             status = SavedBjdListUiState.Status.LOADED,
-                            // 다 지우면 편집할 게 없으니 편집 모드를 끈다
-                            isEditing = it.isEditing && items.isNotEmpty(),
+                            mode = mode,
                         )
                     }
                 }
