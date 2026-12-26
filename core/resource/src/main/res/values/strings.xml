@@ -210,6 +210,7 @@
     <string name="bjd_search_guide">날씨를 볼 동 이름을 입력하세요\n예: 역삼동, 교동</string>
     <string name="bjd_search_not_found">찾는 동이 없어요</string>
     <string name="bjd_search_error">검색하지 못했어요</string>
+    <string name="content_description_add_area">이 동 추가</string>
 
     <!-- 날씨 상태 (서버 WeatherCondition) -->
     <string name="weather_condition_clear">맑음</string>

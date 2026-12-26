@@ -22,4 +22,20 @@ sealed interface WeatherV2Route {
     /** 법정동 검색 (#226) */
     @Serializable
     data object BjdSearch : WeatherV2Route
+
+    /**
+     * 고른 법정동의 날씨 미리보기. 저장하기 전의 동을 보여 준다 (#228)
+     *
+     * 도메인 타입(BjdArea)을 통째로 넣지 않고 저장·표시에 쓰는 값만 넣는다
+     *
+     * @param code 법정동 코드. 저장할 때 쓴다
+     * @param name 화면에 보여 줄 동 이름
+     */
+    @Serializable
+    data class AreaPreview(
+        val code: String,
+        val name: String,
+        val lat: Double,
+        val lng: Double,
+    ) : WeatherV2Route
 }

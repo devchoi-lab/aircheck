@@ -1,0 +1,116 @@
+package seriouschoi.aircheck.feature.weather.ui.v2.areapreview
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import seriouschoi.aircheck.core.designsystem.theme.AcTheme
+import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
+import seriouschoi.aircheck.core.resource.R
+import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryScreen
+
+/**
+ * 고른 법정동의 날씨 미리보기 화면. (#228)
+ *
+ * 날씨는 [WeatherSummaryScreen]을 그대로 넣고, 위에 뒤로가기와 추가 버튼을 둔다.
+ * 요약 화면은 어디에 넣어도 같은 날씨 요약이라, 저장 전 동에만 있는 버튼은 이 화면이 맡는다
+ */
+@Composable
+internal fun AreaPreviewScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
+    val viewModel: AreaPreviewViewModel = hiltViewModel()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    // 앱 전체는 아직 예전 테마(AirCheckTheme)라서 이 화면만 새 테마로 감싼다
+    AcTheme {
+        AreaPreviewScreen(
+            onBack = onBack,
+            onIntent = viewModel::onIntent,
+            modifier = modifier,
+        ) { contentModifier ->
+            WeatherSummaryScreen(
+                lat = state.lat,
+                lng = state.lng,
+                locationName = state.name,
+                modifier = contentModifier,
+            )
+        }
+    }
+}
+
+/**
+ * 앱바와 본문 자리만 그린다. ViewModel을 모른다.
+ *
+ * 본문은 [content]로 받는다. 요약 화면은 ViewModel이 있어 미리보기에서 그릴 수 없기 때문이다
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AreaPreviewScreen(
+    onBack: () -> Unit,
+    onIntent: (AreaPreviewIntent) -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable (Modifier) -> Unit,
+) {
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            TopAppBar(
+                title = {},
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.content_description_back),
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { onIntent(AreaPreviewIntent.AddClicked) }) {
+                        Icon(
+                            Icons.Default.Add,
+                            contentDescription = stringResource(
+                                R.string.content_description_add_area,
+                            ),
+                        )
+                    }
+                },
+            )
+        },
+    ) { innerPadding ->
+        // 앱바와 시스템 바가 차지한 여백을 소비했다고 알린다.
+        // 그래야 요약 화면 안쪽의 시스템 여백이 0이 되어 여백이 두 번 생기지 않는다
+        content(
+            Modifier
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding),
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun AreaPreviewScreenPreview() {
+    AcThemePreview {
+        AreaPreviewScreen(onBack = {}, onIntent = {}) { contentModifier ->
+            Box(contentModifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text("요약 화면 자리")
+            }
+        }
+    }
+}

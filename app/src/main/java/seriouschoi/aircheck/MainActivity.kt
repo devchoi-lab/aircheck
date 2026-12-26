@@ -62,7 +62,7 @@ class MainActivity : ComponentActivity() {
                     startDestination = WeatherV2Route.Graph
                 ) {
                     weatherScreen(navController = navController)
-                    weatherV2Graph()
+                    weatherV2Graph(navController = navController)
                 }
             }
         }
