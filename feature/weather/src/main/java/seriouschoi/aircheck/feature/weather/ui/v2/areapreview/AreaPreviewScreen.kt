@@ -18,13 +18,12 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import seriouschoi.aircheck.core.designsystem.theme.AcTheme
 import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
 import seriouschoi.aircheck.core.resource.R
@@ -39,11 +38,27 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryScreen
  * 두 버튼은 스크롤해도 계속 보인다. 그래야 무슨 화면인지 안다.
  * 뒤로가기는 앱바 대신 날씨 위에 떠 있게 둔다. 앱바 한 줄이 스크롤하는 날씨를 가리지 않게.
  * 추가는 아이콘 대신 글자 버튼으로 둔다. 눈이 잘 안 보여도 알아보기 쉽고 엄지가 닿기 쉽다
+ *
+ * 값은 파라미터로 받는다. 라우트를 아는 곳은 그래프뿐이라, 내비게이션 밖에서도 띄울 수 있다.
+ * 요약 화면에는 받은 값을 바로 넘겨서 첫 프레임부터 그린다
+ *
+ * @param code 법정동 코드. 저장할 때 쓴다
+ * @param name 화면에 보여 줄 동 이름
  */
 @Composable
-internal fun AreaPreviewScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
+internal fun AreaPreviewScreen(
+    code: String,
+    name: String,
+    lat: Double,
+    lng: Double,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val viewModel: AreaPreviewViewModel = hiltViewModel()
-    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(viewModel, code, name, lat, lng) {
+        viewModel.onIntent(AreaPreviewIntent.Show(code, name, lat, lng))
+    }
 
     // 앱 전체는 아직 예전 테마(AirCheckTheme)라서 이 화면만 새 테마로 감싼다
     AcTheme {
@@ -53,9 +68,9 @@ internal fun AreaPreviewScreen(onBack: () -> Unit, modifier: Modifier = Modifier
             modifier = modifier,
         ) { contentModifier ->
             WeatherSummaryScreen(
-                lat = state.lat,
-                lng = state.lng,
-                locationName = state.name,
+                lat = lat,
+                lng = lng,
+                locationName = name,
                 modifier = contentModifier,
             )
         }

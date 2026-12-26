@@ -4,6 +4,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
+import androidx.navigation.toRoute
 import seriouschoi.aircheck.feature.weather.ui.v2.areapreview.AreaPreviewScreen
 import seriouschoi.aircheck.feature.weather.ui.v2.bjdsearch.BjdSearchScreen
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryScreen
@@ -33,8 +34,15 @@ fun NavGraphBuilder.weatherV2Graph(navController: NavController) {
                 },
             )
         }
-        composable<WeatherV2Route.AreaPreview> {
-            AreaPreviewScreen(onBack = { navController.popBackStack() })
+        composable<WeatherV2Route.AreaPreview> { entry ->
+            val route: WeatherV2Route.AreaPreview = entry.toRoute()
+            AreaPreviewScreen(
+                code = route.code,
+                name = route.name,
+                lat = route.lat,
+                lng = route.lng,
+                onBack = { navController.popBackStack() },
+            )
         }
     }
 }
