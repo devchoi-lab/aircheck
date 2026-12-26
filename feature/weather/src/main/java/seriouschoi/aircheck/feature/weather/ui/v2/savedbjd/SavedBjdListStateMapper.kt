@@ -22,6 +22,20 @@ internal fun SavedBjdListUiState.withSaved(list: List<SavedBjd>): SavedBjdListUi
     )
 }
 
+/**
+ * 드래그 중 [fromCode]인 동을 [toCode]인 동 자리로 옮긴다 (#236)
+ *
+ * 드래그 중에 DB가 새 목록을 보내 동이 사라졌으면 둘 중 하나가 없을 수 있다. 그때는 그대로 둔다.
+ * 다음 Move나 DB 목록이 화면을 맞춘다
+ */
+internal fun SavedBjdListUiState.moved(fromCode: String, toCode: String): SavedBjdListUiState {
+    val from: Int = items.indexOfFirst { it.code == fromCode }
+    val to: Int = items.indexOfFirst { it.code == toCode }
+    if (from < 0 || to < 0) return this
+    val moved: List<SavedBjdItem> = items.toMutableList().apply { add(to, removeAt(from)) }
+    return copy(items = moved)
+}
+
 private fun SavedBjd.toItem(): SavedBjdItem = SavedBjdItem(
     code = code,
     dongName = dongName,
