@@ -1,12 +1,18 @@
 package seriouschoi.aircheck.feature.weather.ui.v2.areapreview
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -29,8 +35,11 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryScreen
 /**
  * 고른 법정동의 날씨 미리보기 화면. (#228)
  *
- * 날씨는 [WeatherSummaryScreen]을 그대로 넣고, 위에 뒤로가기와 추가 버튼을 둔다.
- * 요약 화면은 어디에 넣어도 같은 날씨 요약이라, 저장 전 동에만 있는 버튼은 이 화면이 맡는다
+ * 날씨는 [WeatherSummaryScreen]을 그대로 넣고, 위에 뒤로가기, 아래에 "추가하기" 버튼을 둔다.
+ * 요약 화면은 어디에 넣어도 같은 날씨 요약이라, 저장 전 동에만 있는 버튼은 이 화면이 맡는다.
+ *
+ * 두 버튼은 스크롤해도 계속 보인다. 그래야 무슨 화면인지 안다.
+ * 추가는 아이콘 대신 글자 버튼으로 둔다. 눈이 잘 안 보여도 알아보기 쉽고 엄지가 닿기 쉽다
  */
 @Composable
 internal fun AreaPreviewScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
@@ -80,20 +89,29 @@ private fun AreaPreviewScreen(
                         )
                     }
                 },
-                actions = {
-                    IconButton(onClick = { onIntent(AreaPreviewIntent.AddClicked) }) {
-                        Icon(
-                            Icons.Default.Add,
-                            contentDescription = stringResource(
-                                R.string.content_description_add_area,
-                            ),
-                        )
-                    }
-                },
             )
         },
+        bottomBar = {
+            // bottomBar는 시스템 여백을 스스로 처리해야 한다. 내비게이션 바 위에 버튼을 둔다
+            Button(
+                onClick = { onIntent(AreaPreviewIntent.AddClicked) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .windowInsetsPadding(
+                        WindowInsets.safeDrawing.only(
+                            WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal,
+                        ),
+                    )
+                    .padding(
+                        horizontal = AcTheme.spacing.screenHorizontal,
+                        vertical = AcTheme.spacing.medium,
+                    ),
+            ) {
+                Text(stringResource(R.string.area_preview_add))
+            }
+        },
     ) { innerPadding ->
-        // 앱바와 시스템 바가 차지한 여백을 소비했다고 알린다.
+        // 앱바·하단 버튼·시스템 바가 차지한 여백을 소비했다고 알린다.
         // 그래야 요약 화면 안쪽의 시스템 여백이 0이 되어 여백이 두 번 생기지 않는다
         content(
             Modifier
