@@ -6,6 +6,7 @@ import seriouschoi.aircheck.core.domain.model.SavedLocation
 /**
  * 저장된 위치 관리
  */
+@Deprecated("korean_regions_2.json 기반 SavedLocation을 저장함 (#228). 새 저장은 SavedBjdRepository")
 interface SavedLocationRepository {
     /** 모든 저장된 위치 (순서대로) */
     fun getAll(): Flow<List<SavedLocation>>

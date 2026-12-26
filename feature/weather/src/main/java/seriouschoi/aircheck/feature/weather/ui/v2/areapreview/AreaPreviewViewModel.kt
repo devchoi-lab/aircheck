@@ -30,7 +30,9 @@ internal class AreaPreviewViewModel @Inject constructor() : ViewModel() {
                 lng = intent.lng,
             )
 
-            // TODO(#228): 저장 기능이 생기면 저장하고, 저장 뒤 이동은 관리 화면이 생기면 정한다
+            // TODO(#228): SaveBjdUseCase를 생성자에 넣고 여기서 부른다.
+            //  SavedBjdRepository 구현과 Hilt 바인딩이 아직 없어서, 지금 넣으면 빌드가 깨진다.
+            //  저장 뒤 이동은 저장된 법정동 관리 화면이 생기면 정한다
             AreaPreviewIntent.AddClicked -> Unit
         }
     }
