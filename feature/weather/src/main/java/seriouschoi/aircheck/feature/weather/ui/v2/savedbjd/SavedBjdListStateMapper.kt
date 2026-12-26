@@ -6,8 +6,13 @@ import seriouschoi.aircheck.feature.weather.ui.v2.savedbjd.SavedBjdListUiState.S
 
 /* 관리 화면 상태 변화. ViewModel은 언제 바꿀지만 정하고, 어떻게 바뀌는지는 여기서 정한다 */
 
-/** 목록 관찰 시작 */
-internal fun SavedBjdListUiState.loading(): SavedBjdListUiState = copy(status = Status.LOADING)
+/**
+ * 목록 관찰 시작.
+ * 이미 목록을 보여 주고 있으면 그대로 둔다. 순서 저장에 실패해 다시 읽을 때 목록이 깜빡이거나
+ * 스크롤이 맨 위로 가지 않게 한다. DB 목록이 오면 저장된 순서로 바뀐다 (#236)
+ */
+internal fun SavedBjdListUiState.loading(): SavedBjdListUiState =
+    if (status == Status.LOADED) this else copy(status = Status.LOADING)
 
 /** 목록을 읽지 못함 */
 internal fun SavedBjdListUiState.failed(): SavedBjdListUiState = copy(status = Status.FAILED)

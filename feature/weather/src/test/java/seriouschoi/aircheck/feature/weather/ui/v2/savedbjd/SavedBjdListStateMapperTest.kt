@@ -3,7 +3,7 @@ package seriouschoi.aircheck.feature.weather.ui.v2.savedbjd
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** 드래그 중 화면 목록 옮기기 계약 (#236) */
+/** 관리 화면 상태 변화 계약 (#236) */
 class SavedBjdListStateMapperTest {
 
     private val state = SavedBjdListUiState(
@@ -21,6 +21,13 @@ class SavedBjdListStateMapperTest {
     @Test
     fun `없는 코드면 목록을 바꾸지 않는다`() {
         assertEquals(state, state.moved("a", "x"))
+    }
+
+    @Test
+    fun `목록을 보여 주는 중에 다시 읽기 시작해도 목록을 비우지 않는다`() {
+        val shown = state.copy(status = SavedBjdListUiState.Status.LOADED)
+
+        assertEquals(shown, shown.loading())
     }
 
     private fun SavedBjdListUiState.codes(): List<String> = items.map { it.code }
