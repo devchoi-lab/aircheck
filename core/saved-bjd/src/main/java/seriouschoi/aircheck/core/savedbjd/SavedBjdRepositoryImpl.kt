@@ -1,5 +1,7 @@
 package seriouschoi.aircheck.core.savedbjd
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import seriouschoi.aircheck.core.database.SavedBjdDao
 import seriouschoi.aircheck.core.domain.model.v2.location.SavedBjd
 import seriouschoi.aircheck.core.domain.repository.SavedBjdRepository
@@ -14,4 +16,10 @@ class SavedBjdRepositoryImpl @Inject constructor(
 ) : SavedBjdRepository {
     override suspend fun save(bjd: SavedBjd): Result<Unit> =
         suspendRunCatching { dao.upsert(bjd.toEntity()) }
+
+    override fun observeAll(): Flow<List<SavedBjd>> =
+        dao.observeAll().map { entities -> entities.map { it.toDomain() } }
+
+    override suspend fun delete(code: String): Result<Unit> =
+        suspendRunCatching { dao.delete(code) }
 }

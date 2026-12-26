@@ -1,0 +1,80 @@
+package seriouschoi.aircheck.feature.weather.ui.v2.savedbjd
+
+/**
+ * 저장한 법정동 관리 화면의 상태. (#235)
+ *
+ * @param mode 화면 모드. 목록이 비면 [Mode.VIEWING]으로 돌아간다
+ */
+internal data class SavedBjdListUiState(
+    val items: List<SavedBjdItem> = emptyList(),
+    val mode: Mode = Mode.VIEWING,
+    val status: Status = Status.LOADING,
+) {
+    /**
+     * [mode]에서 만든다. 따로 저장하면 둘이 어긋날 수 있다.
+     * 모드는 화면의 상태, 이건 그 상태에서 버튼이 할 일이라 지금은 짝이 맞아도 따로 둔다
+     */
+    val topBarAction: TopBarAction
+        get() = when (mode) {
+            Mode.VIEWING -> TopBarAction.EDIT
+            Mode.EDITING -> TopBarAction.DONE
+        }
+
+    enum class Mode {
+        /** 목록만 본다 */
+        VIEWING,
+
+        /** 동마다 삭제 버튼이 보인다 */
+        EDITING,
+    }
+
+    enum class Status {
+        /** 첫 목록을 기다림. 로컬 DB라 금방이어서 아무것도 그리지 않는다 */
+        LOADING,
+        LOADED,
+
+        /** 목록을 읽지 못함. 다시 시도할 수 있다 */
+        FAILED,
+    }
+}
+
+/**
+ * 상단 바 오른쪽 버튼. 누르면 보낼 Intent를 함께 갖는다. 글자는 화면이 정한다
+ *
+ * @param intent 버튼을 누르면 보낸다
+ */
+internal enum class TopBarAction(val intent: SavedBjdListIntent) {
+    EDIT(SavedBjdListIntent.StartEdit),
+    DONE(SavedBjdListIntent.FinishEdit),
+}
+
+/**
+ * 목록 한 줄.
+ *
+ * @param code 법정동 코드. 목록 키와 삭제에 쓴다
+ */
+internal data class SavedBjdItem(
+    val code: String,
+    val name: String,
+)
+
+/** 화면에서 일어나는 동작 */
+internal sealed interface SavedBjdListIntent {
+    /** 편집 모드로 들어감 */
+    data object StartEdit : SavedBjdListIntent
+
+    /** 편집 모드를 끝냄 */
+    data object FinishEdit : SavedBjdListIntent
+
+    /** 한 줄의 삭제 버튼을 누름 */
+    data class DeleteClicked(val code: String) : SavedBjdListIntent
+
+    /** 목록을 읽지 못한 뒤 다시 시도 */
+    data object Retry : SavedBjdListIntent
+}
+
+/** 화면 밖으로 알릴 일 */
+internal sealed interface SavedBjdListEffect {
+    /** 지우지 못함. 버튼이 그대로 있어 다시 누르면 된다 */
+    data object DeleteFailed : SavedBjdListEffect
+}

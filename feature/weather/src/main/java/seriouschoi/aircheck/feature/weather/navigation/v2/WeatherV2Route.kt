@@ -19,6 +19,10 @@ sealed interface WeatherV2Route {
         const val DEV_LNG = 126.9780
     }
 
+    /** 저장한 법정동 관리. 메인 화면이 정해지기 전까지 그래프의 시작 화면이다 (#235) */
+    @Serializable
+    data object SavedBjds : WeatherV2Route
+
     /** 법정동 검색 (#226) */
     @Serializable
     data object BjdSearch : WeatherV2Route

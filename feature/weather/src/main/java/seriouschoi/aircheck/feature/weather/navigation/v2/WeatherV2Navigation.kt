@@ -7,17 +7,24 @@ import androidx.navigation.compose.navigation
 import androidx.navigation.toRoute
 import seriouschoi.aircheck.feature.weather.ui.v2.areapreview.AreaPreviewScreen
 import seriouschoi.aircheck.feature.weather.ui.v2.bjdsearch.BjdSearchScreen
+import seriouschoi.aircheck.feature.weather.ui.v2.savedbjd.SavedBjdListScreen
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryScreen
 
 /** 새 날씨 화면의 네비게이션 그래프 */
 fun NavGraphBuilder.weatherV2Graph(navController: NavController) {
-    // 시작 화면이 검색인 것은 개발 중 확인용이다. 요약 화면을 보려면 Main으로 바꾼다
-    navigation<WeatherV2Route.Graph>(startDestination = WeatherV2Route.BjdSearch) {
+    // 메인 화면이 정해지기 전까지 관리 화면에서 시작한다. 요약 화면을 보려면 Main으로 바꾼다
+    navigation<WeatherV2Route.Graph>(startDestination = WeatherV2Route.SavedBjds) {
         composable<WeatherV2Route.Main> {
             WeatherSummaryScreen(
                 lat = WeatherV2Route.Main.DEV_LAT,
                 lng = WeatherV2Route.Main.DEV_LNG,
                 locationName = null,
+            )
+        }
+        composable<WeatherV2Route.SavedBjds> {
+            SavedBjdListScreen(
+                onBack = { navController.popBackStack() },
+                onSearch = { navController.navigate(WeatherV2Route.BjdSearch) },
             )
         }
         composable<WeatherV2Route.BjdSearch> {
@@ -42,8 +49,10 @@ fun NavGraphBuilder.weatherV2Graph(navController: NavController) {
                 lat = route.lat,
                 lng = route.lng,
                 onBack = { navController.popBackStack() },
-                // TODO(#228): 저장 뒤 안내와 이동은 저장된 법정동 관리 화면이 생기면 정한다
-                onSaved = {},
+                // 저장하면 검색·미리보기를 걷어 내고 관리 화면으로 돌아간다. 목록에 방금 저장한 동이 보인다
+                onSaved = {
+                    navController.popBackStack(route = WeatherV2Route.SavedBjds, inclusive = false)
+                },
             )
         }
     }

@@ -212,6 +212,14 @@
     <string name="bjd_search_error">검색하지 못했어요</string>
     <string name="area_preview_add">추가하기</string>
     <string name="area_preview_save_failed">저장하지 못했어요</string>
+    <string name="saved_bjd_title">위치 관리</string>
+    <string name="saved_bjd_edit">편집</string>
+    <string name="saved_bjd_done">완료</string>
+    <string name="saved_bjd_search">위치 검색</string>
+    <string name="saved_bjd_empty">저장한 위치가 없어요</string>
+    <string name="saved_bjd_load_failed">목록을 불러오지 못했어요</string>
+    <string name="saved_bjd_delete">삭제</string>
+    <string name="saved_bjd_delete_failed">삭제하지 못했어요</string>
 
     <!-- 날씨 상태 (서버 WeatherCondition) -->
     <string name="weather_condition_clear">맑음</string>
