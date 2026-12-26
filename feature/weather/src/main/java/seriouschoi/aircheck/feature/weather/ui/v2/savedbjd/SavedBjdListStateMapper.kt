@@ -14,10 +14,17 @@ internal fun SavedBjdListUiState.failed(): SavedBjdListUiState = copy(status = S
 
 /** 새 목록 반영. 다 지우면 편집할 게 없으니 보기 모드로 돌아간다 */
 internal fun SavedBjdListUiState.withSaved(list: List<SavedBjd>): SavedBjdListUiState {
-    val items: List<SavedBjdItem> = list.map { SavedBjdItem(code = it.code, name = it.name) }
+    val items: List<SavedBjdItem> = list.map { it.toItem() }
     return copy(
         items = items,
         status = Status.LOADED,
         mode = if (items.isEmpty()) Mode.VIEWING else mode,
     )
 }
+
+private fun SavedBjd.toItem(): SavedBjdItem = SavedBjdItem(
+    code = code,
+    dongName = dongName,
+    // 검색 화면과 같은 규칙. 세종처럼 시군구가 없는 곳은 시도만 쓴다
+    regionLabel = listOf(doName, sigunguName).filter { it.isNotBlank() }.joinToString(" "),
+)

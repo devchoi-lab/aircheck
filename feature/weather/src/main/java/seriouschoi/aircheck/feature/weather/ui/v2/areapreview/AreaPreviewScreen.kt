@@ -45,13 +45,17 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryScreen
  * - 저장 실패는 스낵바. 다시 누르면 되는 일이라 다이얼로그는 무겁다
  *
  * @param code 법정동 코드. 저장할 때 쓴다
- * @param name 화면에 보여 줄 동 이름
+ * @param doName 시도 이름. 저장할 때 쓴다
+ * @param sigunguName 시군구 이름. 저장할 때 쓴다
+ * @param dongName 읍면동 이름. 요약 화면 제목과 저장에 쓴다
  * @param onSaved 저장했을 때 부른다. 다음 동작은 부르는 쪽이 정한다
  */
 @Composable
 internal fun AreaPreviewScreen(
     code: String,
-    name: String,
+    doName: String,
+    sigunguName: String,
+    dongName: String,
     lat: Double,
     lng: Double,
     onBack: () -> Unit,
@@ -75,8 +79,17 @@ internal fun AreaPreviewScreen(
         }
     }
 
-    LaunchedEffect(viewModel, code, name, lat, lng) {
-        viewModel.onIntent(AreaPreviewIntent.Show(code, name, lat, lng))
+    LaunchedEffect(viewModel, code, doName, sigunguName, dongName, lat, lng) {
+        viewModel.onIntent(
+            AreaPreviewIntent.Show(
+                code = code,
+                doName = doName,
+                sigunguName = sigunguName,
+                dongName = dongName,
+                lat = lat,
+                lng = lng,
+            ),
+        )
     }
 
     // 앱 전체는 아직 예전 테마(AirCheckTheme)라서 이 화면만 새 테마로 감싼다
@@ -91,7 +104,7 @@ internal fun AreaPreviewScreen(
                 WeatherSummaryScreen(
                     lat = area.lat,
                     lng = area.lng,
-                    locationName = area.name,
+                    locationName = area.dongName,
                     modifier = contentModifier,
                 )
             }

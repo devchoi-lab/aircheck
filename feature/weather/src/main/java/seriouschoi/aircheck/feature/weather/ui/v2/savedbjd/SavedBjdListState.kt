@@ -52,10 +52,12 @@ internal enum class TopBarAction(val intent: SavedBjdListIntent) {
  * 목록 한 줄.
  *
  * @param code 법정동 코드. 목록 키와 삭제에 쓴다
+ * @param regionLabel "시도 시군구". 같은 이름의 동을 여럿 저장해도 이 줄로 구분한다 (#237)
  */
 internal data class SavedBjdItem(
     val code: String,
-    val name: String,
+    val dongName: String,
+    val regionLabel: String,
 )
 
 /** 화면에서 일어나는 동작 */

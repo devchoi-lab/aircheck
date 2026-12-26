@@ -172,7 +172,8 @@ private fun SavedBjdList(
         }
         items(items, key = { it.code }) { item ->
             ListItem(
-                headlineContent = { Text(item.name) },
+                headlineContent = { Text(item.dongName) },
+                supportingContent = { Text(item.regionLabel) },
                 trailingContent = when (mode) {
                     SavedBjdListUiState.Mode.VIEWING -> null
                     SavedBjdListUiState.Mode.EDITING -> {
