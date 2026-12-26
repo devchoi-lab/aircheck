@@ -44,6 +44,7 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryScreen
  *
  * @param code 법정동 코드. 저장할 때 쓴다
  * @param name 화면에 보여 줄 동 이름
+ * @param onSaved 이 동을 저장했을 때 부른다. 다음에 무엇을 할지는 부르는 쪽이 정한다
  */
 @Composable
 internal fun AreaPreviewScreen(
@@ -52,9 +53,18 @@ internal fun AreaPreviewScreen(
     lat: Double,
     lng: Double,
     onBack: () -> Unit,
+    onSaved: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val viewModel: AreaPreviewViewModel = hiltViewModel()
+
+    LaunchedEffect(viewModel) {
+        viewModel.effects.collect { effect ->
+            when (effect) {
+                AreaPreviewEffect.Saved -> onSaved()
+            }
+        }
+    }
 
     LaunchedEffect(viewModel, code, name, lat, lng) {
         viewModel.onIntent(AreaPreviewIntent.Show(code, name, lat, lng))

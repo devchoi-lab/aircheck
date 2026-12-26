@@ -29,3 +29,9 @@ internal sealed interface AreaPreviewIntent {
     /** 추가 버튼을 누름 */
     data object AddClicked : AreaPreviewIntent
 }
+
+/** 화면 밖으로 알릴 일 */
+internal sealed interface AreaPreviewEffect {
+    /** 보고 있는 동을 저장함 */
+    data object Saved : AreaPreviewEffect
+}
