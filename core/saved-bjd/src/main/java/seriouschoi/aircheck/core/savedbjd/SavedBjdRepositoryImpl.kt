@@ -15,11 +15,14 @@ class SavedBjdRepositoryImpl @Inject constructor(
     private val dao: SavedBjdDao,
 ) : SavedBjdRepository {
     override suspend fun save(bjd: SavedBjd): Result<Unit> =
-        suspendRunCatching { dao.upsert(bjd.toEntity()) }
+        suspendRunCatching { dao.save(bjd.toInfo()) }
 
     override fun observeAll(): Flow<List<SavedBjd>> =
         dao.observeAll().map { entities -> entities.map { it.toDomain() } }
 
     override suspend fun delete(code: String): Result<Unit> =
         suspendRunCatching { dao.delete(code) }
+
+    override suspend fun reorder(codes: List<String>): Result<Unit> =
+        suspendRunCatching { dao.reorder(codes) }
 }
