@@ -24,7 +24,7 @@ internal data class SavedBjdListUiState(
         /** 목록만 본다 */
         VIEWING,
 
-        /** 동마다 삭제 버튼이 보인다 */
+        /** 동마다 순서 핸들(왼쪽)과 삭제 버튼(오른쪽)이 보인다 */
         EDITING,
     }
 
@@ -73,10 +73,23 @@ internal sealed interface SavedBjdListIntent {
 
     /** 목록을 읽지 못한 뒤 다시 시도 */
     data object Retry : SavedBjdListIntent
+
+    /**
+     * 드래그 중 한 칸 지나감. 화면의 목록만 바꾸고 저장하지 않는다 (#236)
+     *
+     * 목록에 안내 문구·검색 버튼 줄이 섞여 있어 자리(index) 대신 코드로 가리킨다
+     */
+    data class Move(val fromCode: String, val toCode: String) : SavedBjdListIntent
+
+    /** 드래그를 놓음. 이때 지금 순서를 한 번 저장한다 (#236) */
+    data object DragEnded : SavedBjdListIntent
 }
 
 /** 화면 밖으로 알릴 일 */
 internal sealed interface SavedBjdListEffect {
     /** 지우지 못함. 버튼이 그대로 있어 다시 누르면 된다 */
     data object DeleteFailed : SavedBjdListEffect
+
+    /** 순서를 저장하지 못함. 목록은 저장된 순서로 되돌린다 (#236) */
+    data object ReorderFailed : SavedBjdListEffect
 }

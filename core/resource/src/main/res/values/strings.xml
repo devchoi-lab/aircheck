@@ -220,6 +220,8 @@
     <string name="saved_bjd_load_failed">목록을 불러오지 못했어요</string>
     <string name="saved_bjd_delete">삭제</string>
     <string name="saved_bjd_delete_failed">삭제하지 못했어요</string>
+    <string name="saved_bjd_reorder">순서 바꾸기</string>
+    <string name="saved_bjd_reorder_failed">순서를 저장하지 못했어요</string>
 
     <!-- 날씨 상태 (서버 WeatherCondition) -->
     <string name="weather_condition_clear">맑음</string>
