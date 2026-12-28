@@ -56,12 +56,16 @@ internal enum class TopBarAction(val intent: SavedBjdListIntent) {
  *
  * @param code 법정동 코드. 목록 키와 삭제에 쓴다
  * @param regionLabel "시도 시군구". 같은 이름의 동을 여럿 저장해도 이 줄로 구분한다 (#237)
+ * @param lat 법정동 중심 위도. 눌러서 날씨를 볼 때 쓴다 (#239)
+ * @param lng 법정동 중심 경도
  * @param weather 현재 날씨 (#243). 아직 못 받았거나 받지 못했으면 null이고, 날씨 없이 이름만 보인다
  */
 internal data class SavedBjdItem(
     val code: String,
     val dongName: String,
     val regionLabel: String,
+    val lat: Double,
+    val lng: Double,
     val weather: SavedBjdWeather? = null,
 )
 

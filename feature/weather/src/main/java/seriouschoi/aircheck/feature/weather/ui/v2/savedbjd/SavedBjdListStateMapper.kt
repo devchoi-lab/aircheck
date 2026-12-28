@@ -78,5 +78,7 @@ private fun SavedBjd.toItem(weather: SavedBjdWeather?): SavedBjdItem = SavedBjdI
     dongName = dongName,
     // 검색 화면과 같은 규칙. 세종처럼 시군구가 없는 곳은 시도만 쓴다
     regionLabel = listOf(doName, sigunguName).filter { it.isNotBlank() }.joinToString(" "),
+    lat = lat,
+    lng = lng,
     weather = weather,
 )

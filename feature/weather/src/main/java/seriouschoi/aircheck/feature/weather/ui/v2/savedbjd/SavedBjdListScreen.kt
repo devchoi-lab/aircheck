@@ -1,5 +1,6 @@
 package seriouschoi.aircheck.feature.weather.ui.v2.savedbjd
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -60,11 +61,13 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.FullScreenE
  * - 삭제·순서 저장 실패는 스낵바. 순서는 저장된 순서로 되돌아간다
  *
  * @param onSearch "위치 검색"을 눌렀을 때 부른다
+ * @param onOpen 보기 모드에서 동을 눌렀을 때 부른다. 편집 모드에서는 부르지 않는다 (#239)
  */
 @Composable
 internal fun SavedBjdListScreen(
     onBack: () -> Unit,
     onSearch: () -> Unit,
+    onOpen: (SavedBjdItem) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val viewModel: SavedBjdListViewModel = hiltViewModel()
@@ -95,6 +98,7 @@ internal fun SavedBjdListScreen(
             onIntent = viewModel::onIntent,
             onBack = onBack,
             onSearch = onSearch,
+            onOpen = onOpen,
             snackbarHostState = snackbarHostState,
             modifier = modifier,
         )
@@ -109,6 +113,7 @@ private fun SavedBjdListScreen(
     onIntent: (SavedBjdListIntent) -> Unit,
     onBack: () -> Unit,
     onSearch: () -> Unit,
+    onOpen: (SavedBjdItem) -> Unit,
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
 ) {
@@ -160,6 +165,7 @@ private fun SavedBjdListScreen(
                     mode = state.mode,
                     onIntent = onIntent,
                     onSearch = onSearch,
+                    onOpen = onOpen,
                 )
             }
         }
@@ -172,6 +178,7 @@ private fun SavedBjdList(
     mode: SavedBjdListUiState.Mode,
     onIntent: (SavedBjdListIntent) -> Unit,
     onSearch: () -> Unit,
+    onOpen: (SavedBjdItem) -> Unit,
 ) {
     val listState: LazyListState = rememberLazyListState()
     // ReorderableItem으로 감싼 줄끼리만 옮긴다. 안내 문구·검색 버튼 줄은 대상이 아니라 키가 늘 코드다
@@ -195,6 +202,8 @@ private fun SavedBjdList(
             ReorderableItem(reorderState, key = item.code) { isDragging ->
                 val editing: Boolean = mode == SavedBjdListUiState.Mode.EDITING
                 ListItem(
+                    // 편집 모드에서는 끌기·삭제만. 눌러도 아무 일이 없다 (#239)
+                    modifier = Modifier.clickable(enabled = !editing) { onOpen(item) },
                     headlineContent = { Text(item.dongName) },
                     supportingContent = { Text(item.regionLabel) },
                     leadingContent = if (editing) {
@@ -276,6 +285,7 @@ private fun SavedBjdListScreenPreview() {
             onIntent = {},
             onBack = {},
             onSearch = {},
+            onOpen = {},
             snackbarHostState = remember { SnackbarHostState() },
         )
     }
@@ -294,6 +304,7 @@ private fun SavedBjdListScreenEditingPreview() {
             onIntent = {},
             onBack = {},
             onSearch = {},
+            onOpen = {},
             snackbarHostState = remember { SnackbarHostState() },
         )
     }
@@ -308,6 +319,7 @@ private fun SavedBjdListScreenEmptyPreview() {
             onIntent = {},
             onBack = {},
             onSearch = {},
+            onOpen = {},
             snackbarHostState = remember { SnackbarHostState() },
         )
     }
@@ -335,6 +347,7 @@ private fun SavedBjdListScreenDeleteFailedPreview() {
             onIntent = {},
             onBack = {},
             onSearch = {},
+            onOpen = {},
             snackbarHostState = snackbarHostState,
         )
     }
