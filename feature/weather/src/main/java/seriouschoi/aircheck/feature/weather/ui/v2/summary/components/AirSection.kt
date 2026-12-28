@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -14,8 +13,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import seriouschoi.aircheck.core.designsystem.component.AcGradeBadge
 import seriouschoi.aircheck.core.designsystem.theme.AcTheme
 import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
@@ -24,15 +25,22 @@ import seriouschoi.aircheck.core.resource.UiText
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.AirItemState
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryPreviewData
 
-/** 공기질 상세. 물질마다 농도와 등급을 한 줄로 보여 준다. */
+/**
+ * 공기질 상세. 물질마다 농도와 등급을 한 줄로 보여 준다.
+ *
+ * 제목 줄은 없다. 물질 이름과 등급으로 알아볼 수 있다. TalkBack에는 섹션 이름을 읽힌다 (#221)
+ */
 @Composable
 internal fun AirSection(air: List<AirItemState>, modifier: Modifier = Modifier) {
-    Column(modifier.padding(horizontal = AcTheme.spacing.screenHorizontal)) {
-        Text(
-            stringResource(R.string.air_quality_title),
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Spacer(Modifier.size(AcTheme.spacing.small))
+    val title = stringResource(R.string.air_quality_title)
+    Column(
+        modifier
+            .padding(horizontal = AcTheme.spacing.screenHorizontal)
+            .semantics {
+                isTraversalGroup = true
+                contentDescription = title
+            },
+    ) {
         if (air.isEmpty()) {
             EmptyNotice(stringResource(R.string.weather_summary_air_empty))
         }
