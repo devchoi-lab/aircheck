@@ -1,6 +1,8 @@
 package seriouschoi.aircheck.feature.weather.ui.v2.savedbjd
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -41,6 +44,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
+import seriouschoi.aircheck.core.designsystem.icon.AcScaledIcon
 import seriouschoi.aircheck.core.designsystem.theme.AcTheme
 import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
 import seriouschoi.aircheck.core.resource.R
@@ -206,19 +210,30 @@ private fun SavedBjdList(
                     } else {
                         null
                     },
-                    trailingContent = if (editing) {
-                        {
-                            IconButton(
-                                onClick = { onIntent(SavedBjdListIntent.DeleteClicked(item.code)) },
-                            ) {
-                                Icon(
-                                    Icons.Default.Delete,
-                                    contentDescription = stringResource(R.string.saved_bjd_delete),
-                                )
+                    trailingContent = when {
+                        editing -> {
+                            {
+                                IconButton(
+                                    onClick = {
+                                        onIntent(SavedBjdListIntent.DeleteClicked(item.code))
+                                    },
+                                ) {
+                                    Icon(
+                                        Icons.Default.Delete,
+                                        contentDescription = stringResource(
+                                            R.string.saved_bjd_delete,
+                                        ),
+                                    )
+                                }
                             }
                         }
-                    } else {
-                        null
+
+                        // 편집할 때는 삭제 버튼 자리라 날씨는 보기 모드에서만 (#243)
+                        item.weather != null -> {
+                            { CurrentWeatherBadge(item.weather) }
+                        }
+
+                        else -> null
                     },
                     // 끌고 있는 줄이 다른 줄 위에 떠 보이게
                     shadowElevation = if (isDragging) 4.dp else 0.dp,
@@ -240,6 +255,22 @@ private fun SavedBjdList(
                 Text(stringResource(R.string.saved_bjd_search))
             }
         }
+    }
+}
+
+/** 줄 오른쪽의 현재 날씨. 아이콘과 반올림한 기온 (#243) */
+@Composable
+private fun CurrentWeatherBadge(weather: SavedBjdWeather) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AcTheme.spacing.small),
+    ) {
+        AcScaledIcon(
+            weather.condition.icon.vector,
+            contentDescription = stringResource(weather.condition.label),
+            size = AcTheme.iconSize.large,
+        )
+        Text(weather.temperature.asString(), style = MaterialTheme.typography.titleMedium)
     }
 }
 

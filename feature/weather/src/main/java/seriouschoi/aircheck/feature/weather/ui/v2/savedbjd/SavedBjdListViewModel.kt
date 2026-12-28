@@ -13,7 +13,10 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import seriouschoi.aircheck.core.domain.model.v2.location.SavedBjd
+import seriouschoi.aircheck.core.domain.model.v2.weather.CurrentWeather
 import seriouschoi.aircheck.core.domain.usecase.v2.DeleteSavedBjdUseCase
+import seriouschoi.aircheck.core.domain.usecase.v2.GetCurrentWeatherUseCase
 import seriouschoi.aircheck.core.domain.usecase.v2.ObserveSavedBjdsUseCase
 import seriouschoi.aircheck.core.domain.usecase.v2.ReorderSavedBjdsUseCase
 import javax.inject.Inject
@@ -32,6 +35,9 @@ import javax.inject.Inject
  * 순서 바꾸기는 드래그 중에는 화면 상태만 바꾸고, 놓을 때 한 번 저장한다 (#236).
  * 칸마다 저장하면 DB가 칸마다 새 목록을 보낸다.
  *
+ * 현재 날씨는 목록에 처음 들어온 동만 받는다 (#243). 지우거나 순서를 바꿀 때는 다시 받지 않는다.
+ * 동마다 따로 받아서, 한 곳이 늦거나 실패해도 다른 줄은 먼저 보인다.
+ *
  * 상태가 어떻게 바뀌는지는 SavedBjdListStateMapper에 둔다
  */
 @HiltViewModel
@@ -39,6 +45,7 @@ internal class SavedBjdListViewModel @Inject constructor(
     private val observeSavedBjds: ObserveSavedBjdsUseCase,
     private val deleteSavedBjd: DeleteSavedBjdUseCase,
     private val reorderSavedBjds: ReorderSavedBjdsUseCase,
+    private val getCurrentWeather: GetCurrentWeatherUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SavedBjdListUiState())
@@ -57,7 +64,11 @@ internal class SavedBjdListViewModel @Inject constructor(
                 _state.update { it.loading() }
                 observeSavedBjds()
                     .catch { _state.update { it.failed() } }
-                    .collect { list -> _state.update { it.withSaved(list) } }
+                    .collect { list ->
+                        val newOnes: List<SavedBjd> = _state.value.newOnes(list)
+                        _state.update { it.withSaved(list) }
+                        newOnes.forEach { fetchWeather(it) }
+                    }
             }
         }
     }
@@ -89,6 +100,13 @@ internal class SavedBjdListViewModel @Inject constructor(
                 _effects.trySend(SavedBjdListEffect.ReorderFailed)
                 loadRequests.trySend(Unit)
             }
+        }
+    }
+
+    private fun fetchWeather(bjd: SavedBjd) {
+        viewModelScope.launch {
+            val result: Result<CurrentWeather> = getCurrentWeather(lat = bjd.lat, lng = bjd.lng)
+            _state.update { it.withWeather(code = bjd.code, result = result) }
         }
     }
 

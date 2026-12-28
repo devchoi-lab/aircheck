@@ -1,6 +1,9 @@
 package seriouschoi.aircheck.feature.weather.ui.v2.savedbjd
 
 import seriouschoi.aircheck.core.domain.model.v2.location.SavedBjd
+import seriouschoi.aircheck.core.domain.model.v2.weather.CurrentWeather
+import seriouschoi.aircheck.feature.weather.ui.v2.common.toConditionState
+import seriouschoi.aircheck.feature.weather.ui.v2.common.toRoundedTemperatureText
 import seriouschoi.aircheck.feature.weather.ui.v2.savedbjd.SavedBjdListUiState.Mode
 import seriouschoi.aircheck.feature.weather.ui.v2.savedbjd.SavedBjdListUiState.Status
 
@@ -17,9 +20,14 @@ internal fun SavedBjdListUiState.loading(): SavedBjdListUiState =
 /** 목록을 읽지 못함 */
 internal fun SavedBjdListUiState.failed(): SavedBjdListUiState = copy(status = Status.FAILED)
 
-/** 새 목록 반영. 다 지우면 편집할 게 없으니 보기 모드로 돌아간다 */
+/**
+ * 새 목록 반영. 다 지우면 편집할 게 없으니 보기 모드로 돌아간다
+ *
+ * 이미 받은 날씨는 코드로 찾아 남긴다. 지우거나 순서를 바꿀 때마다 날씨가 사라졌다 나오지 않게 (#243)
+ */
 internal fun SavedBjdListUiState.withSaved(list: List<SavedBjd>): SavedBjdListUiState {
-    val items: List<SavedBjdItem> = list.map { it.toItem() }
+    val weathers: Map<String, SavedBjdWeather?> = this.items.associate { it.code to it.weather }
+    val items: List<SavedBjdItem> = list.map { it.toItem(weather = weathers[it.code]) }
     return copy(
         items = items,
         status = Status.LOADED,
@@ -41,9 +49,34 @@ internal fun SavedBjdListUiState.moved(fromCode: String, toCode: String): SavedB
     return copy(items = moved)
 }
 
-private fun SavedBjd.toItem(): SavedBjdItem = SavedBjdItem(
+/**
+ * [code]인 동의 현재 날씨 반영 (#243)
+ *
+ * 받는 동안 그 동을 지웠으면 그대로 둔다. 실패하면 날씨 없이 이름만 보인다
+ */
+internal fun SavedBjdListUiState.withWeather(
+    code: String,
+    result: Result<CurrentWeather>,
+): SavedBjdListUiState {
+    val weather: SavedBjdWeather = result.getOrNull()?.toWeather() ?: return this
+    return copy(items = items.map { if (it.code == code) it.copy(weather = weather) else it })
+}
+
+/** 목록에 처음 들어온 동. 날씨를 받아야 하는 동이다 (#243) */
+internal fun SavedBjdListUiState.newOnes(list: List<SavedBjd>): List<SavedBjd> {
+    val shown: Set<String> = items.map { it.code }.toSet()
+    return list.filter { it.code !in shown }
+}
+
+private fun CurrentWeather.toWeather(): SavedBjdWeather = SavedBjdWeather(
+    condition = condition.toConditionState(),
+    temperature = temperature.toRoundedTemperatureText(),
+)
+
+private fun SavedBjd.toItem(weather: SavedBjdWeather?): SavedBjdItem = SavedBjdItem(
     code = code,
     dongName = dongName,
     // 검색 화면과 같은 규칙. 세종처럼 시군구가 없는 곳은 시도만 쓴다
     regionLabel = listOf(doName, sigunguName).filter { it.isNotBlank() }.joinToString(" "),
+    weather = weather,
 )

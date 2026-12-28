@@ -6,6 +6,7 @@ import seriouschoi.aircheck.core.designsystem.theme.AirGradeColor
 import seriouschoi.aircheck.core.domain.model.Coordinate
 import seriouschoi.aircheck.core.resource.R
 import seriouschoi.aircheck.core.resource.UiText
+import seriouschoi.aircheck.feature.weather.ui.v2.common.ConditionState
 
 /**
  * 날씨 요약 ViewModel이 관리하는 상태. 바뀌는 값은 모두 여기 둔다. (#208)
@@ -100,20 +101,6 @@ internal data class AirItemState(
     val value: UiText,
     val grade: AirGradeState?,
 )
-
-/** 날씨 상태의 이름과 아이콘. 서버의 WeatherCondition과 짝이다. */
-internal enum class ConditionState(@param:StringRes val label: Int, val icon: AcIcon) {
-    CLEAR(R.string.weather_condition_clear, AcIcon.Clear),
-    MOSTLY_CLOUDY(R.string.weather_condition_mostly_cloudy, AcIcon.MostlyCloudy),
-    OVERCAST(R.string.weather_condition_overcast, AcIcon.Overcast),
-    SHOWER(R.string.weather_condition_shower, AcIcon.Shower),
-    RAIN(R.string.weather_condition_rain, AcIcon.Rain),
-    SNOW(R.string.weather_condition_snow, AcIcon.Snow),
-    RAIN_SNOW(R.string.weather_condition_rain_snow, AcIcon.RainSnow),
-
-    /** 값이 없거나 모르는 값 */
-    UNKNOWN(R.string.weather_condition_unknown, AcIcon.UnknownWeather),
-}
 
 /** 공기질 등급의 이름과 색. 선언 순서가 에어코리아 1~4등급이다. */
 internal enum class AirGradeState(@param:StringRes val label: Int, val color: AirGradeColor) {

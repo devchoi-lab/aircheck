@@ -2,6 +2,7 @@ package seriouschoi.aircheck.feature.weather.ui.v2.summary
 
 import seriouschoi.aircheck.core.domain.model.v2.weather.AirMeasurement
 import seriouschoi.aircheck.core.domain.model.v2.weather.AirPollutant
+import seriouschoi.aircheck.core.domain.model.v2.weather.CurrentWeather
 import seriouschoi.aircheck.core.domain.model.v2.weather.WeatherCondition
 import seriouschoi.aircheck.core.domain.model.v2.weather.WeatherSummary
 import java.time.Instant
@@ -23,7 +24,7 @@ internal fun testDaily(
 )
 
 internal fun testSummary(
-    current: WeatherSummary.Current? = WeatherSummary.Current(
+    current: CurrentWeather? = CurrentWeather(
         observedAt = Instant.parse("2026-12-22T03:00:00Z"),
         condition = WeatherCondition.CLEAR,
         temperature = 3.2,
