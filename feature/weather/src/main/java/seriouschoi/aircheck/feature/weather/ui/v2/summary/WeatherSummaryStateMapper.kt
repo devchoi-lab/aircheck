@@ -14,7 +14,10 @@ import seriouschoi.aircheck.core.resource.toPercentText
 import seriouschoi.aircheck.core.resource.toPpmText
 import seriouschoi.aircheck.feature.weather.ui.v2.common.toConditionState
 import seriouschoi.aircheck.feature.weather.ui.v2.common.toRoundedTemperatureText
+import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import kotlin.math.roundToInt
 
 /*
@@ -62,7 +65,7 @@ private fun WeatherSummary.toContent(chosenName: String?): WeatherSummaryContent
     return WeatherSummaryContent(
         locationName = UiText.DynamicString(chosenName ?: locationName),
         current = currentState(current, todayForecast, air?.worst),
-        hourly = hourly.map { it.toState(timeZone) },
+        hourly = hourly.map { it.toState(timeZone, today) },
         daily = daily.map { it.toState(isToday = it.date == today) },
         air = air?.measurements.orEmpty().map { it.toState() },
     )
@@ -82,12 +85,29 @@ private fun currentState(
     airGrade = worstAir?.grade?.toAirGradeState(),
 )
 
-private fun WeatherSummary.Hourly.toState(zone: ZoneId) = HourlyState(
-    time = time.toHour24Text(zone),
+private fun WeatherSummary.Hourly.toState(zone: ZoneId, today: LocalDate) = HourlyState(
+    time = hourLabel(time, zone, today),
     condition = condition.toConditionState(),
     temperature = temperature.toRoundedTemperatureText(),
     feelsLike = feelsLike.toRoundedTemperatureText(),
 )
+
+/**
+ * 시간별 칸의 시각. "15시"처럼 쓰고, 자정은 날이 바뀐 걸 알게 "내일"·"모레"로 쓴다 (#221)
+ *
+ * - 시간별 예보는 최대 48시간이라 자정을 두 번 넘을 수 있다
+ * - 그보다 뒤의 자정은 오지 않지만, 오면 날짜로 쓴다
+ */
+private fun hourLabel(time: Instant, zone: ZoneId, today: LocalDate): UiText {
+    val local = time.atZone(zone)
+    if (local.hour != 0) return local.hour.toHour24Text()
+    return when (ChronoUnit.DAYS.between(today, local.toLocalDate())) {
+        0L -> local.hour.toHour24Text()
+        1L -> UiText.StringResource(R.string.date_tomorrow)
+        2L -> UiText.StringResource(R.string.date_day_after_tomorrow)
+        else -> local.toLocalDate().toDateText()
+    }
+}
 
 private fun WeatherSummary.Daily.toState(isToday: Boolean) = DailyState(
     dayOfWeek = if (isToday) UiText.StringResource(R.string.date_today) else date.toDayOfWeekText(),

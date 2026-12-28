@@ -192,6 +192,7 @@
     <string name="format_microgram_per_m3">%1$d μg/m³</string>
     <string name="format_ppm">%1$.3f ppm</string>
     <string name="format_decimal">%1$.1f</string>
+    <string name="format_hour">%1$d시</string>
 
     <!-- 날씨 요약 화면 (#208) -->
     <string name="weather_summary_feels_like">체감 %1$s</string>

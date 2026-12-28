@@ -15,6 +15,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import seriouschoi.aircheck.core.designsystem.icon.AcIcon
@@ -29,17 +32,23 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryPreviewD
 /** 글자를 키우면 요일·날짜가 넓어지므로 고정 너비 대신 최소 너비로 쓴다. */
 private val DayColumnMinWidth = 64.dp
 
-/** 일별 예보. 세로로 길어 화면 전체와 함께 스크롤된다. */
+/**
+ * 일별 예보. 세로로 길어 화면 전체와 함께 스크롤된다.
+ *
+ * 제목 줄은 없다. 요일·날짜로 알아볼 수 있다. TalkBack에는 섹션 이름을 읽힌다 (#221)
+ */
 @Composable
 internal fun DailySection(daily: List<DailyState>, modifier: Modifier = Modifier) {
+    val title = stringResource(R.string.weather_summary_daily_title)
     Column(
-        modifier = modifier.padding(horizontal = AcTheme.spacing.screenHorizontal),
+        modifier = modifier
+            .padding(horizontal = AcTheme.spacing.screenHorizontal)
+            .semantics {
+                isTraversalGroup = true
+                contentDescription = title
+            },
         verticalArrangement = Arrangement.spacedBy(AcTheme.spacing.extraLarge),
     ) {
-        Text(
-            stringResource(R.string.weather_summary_daily_title),
-            style = MaterialTheme.typography.titleMedium,
-        )
         if (daily.isEmpty()) {
             EmptyNotice(stringResource(R.string.weather_summary_daily_empty))
         }
