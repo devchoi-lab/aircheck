@@ -14,22 +14,16 @@ import seriouschoi.aircheck.core.resource.toPercentText
 import seriouschoi.aircheck.core.resource.toPpmText
 import seriouschoi.aircheck.feature.weather.ui.v2.common.toConditionState
 import seriouschoi.aircheck.feature.weather.ui.v2.common.toRoundedTemperatureText
-import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.roundToInt
-
-/**
- * 임시. 예보 시각과 오늘 날짜를 정할 시간대. 지금은 지원하는 지역이 모두 한국이라 한국 시간으로 고정한다.
- * 서버가 응답에 지역 시간대를 담아 주면 그 값으로 대체하고 지운다
- * (#190, devchoi-lab/aircheck-server#215).
- */
-internal val LOCATION_ZONE: ZoneId = ZoneId.of("Asia/Seoul")
 
 /*
  * 도메인 모델(WeatherSummary) → 화면 상태(WeatherSummaryUiState) 변환. (#208)
  *
  * - 날씨 아이콘과 기온 반올림은 목록과 같이 쓰려고 common/WeatherDisplay.kt에 둔다
- * - 오늘은 밖에서 받는다. daily의 첫 날로 정하면, 단기예보를 못 받아 중기만 왔을 때 틀린다
+ * - 오늘은 서버가 준 [WeatherSummary.today]를 쓴다 (#190). 기기 시계는 지역 시간대와 다를 수 있고,
+ *   daily의 첫 날로 정하면 단기예보를 못 받아 중기만 왔을 때 틀린다
+ * - 시각은 서버가 준 [WeatherSummary.timeZone]으로 표시한다
  */
 
 /** 다시 받기 시작할 때. 받아 둔 내용은 남기고 로딩 표시를 켜고 이전 오류를 지운다. */
@@ -37,19 +31,17 @@ internal fun WeatherSummaryUiState.startLoading(): WeatherSummaryUiState =
     copy(isLoading = true, error = null)
 
 /**
- * 조회 결과를 반영한다. [today]는 그 지역의 오늘 날짜다.
- * 지역 이름은 [locationName]을 쓰고, null이면 서버가 준 이름을 쓴다
+ * 조회 결과를 반영한다. 지역 이름은 [locationName]을 쓰고, null이면 서버가 준 이름을 쓴다
  *
  * - 보여 줄 것이 있음: 새 내용으로 바꾼다. 못 가져온 것이 있으면 일부 오류를 붙인다
  * - 실패했거나 보여 줄 것이 하나도 없음: 전체 오류. 받아 둔 내용이 있으면 남긴다(새로고침 실패)
  */
 internal fun WeatherSummaryUiState.withResult(
     result: Result<WeatherSummary>,
-    today: LocalDate,
     locationName: String?,
 ): WeatherSummaryUiState {
     val summary = result.getOrNull()
-    val content = summary?.toContent(today, locationName) ?: return copy(
+    val content = summary?.toContent(locationName) ?: return copy(
         isLoading = false,
         error = WeatherSummaryUiState.Error.LOAD_FAILED,
     )
@@ -62,10 +54,7 @@ internal fun WeatherSummaryUiState.withResult(
 }
 
 /** 보여 줄 것이 하나도 없으면 null. 지역 이름만으로는 화면을 그리지 않는다. */
-private fun WeatherSummary.toContent(
-    today: LocalDate,
-    chosenName: String?,
-): WeatherSummaryContent? {
+private fun WeatherSummary.toContent(chosenName: String?): WeatherSummaryContent? {
     if (current == null && air == null && hourly.isEmpty() && daily.isEmpty()) return null
 
     val todayForecast: WeatherSummary.Daily? = daily.find { it.date == today }
@@ -73,7 +62,7 @@ private fun WeatherSummary.toContent(
     return WeatherSummaryContent(
         locationName = UiText.DynamicString(chosenName ?: locationName),
         current = currentState(current, todayForecast, air?.worst),
-        hourly = hourly.map { it.toState() },
+        hourly = hourly.map { it.toState(timeZone) },
         daily = daily.map { it.toState(isToday = it.date == today) },
         air = air?.measurements.orEmpty().map { it.toState() },
     )
@@ -93,8 +82,8 @@ private fun currentState(
     airGrade = worstAir?.grade?.toAirGradeState(),
 )
 
-private fun WeatherSummary.Hourly.toState() = HourlyState(
-    time = time.toHour24Text(LOCATION_ZONE),
+private fun WeatherSummary.Hourly.toState(zone: ZoneId) = HourlyState(
+    time = time.toHour24Text(zone),
     condition = condition.toConditionState(),
     temperature = temperature.toRoundedTemperatureText(),
     feelsLike = feelsLike.toRoundedTemperatureText(),

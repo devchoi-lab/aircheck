@@ -2,6 +2,7 @@ package seriouschoi.aircheck.core.domain.model.v2.weather
 
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 
 /**
  * 한 지역의 날씨 요약. 날씨 화면 하나에 필요한 값을 모두 담는다. (#208)
@@ -11,14 +12,18 @@ import java.time.LocalDate
  * 일부를 못 가져와도 나머지는 채운다. 못 가져온 것은 비우고 [errors]에 담는다.
  *
  * @param locationName 법정동 이름
+ * @param timeZone 예보 지역의 시간대. 시각 표시는 이 시간대로 한다 (#190)
+ * @param today 예보 지역의 오늘 날짜. 기기 시계 대신 이 값으로 오늘 예보를 찾는다 (#190)
  * @param current 현재 날씨. 못 가져오면 null
  * @param air 공기질. 못 가져오면 null
  * @param hourly 현재 정시부터 최대 48시간, 시간순. 못 가져오면 비어 있다
- * @param daily 오늘부터 날짜순. 못 가져오면 비어 있다
+ * @param daily [today]부터 날짜순. 못 가져오면 비어 있다
  * @param errors 못 가져온 정보. 모두 가져왔으면 비어 있다
  */
 data class WeatherSummary(
     val locationName: String,
+    val timeZone: ZoneId,
+    val today: LocalDate,
     val current: CurrentWeather?,
     val air: Air?,
     val hourly: List<Hourly>,
@@ -42,7 +47,7 @@ data class WeatherSummary(
     /**
      * 하루의 예보. 값이 없으면 null
      *
-     * @param date 날짜 (KST)
+     * @param date 날짜 ([timeZone] 기준)
      * @param condition 그날 날씨 중 사용자에게 영향이 가장 큰 날씨
      * @param precipitationProbability 그날 가장 높은 강수확률 (%)
      * @param minTemperature 최저기온 (℃)

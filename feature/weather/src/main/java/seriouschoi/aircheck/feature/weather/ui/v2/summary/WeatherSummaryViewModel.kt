@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import seriouschoi.aircheck.core.domain.model.Coordinate
 import seriouschoi.aircheck.core.domain.usecase.v2.GetWeatherSummaryUseCase
-import java.time.LocalDate
 import javax.inject.Inject
 
 /**
@@ -77,9 +76,6 @@ internal class WeatherSummaryViewModel @Inject constructor(
         val locationName = _state.value.locationName
         _state.update { it.copy(ui = it.ui.startLoading()) }
         val result = getWeatherSummary(location.latitude, location.longitude)
-        _state.update {
-            val today = LocalDate.now(LOCATION_ZONE)
-            it.copy(ui = it.ui.withResult(result, today = today, locationName = locationName))
-        }
+        _state.update { it.copy(ui = it.ui.withResult(result, locationName = locationName)) }
     }
 }

@@ -13,6 +13,7 @@ import seriouschoi.aircheck.core.weatherapi.dto.SummaryHourlyDto
 import seriouschoi.aircheck.core.weatherapi.dto.WeatherSummaryDto
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 
 /** `/weather/summary` 응답 JSON → 도메인 모델 계약 */
 class WeatherSummaryMapperTest {
@@ -23,6 +24,8 @@ class WeatherSummaryMapperTest {
 
         val noon = Instant.parse("2026-12-21T03:00:00Z")
         assertEquals("명동", summary.locationName)
+        assertEquals(ZoneId.of("Asia/Seoul"), summary.timeZone)
+        assertEquals(LocalDate.of(2026, 12, 21), summary.today)
         assertEquals(
             CurrentWeather(noon, WeatherCondition.MOSTLY_CLOUDY, 3.2, feelsLike = null),
             summary.current,
@@ -65,6 +68,8 @@ class WeatherSummaryMapperTest {
     fun `모르는 condition 이름이 오면 기본값으로 채우지 않고 실패한다`() {
         WeatherSummaryDto(
             locationName = "명동",
+            timeZone = "Asia/Seoul",
+            today = "2026-12-21",
             hourly = listOf(SummaryHourlyDto(time = "2026-12-21T03:00:00Z", condition = "TYPHOON")),
             daily = emptyList(),
             errors = emptyList(),

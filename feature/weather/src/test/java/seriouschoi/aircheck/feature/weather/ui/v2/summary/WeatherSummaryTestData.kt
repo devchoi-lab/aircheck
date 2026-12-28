@@ -7,6 +7,7 @@ import seriouschoi.aircheck.core.domain.model.v2.weather.WeatherCondition
 import seriouschoi.aircheck.core.domain.model.v2.weather.WeatherSummary
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 
 /** 테스트에만 쓰는 날씨 요약. 기본값은 모두 받은 경우다. */
 internal val TODAY: LocalDate = LocalDate.of(2026, 12, 22)
@@ -24,6 +25,7 @@ internal fun testDaily(
 )
 
 internal fun testSummary(
+    today: LocalDate = TODAY,
     current: CurrentWeather? = CurrentWeather(
         observedAt = Instant.parse("2026-12-22T03:00:00Z"),
         condition = WeatherCondition.CLEAR,
@@ -39,7 +41,16 @@ internal fun testSummary(
     ),
     daily: List<WeatherSummary.Daily> = listOf(testDaily()),
     errors: List<WeatherSummary.Error> = emptyList(),
-) = WeatherSummary("역삼동", current, air, hourly, daily, errors)
+) = WeatherSummary(
+    locationName = "역삼동",
+    timeZone = ZoneId.of("Asia/Seoul"),
+    today = today,
+    current = current,
+    air = air,
+    hourly = hourly,
+    daily = daily,
+    errors = errors,
+)
 
 internal val EMPTY_SUMMARY = testSummary(
     current = null,
