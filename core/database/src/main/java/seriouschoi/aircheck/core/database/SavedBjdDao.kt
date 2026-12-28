@@ -36,10 +36,10 @@ interface SavedBjdDao {
     }
 
     /** 순서대로 관찰한다 */
-    @Query("SELECT * FROM saved_bjd ORDER BY orderIdx")
+    @Query("SELECT * FROM saved_bjd_tbl ORDER BY orderIdx")
     fun observeAll(): Flow<List<SavedBjdEntity>>
 
-    @Query("DELETE FROM saved_bjd WHERE code = :code")
+    @Query("DELETE FROM saved_bjd_tbl WHERE code = :code")
     suspend fun delete(code: String)
 
     /**
@@ -60,10 +60,10 @@ interface SavedBjdDao {
     suspend fun insert(entity: SavedBjdEntity)
 
     /** 맨 끝 다음 번호. 비어 있으면 0. [save]에서만 쓴다 */
-    @Query("SELECT COALESCE(MAX(orderIdx) + 1, 0) FROM saved_bjd")
+    @Query("SELECT COALESCE(MAX(orderIdx) + 1, 0) FROM saved_bjd_tbl")
     suspend fun nextOrderIdx(): Int
 
     /** [reorder]에서만 쓴다 */
-    @Query("UPDATE saved_bjd SET orderIdx = :orderIdx WHERE code = :code")
+    @Query("UPDATE saved_bjd_tbl SET orderIdx = :orderIdx WHERE code = :code")
     suspend fun updateOrderIdx(code: String, orderIdx: Int)
 }
