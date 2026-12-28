@@ -37,5 +37,25 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      # 로컬과 같은 키로 서명해 폰의 로컬 빌드 위에 덮어 설치할 수 있게 한다 (#246)
+      # 시크릿이 없으면(포크 PR 등) 기본 디버그 키로 빌드된다. build.gradle.kts가 파일이 있을 때만 쓴다
+      - name: Decode Debug Keystore
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
+            echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > app/debug.keystore
+          fi
+
       - name: Build Debug APK
         run: ./gradlew :app:assembleDevDebug
+
+      # PR 빌드를 폰에 깔아 보려고 올린다. 푸시마다 올라가서 짧게 둔다 (#246)
+      - name: Upload Debug APK
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: dev-debug-apk-${{ github.run_number }}
+          path: app/build/outputs/apk/dev/debug/*.apk
+          if-no-files-found: error
+          retention-days: 3
