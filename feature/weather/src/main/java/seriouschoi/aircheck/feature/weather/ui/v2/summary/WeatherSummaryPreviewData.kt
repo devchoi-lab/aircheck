@@ -1,9 +1,6 @@
 package seriouschoi.aircheck.feature.weather.ui.v2.summary
 
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
-import java.time.temporal.ChronoUnit
 import seriouschoi.aircheck.core.resource.R
 import seriouschoi.aircheck.core.resource.UiText
 import seriouschoi.aircheck.core.resource.toDateText
@@ -18,8 +15,6 @@ import seriouschoi.aircheck.feature.weather.ui.v2.common.ConditionState
 /** Preview에만 쓰는 가짜 값. 실제 화면과 테스트에서는 쓰지 않는다. */
 internal object WeatherSummaryPreviewData {
 
-    private val zone = ZoneId.of("Asia/Seoul")
-    private val firstHour = Instant.parse("2026-12-17T06:00:00Z") // 한국 시간 15시
     private val today = LocalDate.of(2026, 12, 17)
 
     private val current = CurrentState(
@@ -32,14 +27,14 @@ internal object WeatherSummaryPreviewData {
     )
 
     private val hourly = listOf(
-        hour(0, ConditionState.MOSTLY_CLOUDY, 3, -1),
-        hour(1, ConditionState.MOSTLY_CLOUDY, 3, null),
-        hour(2, ConditionState.OVERCAST, 2, -2),
-        hour(3, ConditionState.RAIN_SNOW, 1, -3),
-        hour(4, ConditionState.SNOW, 0, -4),
-        hour(5, ConditionState.SNOW, -1, -5),
-        hour(6, ConditionState.UNKNOWN, null, null),
-        hour(7, ConditionState.CLEAR, -2, -6),
+        hour(21.toHour24Text(), ConditionState.MOSTLY_CLOUDY, 3, -1),
+        hour(22.toHour24Text(), ConditionState.MOSTLY_CLOUDY, 3, null),
+        hour(23.toHour24Text(), ConditionState.OVERCAST, 2, -2),
+        hour(UiText.StringResource(R.string.date_tomorrow), ConditionState.RAIN_SNOW, 1, -3),
+        hour(1.toHour24Text(), ConditionState.SNOW, 0, -4),
+        hour(2.toHour24Text(), ConditionState.SNOW, -1, -5),
+        hour(3.toHour24Text(), ConditionState.UNKNOWN, null, null),
+        hour(4.toHour24Text(), ConditionState.CLEAR, -2, -6),
     )
 
     private val daily = listOf(
@@ -83,12 +78,12 @@ internal object WeatherSummaryPreviewData {
     )
 
     private fun hour(
-        offset: Long,
+        time: UiText,
         condition: ConditionState,
         temperature: Int?,
         feelsLike: Int?,
     ) = HourlyState(
-        time = firstHour.plus(offset, ChronoUnit.HOURS).toHour24Text(zone),
+        time = time,
         condition = condition,
         temperature = temperature.toTemperatureText(),
         feelsLike = feelsLike.toTemperatureText(),

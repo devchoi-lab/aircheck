@@ -5,8 +5,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import seriouschoi.aircheck.core.domain.model.v2.weather.WeatherSummary
+import seriouschoi.aircheck.core.resource.R
 import seriouschoi.aircheck.core.resource.UiText
 import seriouschoi.aircheck.feature.weather.ui.v2.common.ConditionState
+import java.time.Instant
 
 /** WeatherSummary → WeatherSummaryUiState 계약 */
 class WeatherSummaryStateMapperTest {
@@ -84,6 +86,25 @@ class WeatherSummaryStateMapperTest {
         assertEquals(9, content.current.maxTemperature.arg())
         assertTrue(content.daily[0].dayOfWeek is UiText.DateTime)
         assertTrue(content.daily[1].dayOfWeek is UiText.StringResource)
+    }
+
+    @Test
+    fun `시간별 시각은 "N시"이고, 자정은 today 기준 내일·모레다`() {
+        // TODAY(12/22) 한국 시간 23시부터 다음다음 날 0시까지
+        val hours = listOf(
+            "2026-12-22T14:00:00Z", // 23시
+            "2026-12-22T15:00:00Z", // 12/23 0시
+            "2026-12-23T15:00:00Z", // 12/24 0시
+        ).map { WeatherSummary.Hourly(Instant.parse(it), null, null, null) }
+
+        val labels = WeatherSummaryUiState()
+            .withResult(Result.success(testSummary(hourly = hours)), locationName = null)
+            .content!!.hourly.map { it.time as UiText.StringResource }
+
+        assertEquals(R.string.format_hour, labels[0].resId)
+        assertEquals(23, labels[0].args.single())
+        assertEquals(R.string.date_tomorrow, labels[1].resId)
+        assertEquals(R.string.date_day_after_tomorrow, labels[2].resId)
     }
 
     @Test
