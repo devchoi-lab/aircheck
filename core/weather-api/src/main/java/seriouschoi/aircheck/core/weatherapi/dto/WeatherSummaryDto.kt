@@ -11,6 +11,10 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class WeatherSummaryDto(
     val locationName: String,
+    /** 예보 지역의 시간대. 예: "Asia/Seoul" */
+    val timeZone: String,
+    /** 예보 지역의 오늘 날짜. 예: "2026-12-21" */
+    val today: String,
     val current: SummaryCurrentDto? = null,
     val airQuality: SummaryAirDto? = null,
     val hourly: List<SummaryHourlyDto>,
@@ -51,7 +55,7 @@ data class SummaryHourlyDto(
 
 @Serializable
 data class SummaryDailyDto(
-    /** KST 날짜. 예: "2026-12-21" */
+    /** [WeatherSummaryDto.timeZone] 기준 날짜. 예: "2026-12-21" */
     val date: String,
     val condition: String? = null,
     val precipitationProbability: Int? = null,

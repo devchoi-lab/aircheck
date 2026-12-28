@@ -13,6 +13,7 @@ import seriouschoi.aircheck.core.weatherapi.dto.SummaryHourlyDto
 import seriouschoi.aircheck.core.weatherapi.dto.WeatherSummaryDto
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 
 /*
  * `/weather/summary` DTO → 도메인 변환.
@@ -22,6 +23,8 @@ import java.time.LocalDate
 
 internal fun WeatherSummaryDto.toDomain() = WeatherSummary(
     locationName = locationName,
+    timeZone = ZoneId.of(timeZone),
+    today = LocalDate.parse(today),
     current = current?.toDomain(),
     air = airQuality?.toDomain(),
     hourly = hourly.map { it.toDomain() },
