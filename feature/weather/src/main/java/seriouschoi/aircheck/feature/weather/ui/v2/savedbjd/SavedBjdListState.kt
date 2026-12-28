@@ -1,5 +1,8 @@
 package seriouschoi.aircheck.feature.weather.ui.v2.savedbjd
 
+import seriouschoi.aircheck.core.resource.UiText
+import seriouschoi.aircheck.feature.weather.ui.v2.common.ConditionState
+
 /**
  * 저장한 법정동 관리 화면의 상태. (#235)
  *
@@ -53,11 +56,19 @@ internal enum class TopBarAction(val intent: SavedBjdListIntent) {
  *
  * @param code 법정동 코드. 목록 키와 삭제에 쓴다
  * @param regionLabel "시도 시군구". 같은 이름의 동을 여럿 저장해도 이 줄로 구분한다 (#237)
+ * @param weather 현재 날씨 (#243). 아직 못 받았거나 받지 못했으면 null이고, 날씨 없이 이름만 보인다
  */
 internal data class SavedBjdItem(
     val code: String,
     val dongName: String,
     val regionLabel: String,
+    val weather: SavedBjdWeather? = null,
+)
+
+/** 목록 한 줄의 현재 날씨 (#243) */
+internal data class SavedBjdWeather(
+    val condition: ConditionState,
+    val temperature: UiText,
 )
 
 /** 화면에서 일어나는 동작 */

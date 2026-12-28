@@ -6,6 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import seriouschoi.aircheck.core.domain.model.v2.weather.WeatherSummary
 import seriouschoi.aircheck.core.resource.UiText
+import seriouschoi.aircheck.feature.weather.ui.v2.common.ConditionState
 
 /** WeatherSummary → WeatherSummaryUiState 계약 */
 class WeatherSummaryStateMapperTest {

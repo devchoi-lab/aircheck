@@ -13,6 +13,7 @@ import seriouschoi.aircheck.core.resource.toMicrogramPerCubicMeterText
 import seriouschoi.aircheck.core.resource.toPercentText
 import seriouschoi.aircheck.core.resource.toPpmText
 import seriouschoi.aircheck.core.resource.toTemperatureText
+import seriouschoi.aircheck.feature.weather.ui.v2.common.ConditionState
 
 /** Preview에만 쓰는 가짜 값. 실제 화면과 테스트에서는 쓰지 않는다. */
 internal object WeatherSummaryPreviewData {

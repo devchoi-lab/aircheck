@@ -19,26 +19,12 @@ import java.time.LocalDate
  */
 data class WeatherSummary(
     val locationName: String,
-    val current: Current?,
+    val current: CurrentWeather?,
     val air: Air?,
     val hourly: List<Hourly>,
     val daily: List<Daily>,
     val errors: List<Error>,
 ) {
-    /**
-     * 현재 날씨. 값이 없으면 null
-     *
-     * @param observedAt 관측 시각 (UTC)
-     * @param temperature 기온 (℃)
-     * @param feelsLike 체감온도 (℃). 바람이 약한 겨울처럼 기상청 계산 조건이 안 맞으면 null
-     */
-    data class Current(
-        val observedAt: Instant,
-        val condition: WeatherCondition?,
-        val temperature: Double?,
-        val feelsLike: Double?,
-    )
-
     /**
      * 한 시간의 예보. 값이 없으면 null
      *

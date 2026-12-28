@@ -2,7 +2,7 @@ package seriouschoi.aircheck.feature.weather.ui.v2.summary
 
 import seriouschoi.aircheck.core.domain.model.v2.weather.AirMeasurement
 import seriouschoi.aircheck.core.domain.model.v2.weather.AirPollutant
-import seriouschoi.aircheck.core.domain.model.v2.weather.WeatherCondition
+import seriouschoi.aircheck.core.domain.model.v2.weather.CurrentWeather
 import seriouschoi.aircheck.core.domain.model.v2.weather.WeatherSummary
 import seriouschoi.aircheck.core.resource.R
 import seriouschoi.aircheck.core.resource.UiText
@@ -12,7 +12,8 @@ import seriouschoi.aircheck.core.resource.toHour24Text
 import seriouschoi.aircheck.core.resource.toMicrogramPerCubicMeterText
 import seriouschoi.aircheck.core.resource.toPercentText
 import seriouschoi.aircheck.core.resource.toPpmText
-import seriouschoi.aircheck.core.resource.toTemperatureText
+import seriouschoi.aircheck.feature.weather.ui.v2.common.toConditionState
+import seriouschoi.aircheck.feature.weather.ui.v2.common.toRoundedTemperatureText
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.roundToInt
@@ -27,7 +28,7 @@ internal val LOCATION_ZONE: ZoneId = ZoneId.of("Asia/Seoul")
 /*
  * 도메인 모델(WeatherSummary) → 화면 상태(WeatherSummaryUiState) 변환. (#208)
  *
- * - 기온은 반올림한 정수로 보여 준다. 시안과 같고, 카드 폭이 일정해진다
+ * - 날씨 아이콘과 기온 반올림은 목록과 같이 쓰려고 common/WeatherDisplay.kt에 둔다
  * - 오늘은 밖에서 받는다. daily의 첫 날로 정하면, 단기예보를 못 받아 중기만 왔을 때 틀린다
  */
 
@@ -80,11 +81,11 @@ private fun WeatherSummary.toContent(
 
 /** 현재 날씨를 못 받아도 오늘 최고·최저와 공기질 배지는 보여 준다. */
 private fun currentState(
-    current: WeatherSummary.Current?,
+    current: CurrentWeather?,
     today: WeatherSummary.Daily?,
     worstAir: AirMeasurement?,
 ) = CurrentState(
-    condition = current?.condition.toState(),
+    condition = current?.condition.toConditionState(),
     temperature = current?.temperature.toRoundedTemperatureText(),
     feelsLike = current?.feelsLike?.toRoundedTemperatureText(),
     maxTemperature = today?.maxTemperature.toRoundedTemperatureText(),
@@ -94,7 +95,7 @@ private fun currentState(
 
 private fun WeatherSummary.Hourly.toState() = HourlyState(
     time = time.toHour24Text(LOCATION_ZONE),
-    condition = condition.toState(),
+    condition = condition.toConditionState(),
     temperature = temperature.toRoundedTemperatureText(),
     feelsLike = feelsLike.toRoundedTemperatureText(),
 )
@@ -102,7 +103,7 @@ private fun WeatherSummary.Hourly.toState() = HourlyState(
 private fun WeatherSummary.Daily.toState(isToday: Boolean) = DailyState(
     dayOfWeek = if (isToday) UiText.StringResource(R.string.date_today) else date.toDayOfWeekText(),
     date = date.toDateText(),
-    condition = condition.toState(),
+    condition = condition.toConditionState(),
     precipitationProbability = precipitationProbability?.takeIf { it > 0 }?.toPercentText(),
     minTemperature = minTemperature.toRoundedTemperatureText(),
     maxTemperature = maxTemperature.toRoundedTemperatureText(),
@@ -126,18 +127,6 @@ private fun AirPollutant.nameResId(): Int = when (this) {
     AirPollutant.CO -> R.string.air_pollutant_co
 }
 
-private fun WeatherCondition?.toState(): ConditionState = when (this) {
-    WeatherCondition.CLEAR -> ConditionState.CLEAR
-    WeatherCondition.MOSTLY_CLOUDY -> ConditionState.MOSTLY_CLOUDY
-    WeatherCondition.OVERCAST -> ConditionState.OVERCAST
-    WeatherCondition.SHOWER -> ConditionState.SHOWER
-    WeatherCondition.RAIN -> ConditionState.RAIN
-    WeatherCondition.SNOW -> ConditionState.SNOW
-    WeatherCondition.RAIN_SNOW -> ConditionState.RAIN_SNOW
-    WeatherCondition.UNKNOWN, null -> ConditionState.UNKNOWN
-}
-
 /** 에어코리아 1~4등급. 범위는 [AirMeasurement]가 만들 때 확인한다. */
 private fun Int.toAirGradeState(): AirGradeState = AirGradeState.entries[this - 1]
 
-private fun Double?.toRoundedTemperatureText(): UiText = this?.roundToInt().toTemperatureText()
