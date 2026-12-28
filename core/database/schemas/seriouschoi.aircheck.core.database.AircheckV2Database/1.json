@@ -2,10 +2,10 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "e756506dc62bee560fef163a7204f883",
+    "identityHash": "15b2059b1c641450ae7b0062253fa39c",
     "entities": [
       {
-        "tableName": "saved_bjd",
+        "tableName": "saved_bjd_tbl",
         "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`code` TEXT NOT NULL, `doName` TEXT NOT NULL, `sigunguName` TEXT NOT NULL, `dongName` TEXT NOT NULL, `lat` REAL NOT NULL, `lng` REAL NOT NULL, `orderIdx` INTEGER NOT NULL, PRIMARY KEY(`code`))",
         "fields": [
           {
@@ -61,7 +61,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'e756506dc62bee560fef163a7204f883')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '15b2059b1c641450ae7b0062253fa39c')"
     ]
   }
 }
