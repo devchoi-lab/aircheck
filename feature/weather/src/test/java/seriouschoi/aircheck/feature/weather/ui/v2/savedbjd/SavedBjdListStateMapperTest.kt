@@ -37,7 +37,7 @@ class SavedBjdListStateMapperTest {
     }
 
     @Test
-    fun `새 목록이 와도 이미 받은 날씨는 남고, 처음 들어온 동만 날씨를 받을 동이다`() {
+    fun `새 목록이 와도 이미 받은 날씨는 남고, 목록에 새로 들어온 동만 날씨를 받을 동이다`() {
         val withWeather = state.withSaved(listOf(bjd("a"), bjd("b")))
             .withWeather("a", Result.success(currentWeather(WeatherCondition.SNOW, -1.4)))
         val list = listOf(bjd("b"), bjd("a"), bjd("e"))

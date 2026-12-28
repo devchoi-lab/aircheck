@@ -210,30 +210,20 @@ private fun SavedBjdList(
                     } else {
                         null
                     },
-                    trailingContent = when {
-                        editing -> {
-                            {
-                                IconButton(
-                                    onClick = {
-                                        onIntent(SavedBjdListIntent.DeleteClicked(item.code))
-                                    },
-                                ) {
-                                    Icon(
-                                        Icons.Default.Delete,
-                                        contentDescription = stringResource(
-                                            R.string.saved_bjd_delete,
-                                        ),
-                                    )
-                                }
+                    trailingContent = if (editing) {
+                        {
+                            IconButton(
+                                onClick = { onIntent(SavedBjdListIntent.DeleteClicked(item.code)) },
+                            ) {
+                                Icon(
+                                    Icons.Default.Delete,
+                                    contentDescription = stringResource(R.string.saved_bjd_delete),
+                                )
                             }
                         }
-
-                        // 편집할 때는 삭제 버튼 자리라 날씨는 보기 모드에서만 (#243)
-                        item.weather != null -> {
-                            { CurrentWeatherBadge(item.weather) }
-                        }
-
-                        else -> null
+                    } else {
+                        // 보기 모드에서만 날씨. 못 받았으면 비운다 (#243)
+                        item.weather?.let { weather -> { CurrentWeatherBadge(weather) } }
                     },
                     // 끌고 있는 줄이 다른 줄 위에 떠 보이게
                     shadowElevation = if (isDragging) 4.dp else 0.dp,

@@ -62,7 +62,7 @@ internal fun SavedBjdListUiState.withWeather(
     return copy(items = items.map { if (it.code == code) it.copy(weather = weather) else it })
 }
 
-/** 목록에 처음 들어온 동. 날씨를 받아야 하는 동이다 (#243) */
+/** 목록에 새로 들어온 동. 날씨를 받아야 하는 동이다 (#243) */
 internal fun SavedBjdListUiState.newOnes(list: List<SavedBjd>): List<SavedBjd> {
     val shown: Set<String> = items.map { it.code }.toSet()
     return list.filter { it.code !in shown }
