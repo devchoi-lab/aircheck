@@ -8,6 +8,7 @@ import androidx.navigation.toRoute
 import seriouschoi.aircheck.feature.weather.ui.v2.areapreview.AreaPreviewScreen
 import seriouschoi.aircheck.feature.weather.ui.v2.bjdsearch.BjdSearchScreen
 import seriouschoi.aircheck.feature.weather.ui.v2.savedbjd.SavedBjdListScreen
+import seriouschoi.aircheck.feature.weather.ui.v2.savedbjdpreview.SavedBjdPreviewScreen
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryScreen
 
 /** 새 날씨 화면의 네비게이션 그래프 */
@@ -25,6 +26,24 @@ fun NavGraphBuilder.weatherV2Graph(navController: NavController) {
             SavedBjdListScreen(
                 onBack = { navController.popBackStack() },
                 onSearch = { navController.navigate(WeatherV2Route.BjdSearch) },
+                onOpen = { item ->
+                    navController.navigate(
+                        WeatherV2Route.SavedBjdPreview(
+                            dongName = item.dongName,
+                            lat = item.lat,
+                            lng = item.lng,
+                        ),
+                    )
+                },
+            )
+        }
+        composable<WeatherV2Route.SavedBjdPreview> { entry ->
+            val route: WeatherV2Route.SavedBjdPreview = entry.toRoute()
+            SavedBjdPreviewScreen(
+                dongName = route.dongName,
+                lat = route.lat,
+                lng = route.lng,
+                onClose = { navController.popBackStack() },
             )
         }
         composable<WeatherV2Route.BjdSearch> {

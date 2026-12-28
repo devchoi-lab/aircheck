@@ -14,7 +14,7 @@ class SavedBjdListStateMapperTest {
 
     private val state = SavedBjdListUiState(
         items = listOf("a", "b", "c", "d").map {
-            SavedBjdItem(code = it, dongName = it, regionLabel = "")
+            SavedBjdItem(code = it, dongName = it, regionLabel = "", lat = 37.5, lng = 127.0)
         },
     )
 

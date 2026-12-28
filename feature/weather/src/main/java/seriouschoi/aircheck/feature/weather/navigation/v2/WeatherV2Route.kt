@@ -28,6 +28,18 @@ sealed interface WeatherV2Route {
     data object BjdSearch : WeatherV2Route
 
     /**
+     * 저장한 동의 날씨 미리보기 (#239)
+     *
+     * @param dongName 읍면동 이름. 화면 제목에 쓴다
+     */
+    @Serializable
+    data class SavedBjdPreview(
+        val dongName: String,
+        val lat: Double,
+        val lng: Double,
+    ) : WeatherV2Route
+
+    /**
      * 고른 법정동의 날씨 미리보기. 저장하기 전의 동을 보여 준다 (#228)
      *
      * 도메인 타입(BjdArea)을 통째로 넣지 않고 저장·표시에 쓰는 값만 넣는다
