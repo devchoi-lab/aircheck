@@ -5,6 +5,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import seriouschoi.aircheck.core.domain.model.v2.weather.AirMeasurement
 import seriouschoi.aircheck.core.domain.model.v2.weather.AirPollutant
+import seriouschoi.aircheck.core.domain.model.v2.weather.CurrentWeather
 import seriouschoi.aircheck.core.domain.model.v2.weather.WeatherCondition
 import seriouschoi.aircheck.core.domain.model.v2.weather.WeatherSummary
 import seriouschoi.aircheck.core.weatherapi.TestResponses.json
@@ -23,7 +24,7 @@ class WeatherSummaryMapperTest {
         val noon = Instant.parse("2026-12-21T03:00:00Z")
         assertEquals("명동", summary.locationName)
         assertEquals(
-            WeatherSummary.Current(noon, WeatherCondition.MOSTLY_CLOUDY, 3.2, feelsLike = null),
+            CurrentWeather(noon, WeatherCondition.MOSTLY_CLOUDY, 3.2, feelsLike = null),
             summary.current,
         )
         assertEquals(

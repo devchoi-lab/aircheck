@@ -2,6 +2,7 @@ package seriouschoi.aircheck.core.weatherapi
 
 import seriouschoi.aircheck.core.domain.model.v2.weather.AirMeasurement
 import seriouschoi.aircheck.core.domain.model.v2.weather.AirPollutant
+import seriouschoi.aircheck.core.domain.model.v2.weather.CurrentWeather
 import seriouschoi.aircheck.core.domain.model.v2.weather.WeatherCondition
 import seriouschoi.aircheck.core.domain.model.v2.weather.WeatherSummary
 import seriouschoi.aircheck.core.weatherapi.dto.SummaryAirDto
@@ -28,7 +29,7 @@ internal fun WeatherSummaryDto.toDomain() = WeatherSummary(
     errors = errors.map { WeatherSummary.Error.valueOf(it.target) },
 )
 
-private fun SummaryCurrentDto.toDomain() = WeatherSummary.Current(
+private fun SummaryCurrentDto.toDomain() = CurrentWeather(
     observedAt = Instant.parse(observedAt),
     condition = condition?.let { WeatherCondition.valueOf(it) },
     temperature = temperature,
