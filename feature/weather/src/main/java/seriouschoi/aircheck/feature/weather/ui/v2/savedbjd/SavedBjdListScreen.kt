@@ -8,10 +8,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -31,10 +34,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.rememberReorderableLazyListState
 import seriouschoi.aircheck.core.designsystem.theme.AcTheme
 import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
 import seriouschoi.aircheck.core.resource.R
@@ -44,9 +50,10 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.FullScreenE
 /**
  * 저장한 법정동 관리 화면. (#235)
  *
- * - 상단 바에 뒤로가기·편집. 편집 모드에서 동마다 삭제 버튼
+ * - 상단 바에 뒤로가기·편집. 편집 모드에서 동마다 왼쪽 순서 핸들, 오른쪽 삭제 버튼
+ * - 핸들을 끌면 화면에서만 옮기고, 놓을 때 한 번 저장한다 (#236)
  * - 목록 맨 아래 "위치 검색". 동을 더할 곳이 여기뿐이라 목록 끝에 둔다
- * - 삭제 실패는 스낵바. 버튼이 그대로 있어 다시 누르면 된다
+ * - 삭제·순서 저장 실패는 스낵바. 순서는 저장된 순서로 되돌아간다
  *
  * @param onSearch "위치 검색"을 눌렀을 때 부른다
  */
@@ -60,6 +67,7 @@ internal fun SavedBjdListScreen(
     val state: SavedBjdListUiState by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
     val deleteFailedMessage: String = stringResource(R.string.saved_bjd_delete_failed)
+    val reorderFailedMessage: String = stringResource(R.string.saved_bjd_reorder_failed)
 
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
@@ -67,6 +75,10 @@ internal fun SavedBjdListScreen(
                 // showSnackbar는 사라질 때까지 멈춘다. 그동안 다음 Effect를 막지 않게 따로 띄운다
                 SavedBjdListEffect.DeleteFailed -> this@LaunchedEffect.launch {
                     snackbarHostState.showSnackbar(deleteFailedMessage)
+                }
+
+                SavedBjdListEffect.ReorderFailed -> this@LaunchedEffect.launch {
+                    snackbarHostState.showSnackbar(reorderFailedMessage)
                 }
             }
         }
@@ -142,7 +154,7 @@ private fun SavedBjdListScreen(
                 SavedBjdListUiState.Status.LOADED -> SavedBjdList(
                     items = state.items,
                     mode = state.mode,
-                    onDelete = { code -> onIntent(SavedBjdListIntent.DeleteClicked(code)) },
+                    onIntent = onIntent,
                     onSearch = onSearch,
                 )
             }
@@ -154,10 +166,15 @@ private fun SavedBjdListScreen(
 private fun SavedBjdList(
     items: List<SavedBjdItem>,
     mode: SavedBjdListUiState.Mode,
-    onDelete: (String) -> Unit,
+    onIntent: (SavedBjdListIntent) -> Unit,
     onSearch: () -> Unit,
 ) {
-    LazyColumn(Modifier.fillMaxSize()) {
+    val listState: LazyListState = rememberLazyListState()
+    // ReorderableItem으로 감싼 줄끼리만 옮긴다. 안내 문구·검색 버튼 줄은 대상이 아니라 키가 늘 코드다
+    val reorderState = rememberReorderableLazyListState(listState) { from, to ->
+        onIntent(SavedBjdListIntent.Move(fromCode = from.key as String, toCode = to.key as String))
+    }
+    LazyColumn(Modifier.fillMaxSize(), state = listState) {
         if (items.isEmpty()) {
             item {
                 Text(
@@ -171,23 +188,42 @@ private fun SavedBjdList(
             }
         }
         items(items, key = { it.code }) { item ->
-            ListItem(
-                headlineContent = { Text(item.dongName) },
-                supportingContent = { Text(item.regionLabel) },
-                trailingContent = when (mode) {
-                    SavedBjdListUiState.Mode.VIEWING -> null
-                    SavedBjdListUiState.Mode.EDITING -> {
+            ReorderableItem(reorderState, key = item.code) { isDragging ->
+                val editing: Boolean = mode == SavedBjdListUiState.Mode.EDITING
+                ListItem(
+                    headlineContent = { Text(item.dongName) },
+                    supportingContent = { Text(item.regionLabel) },
+                    leadingContent = if (editing) {
                         {
-                            IconButton(onClick = { onDelete(item.code) }) {
+                            Icon(
+                                Icons.Default.DragHandle,
+                                contentDescription = stringResource(R.string.saved_bjd_reorder),
+                                modifier = Modifier.draggableHandle(
+                                    onDragStopped = { onIntent(SavedBjdListIntent.DragEnded) },
+                                ),
+                            )
+                        }
+                    } else {
+                        null
+                    },
+                    trailingContent = if (editing) {
+                        {
+                            IconButton(
+                                onClick = { onIntent(SavedBjdListIntent.DeleteClicked(item.code)) },
+                            ) {
                                 Icon(
                                     Icons.Default.Delete,
                                     contentDescription = stringResource(R.string.saved_bjd_delete),
                                 )
                             }
                         }
-                    }
-                },
-            )
+                    } else {
+                        null
+                    },
+                    // 끌고 있는 줄이 다른 줄 위에 떠 보이게
+                    shadowElevation = if (isDragging) 4.dp else 0.dp,
+                )
+            }
         }
         item {
             OutlinedButton(

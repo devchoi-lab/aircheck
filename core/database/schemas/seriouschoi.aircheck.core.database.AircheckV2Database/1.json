@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "bd8b3a1ddfdcfa0043a6d197ad5b8756",
+    "identityHash": "e756506dc62bee560fef163a7204f883",
     "entities": [
       {
         "tableName": "saved_bjd",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`code` TEXT NOT NULL, `doName` TEXT NOT NULL, `sigunguName` TEXT NOT NULL, `dongName` TEXT NOT NULL, `lat` REAL NOT NULL, `lng` REAL NOT NULL, PRIMARY KEY(`code`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`code` TEXT NOT NULL, `doName` TEXT NOT NULL, `sigunguName` TEXT NOT NULL, `dongName` TEXT NOT NULL, `lat` REAL NOT NULL, `lng` REAL NOT NULL, `orderIdx` INTEGER NOT NULL, PRIMARY KEY(`code`))",
         "fields": [
           {
             "fieldPath": "code",
@@ -43,6 +43,12 @@
             "columnName": "lng",
             "affinity": "REAL",
             "notNull": true
+          },
+          {
+            "fieldPath": "orderIdx",
+            "columnName": "orderIdx",
+            "affinity": "INTEGER",
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -55,7 +61,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'bd8b3a1ddfdcfa0043a6d197ad5b8756')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'e756506dc62bee560fef163a7204f883')"
     ]
   }
 }

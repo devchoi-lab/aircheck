@@ -10,6 +10,7 @@ import androidx.room.PrimaryKey
  * @param doName 시도 이름
  * @param sigunguName 시군구 이름
  * @param dongName 읍면동 이름
+ * @param orderIdx 목록 순서. 작을수록 위다. 지워서 생긴 빈 번호는 그대로 둔다 (#236)
  */
 @Entity(tableName = "saved_bjd")
 data class SavedBjdEntity(
@@ -19,4 +20,5 @@ data class SavedBjdEntity(
     val dongName: String,
     val lat: Double,
     val lng: Double,
+    val orderIdx: Int,
 )
