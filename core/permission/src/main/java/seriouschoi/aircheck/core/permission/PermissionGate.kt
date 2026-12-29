@@ -1,12 +1,5 @@
 package seriouschoi.aircheck.core.permission
 
-import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.net.Uri
-import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
@@ -29,8 +22,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import seriouschoi.aircheck.core.designsystem.theme.AcTheme
 import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
@@ -112,42 +103,6 @@ private fun PermissionRequestView(
         )
         Button(onClick = onClick) { Text(stringResource(button)) }
     }
-}
-
-/*
- * 여기부터는 화면 UI 코드가 아니라 시스템 adapter 코드다 (#252).
- * 화면을 그리는 코드는 위의 PermissionRequestView뿐이고, 아래는 안드로이드 권한 시스템을 읽고
- * 부르는 일만 한다. 헥사고날의 adapter처럼 시스템 의존을 이 파일에 가둬서,
- * 게이트로 감싼 화면은 권한도 Activity도 모른다.
- *
- * ViewModel이나 주입받는 모듈로 옮기지 않는다.
- * - 허용 여부(checkSelfPermission)는 앱 Context로도 되지만,
- *   rationale과 요청 팝업(런처)은 Activity가 있어야 해서 반만 옮겨진다.
- * - ViewModel이 Activity를 들면 화면 회전 등에서 Activity가 새는(leak) 문제가 생긴다.
- */
-private fun Activity.readStatus(permission: AppPermission, requested: Boolean): PermissionStatus =
-    permissionStatus(
-        granted = permission.permissions.any {
-            ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED
-        },
-        requested = requested,
-        showRationale = permission.permissions.any {
-            ActivityCompat.shouldShowRequestPermissionRationale(this, it)
-        },
-    )
-
-private fun Activity.openAppSettings() {
-    val intent: Intent = Intent(
-        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-        Uri.fromParts("package", packageName, null),
-    )
-    startActivity(intent)
-}
-
-private tailrec fun Context.findActivity(): Activity = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> error("PermissionGate는 Activity 안에서만 쓸 수 있다")
 }
 
 @Preview(showBackground = true)
