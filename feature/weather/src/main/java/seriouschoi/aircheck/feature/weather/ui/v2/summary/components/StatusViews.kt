@@ -1,23 +1,27 @@
 package seriouschoi.aircheck.feature.weather.ui.v2.summary.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -29,15 +33,36 @@ import seriouschoi.aircheck.core.resource.UiText
 /** 글자를 키우면 문구가 여러 줄이 되므로 고정 높이 대신 최소 높이로 쓴다. */
 private val EmptyNoticeMinHeight = 96.dp
 
-/** 처음 불러오는 중. 보여 줄 내용이 아직 없을 때 화면 전체에 쓴다. */
+/** 섹션 자리를 미리 잡는 더미 박스 높이. 위에서부터 현재·시간별·일별·공기질 (#254) */
+private val SkeletonHeights = listOf(240.dp, 120.dp, 320.dp, 160.dp)
+
+/**
+ * 받은 내용이 없을 때 섹션 자리에 그리는 빈 더미 박스 (#254)
+ *
+ * 다 불러왔을 때 화면이 덜컥 밀리지 않게 실제 섹션과 비슷한 높이로 잡는다.
+ * 실패로 남은 더미는 아무 뜻이 없어서 TalkBack이 읽지 않게 [loading]이 false면 숨긴다.
+ *
+ * @param loading 불러오는 중이면 "불러오는 중"으로 읽힌다
+ */
 @Composable
-internal fun FullScreenLoading(modifier: Modifier = Modifier) {
-    CenteredColumn(modifier) {
-        CircularProgressIndicator()
-        Text(
-            stringResource(R.string.loading_weather_data),
-            style = MaterialTheme.typography.bodyLarge,
-        )
+internal fun SummarySkeleton(loading: Boolean, modifier: Modifier = Modifier) {
+    val description = stringResource(R.string.loading_weather_data)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = AcTheme.spacing.screenHorizontal)
+            .clearAndSetSemantics { if (loading) contentDescription = description },
+        verticalArrangement = Arrangement.spacedBy(AcTheme.spacing.extraLarge),
+    ) {
+        SkeletonHeights.forEach { height ->
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(height)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+            )
+        }
     }
 }
 
@@ -58,7 +83,7 @@ internal fun FullScreenError(
     }
 }
 
-/** 일부 실패나 새로고침 실패. 받은 내용 위에 덧붙인다. */
+/** 불러오기 실패나 일부 실패. 지역 이름 줄 아래, 내용(없으면 더미) 위에 붙인다. */
 @Composable
 internal fun ErrorBanner(
     message: UiText,
@@ -136,8 +161,8 @@ private fun ErrorBannerPreview() = AcThemePreview {
 
 @Preview
 @Composable
-private fun LoadingPreview() = AcThemePreview {
-    FullScreenLoading()
+private fun SkeletonPreview() = AcThemePreview {
+    SummarySkeleton(loading = true)
 }
 
 @Preview

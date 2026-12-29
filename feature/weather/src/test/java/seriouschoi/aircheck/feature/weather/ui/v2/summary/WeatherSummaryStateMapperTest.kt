@@ -20,8 +20,21 @@ class WeatherSummaryStateMapperTest {
         val fromServer = WeatherSummaryUiState()
             .withResult(Result.success(testSummary()), locationName = null)
 
-        assertEquals(UiText.DynamicString("고른동"), chosen.content?.locationName)
-        assertEquals(UiText.DynamicString("역삼동"), fromServer.content?.locationName)
+        assertEquals(UiText.DynamicString("고른동"), chosen.locationName)
+        assertEquals(UiText.DynamicString("역삼동"), fromServer.locationName)
+    }
+
+    @Test
+    fun `불러오는 중에도 지역 이름이 있다 - 고른 이름, 받아 둔 이름, 둘 다 없으면 현재 위치`() {
+        val chosen = WeatherSummaryUiState().startLoading(locationName = "고른동")
+        val current = WeatherSummaryUiState().startLoading(locationName = null)
+        val refreshing = WeatherSummaryUiState()
+            .withResult(Result.success(testSummary()), locationName = null)
+            .startLoading(locationName = null)
+
+        assertEquals(UiText.DynamicString("고른동"), chosen.locationName)
+        assertEquals(R.string.label_current_location_name, current.locationName.resId())
+        assertEquals(UiText.DynamicString("역삼동"), refreshing.locationName)
     }
 
     @Test
@@ -112,7 +125,7 @@ class WeatherSummaryStateMapperTest {
         val loaded = WeatherSummaryUiState()
             .withResult(Result.success(testSummary()), locationName = null)
 
-        val failed = loaded.startLoading()
+        val failed = loaded.startLoading(locationName = null)
             .withResult(
                 Result.failure(IllegalStateException("네트워크 실패")),
                 locationName = null,
@@ -123,4 +136,6 @@ class WeatherSummaryStateMapperTest {
     }
 
     private fun UiText.arg(): Any = (this as UiText.StringResource).args.single()
+
+    private fun UiText?.resId(): Int = (this as UiText.StringResource).resId
 }

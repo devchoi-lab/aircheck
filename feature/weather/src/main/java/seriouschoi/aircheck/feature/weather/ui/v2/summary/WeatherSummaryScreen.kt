@@ -3,6 +3,7 @@ package seriouschoi.aircheck.feature.weather.ui.v2.summary
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -14,6 +15,10 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -21,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -32,9 +38,9 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.AirSection
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.CurrentSection
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.DailySection
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.ErrorBanner
-import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.FullScreenError
-import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.FullScreenLoading
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.HourlySection
+import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.SummaryHeader
+import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.SummarySkeleton
 
 /**
  * 한 위치([lat], [lng])의 날씨 요약 화면. (#208)
@@ -43,6 +49,8 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.HourlySecti
  *
  * @param locationName 보여 줄 지역 이름. 고른 법정동처럼 이름을 아는 경우에 넘긴다.
  *   null이면(현재 위치 등) 서버가 좌표로 찾아 준 이름을 쓴다
+ * @param actions 맨 위 줄 오른쪽에 넣을 버튼 (#254). 이 화면은 버튼이 하는 일을 모른다.
+ *   내용과 같이 스크롤되고, 로딩·오류 중에도 보인다
  */
 @Composable
 internal fun WeatherSummaryScreen(
@@ -50,6 +58,7 @@ internal fun WeatherSummaryScreen(
     lng: Double,
     locationName: String?,
     modifier: Modifier = Modifier,
+    actions: @Composable RowScope.() -> Unit = {},
 ) {
     val viewModel: WeatherSummaryViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -60,16 +69,31 @@ internal fun WeatherSummaryScreen(
 
     // 앱 전체는 아직 예전 테마(AirCheckTheme)라서 이 화면만 새 테마로 감싼다
     AcTheme {
-        WeatherSummaryScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
+        WeatherSummaryScreen(
+            state = state,
+            onIntent = viewModel::onIntent,
+            actions = actions,
+            modifier = modifier,
+        )
     }
 }
 
-/** 상태를 읽어 그리기만 한다. ViewModel을 모른다. */
+/**
+ * 상태를 읽어 그리기만 한다. ViewModel을 모른다.
+ *
+ * 로딩·오류·내용 모두 같은 [LazyColumn] 하나로 그린다 (#254).
+ * 전체 화면 로딩·오류로 바꿔 그리면 맨 위 줄(지역 이름, 바깥 버튼)까지 사라지기 때문이다.
+ *
+ * - 맨 위 줄은 늘 있다
+ * - 오류는 맨 위 줄 아래에 배너로 붙인다
+ * - 받은 내용이 없으면 섹션 자리에 더미 박스를 그린다
+ */
 @Composable
 private fun WeatherSummaryScreen(
     state: WeatherSummaryUiState,
     onIntent: (WeatherSummaryIntent) -> Unit,
     modifier: Modifier = Modifier,
+    actions: @Composable RowScope.() -> Unit = {},
 ) {
     val onRetry = { onIntent(WeatherSummaryIntent.Refresh) }
 
@@ -79,50 +103,36 @@ private fun WeatherSummaryScreen(
         modifier = modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background,
     ) {
-        when {
-            state.content != null -> WeatherSummaryContent(
-                content = state.content,
-                isLoading = state.isLoading,
-                error = state.error?.message(),
-                onRetry = onRetry,
-            )
-
-            state.error != null -> FullScreenError(state.error.message(), onRetry)
-            else -> FullScreenLoading()
-        }
-    }
-}
-
-@Composable
-private fun WeatherSummaryContent(
-    content: WeatherSummaryContent,
-    isLoading: Boolean,
-    error: UiText?,
-    onRetry: () -> Unit,
-) {
-    // 시스템 바 여백은 modifier로 준다. modifier는 바깥(툴바가 있는 화면 등)에서 이미 쓴 여백을 빼고
-    // 계산해서, 이 화면을 다른 화면 안에 넣어도 여백이 두 번 들어가지 않는다.
-    // 스크롤한 글자가 상태 바의 시계와 겹치지 않게 위쪽은 상태 바 아래에서 자른다
-    Box(
-        Modifier
-            .fillMaxSize()
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)),
-    ) {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(top = AcTheme.spacing.extraLarge),
-            verticalArrangement = Arrangement.spacedBy(AcTheme.spacing.extraLarge),
+        // 시스템 바 여백은 modifier로 준다. modifier는 바깥(툴바가 있는 화면 등)에서 이미 쓴 여백을 빼고
+        // 계산해서, 이 화면을 다른 화면 안에 넣어도 여백이 두 번 들어가지 않는다.
+        // 스크롤한 글자가 상태 바의 시계와 겹치지 않게 위쪽은 상태 바 아래에서 자른다
+        Box(
+            Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)),
         ) {
-            if (error != null) item { ErrorBanner(error, onRetry) }
-            item { CurrentSection(content.locationName, content.current) }
-            item { HourlySection(content.hourly) }
-            item { DailySection(content.daily) }
-            item { AirSection(content.air) }
-            // 아래쪽은 잘라내지 않고 내비게이션 바 뒤로 스크롤되게, 마지막 줄 뒤에 그 높이만큼 비운다.
-            // 위의 spacedBy 간격이 이 줄 앞에도 들어가서 끝 여백이 된다
-            item { Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.safeDrawing)) }
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(top = AcTheme.spacing.small),
+                verticalArrangement = Arrangement.spacedBy(AcTheme.spacing.extraLarge),
+            ) {
+                item { SummaryHeader(state.locationName, actions) }
+                state.error?.let { error -> item { ErrorBanner(error.message(), onRetry) } }
+                val content: WeatherSummaryContent? = state.content
+                if (content == null) {
+                    item { SummarySkeleton(loading = state.error == null) }
+                } else {
+                    item { CurrentSection(content.current) }
+                    item { HourlySection(content.hourly) }
+                    item { DailySection(content.daily) }
+                    item { AirSection(content.air) }
+                }
+                // 아래쪽은 잘라내지 않고 내비게이션 바 뒤로 스크롤되게, 마지막 줄 뒤에 그 높이만큼 비운다.
+                // 위의 spacedBy 간격이 이 줄 앞에도 들어가서 끝 여백이 된다
+                item { Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.safeDrawing)) }
+            }
+            if (state.isLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
         }
-        if (isLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
     }
 }
 
@@ -138,24 +148,43 @@ private fun WeatherSummaryUiState.Error.message(): UiText = UiText.StringResourc
 @Preview(name = "정상")
 @Composable
 private fun WeatherSummaryPreview() = PreviewOf(
-    WeatherSummaryUiState(WeatherSummaryPreviewData.content),
+    WeatherSummaryUiState(WeatherSummaryPreviewData.content, locationName = PREVIEW_NAME),
+)
+
+/** 바깥에서 맨 위 줄에 버튼을 넣은 경우 (페이저의 위치 추가 등) */
+@Preview(name = "버튼 있음")
+@Composable
+private fun WeatherSummaryWithActionPreview() = PreviewOf(
+    WeatherSummaryUiState(WeatherSummaryPreviewData.content, locationName = PREVIEW_NAME),
+    actions = {
+        IconButton(onClick = {}) {
+            Icon(Icons.Default.Add, stringResource(R.string.content_description_add_location))
+        }
+    },
 )
 
 @Preview(name = "처음 불러오는 중")
 @Composable
 private fun WeatherSummaryFirstLoadingPreview() =
-    PreviewOf(WeatherSummaryUiState(isLoading = true))
+    PreviewOf(WeatherSummaryUiState(isLoading = true, locationName = PREVIEW_NAME))
 
 @Preview(name = "새로고침 중")
 @Composable
 private fun WeatherSummaryRefreshingPreview() = PreviewOf(
-    WeatherSummaryUiState(WeatherSummaryPreviewData.content, isLoading = true),
+    WeatherSummaryUiState(
+        WeatherSummaryPreviewData.content,
+        isLoading = true,
+        locationName = PREVIEW_NAME,
+    ),
 )
 
 @Preview(name = "전체 실패")
 @Composable
 private fun WeatherSummaryErrorPreview() = PreviewOf(
-    WeatherSummaryUiState(error = WeatherSummaryUiState.Error.LOAD_FAILED),
+    WeatherSummaryUiState(
+        error = WeatherSummaryUiState.Error.LOAD_FAILED,
+        locationName = PREVIEW_NAME,
+    ),
 )
 
 /** 현재 날씨와 공기질을 못 받고 예보만 받은 경우 */
@@ -165,6 +194,7 @@ private fun WeatherSummaryPartialErrorPreview() = PreviewOf(
     WeatherSummaryUiState(
         content = WeatherSummaryPreviewData.contentWithoutCurrentAndAir,
         error = WeatherSummaryUiState.Error.PARTIAL,
+        locationName = PREVIEW_NAME,
     ),
 )
 
@@ -179,12 +209,17 @@ private fun WeatherSummaryPartialErrorPreview() = PreviewOf(
 @Preview(name = "200%", fontScale = 2f, device = "spec:width=411dp,height=3000dp,dpi=160")
 @Composable
 private fun WeatherSummaryFontScalePreview() = PreviewOf(
-    WeatherSummaryUiState(WeatherSummaryPreviewData.content),
+    WeatherSummaryUiState(WeatherSummaryPreviewData.content, locationName = PREVIEW_NAME),
 )
 
+private val PREVIEW_NAME: UiText = WeatherSummaryPreviewData.locationName
+
 @Composable
-private fun PreviewOf(state: WeatherSummaryUiState) {
-    AcTheme { WeatherSummaryScreen(state = state, onIntent = {}) }
+private fun PreviewOf(
+    state: WeatherSummaryUiState,
+    actions: @Composable RowScope.() -> Unit = {},
+) {
+    AcTheme { WeatherSummaryScreen(state = state, onIntent = {}, actions = actions) }
 }
 
 // endregion

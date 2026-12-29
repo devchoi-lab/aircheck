@@ -31,15 +31,18 @@ internal data class WeatherSummaryState(
  * - [content] 있음 + [error] 있음: 일부를 못 받았거나 새로고침에 실패했다. 받은 내용은 남긴다
  *
  * @param isLoading 불러오는 중. [content]가 있으면 새로고침 중이다
+ * @param locationName 맨 위 줄의 지역 이름. 내용을 받기 전에도 보이게 [content] 밖에 둔다 (#254).
+ *   불러오기를 시작하기 전에는 null
  */
 internal data class WeatherSummaryUiState(
     val content: WeatherSummaryContent? = null,
     val isLoading: Boolean = false,
     val error: Error? = null,
+    val locationName: UiText? = null,
 ) {
     /** 화면이 보여 줄 오류. 문구는 화면이 정한다 */
     enum class Error {
-        /** 불러오기 실패. 받아 둔 내용이 없으면 전체 오류 화면, 있으면 배너(새로고침 실패) */
+        /** 불러오기 실패. 받아 둔 내용이 없으면 더미 위에, 있으면 내용 위에 배너(새로고침 실패) */
         LOAD_FAILED,
 
         /** 일부 항목을 못 받음. 받은 내용 위에 배너 */
@@ -55,7 +58,6 @@ internal data class WeatherSummaryUiState(
  * @param air 공기질 상세. 못 받았으면 비어 있다
  */
 internal data class WeatherSummaryContent(
-    val locationName: UiText,
     val current: CurrentState,
     val hourly: List<HourlyState>,
     val daily: List<DailyState>,
