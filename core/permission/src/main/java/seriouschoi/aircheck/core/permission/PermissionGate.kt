@@ -54,8 +54,11 @@ fun PermissionGate(
 ) {
     val context = LocalContext.current
     val activity = remember(context) { context.findActivity() }
-    var requested by rememberSaveable { mutableStateOf(false) }
-    var status by remember { mutableStateOf(activity.readStatus(permission, requested)) }
+    // 권한이 바뀌면 이전 권한의 "물어본 적 있음"·상태를 이어 쓰면 안 돼서 키로 둔다
+    var requested by rememberSaveable(permission) { mutableStateOf(false) }
+    var status by remember(permission) {
+        mutableStateOf(activity.readStatus(permission, requested))
+    }
 
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
@@ -111,6 +114,17 @@ private fun PermissionRequestView(
     }
 }
 
+/*
+ * 여기부터는 화면 UI 코드가 아니라 시스템 adapter 코드다 (#252).
+ * 화면을 그리는 코드는 위의 PermissionRequestView뿐이고, 아래는 안드로이드 권한 시스템을 읽고
+ * 부르는 일만 한다. 헥사고날의 adapter처럼 시스템 의존을 이 파일에 가둬서,
+ * 게이트로 감싼 화면은 권한도 Activity도 모른다.
+ *
+ * ViewModel이나 주입받는 모듈로 옮기지 않는다.
+ * - 허용 여부(checkSelfPermission)는 앱 Context로도 되지만,
+ *   rationale과 요청 팝업(런처)은 Activity가 있어야 해서 반만 옮겨진다.
+ * - ViewModel이 Activity를 들면 화면 회전 등에서 Activity가 새는(leak) 문제가 생긴다.
+ */
 private fun Activity.readStatus(permission: AppPermission, requested: Boolean): PermissionStatus =
     permissionStatus(
         granted = permission.permissions.any {
