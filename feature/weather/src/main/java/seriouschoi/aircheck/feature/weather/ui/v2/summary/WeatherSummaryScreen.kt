@@ -28,7 +28,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import seriouschoi.aircheck.core.designsystem.theme.AcTheme
@@ -50,7 +49,7 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.SummarySkel
  * @param locationName 보여 줄 지역 이름. 고른 법정동처럼 이름을 아는 경우에 넘긴다.
  *   null이면(현재 위치 등) 서버가 좌표로 찾아 준 이름을 쓴다
  * @param actions 맨 위 줄 오른쪽에 넣을 버튼 (#254). 이 화면은 버튼이 하는 일을 모른다.
- *   내용과 같이 스크롤되고, 로딩·오류 중에도 보인다
+ *   내용과 같이 스크롤되고, 로딩·오류 중에도 보인다. 버튼 한 개 기준으로 자리를 잡는다
  */
 @Composable
 internal fun WeatherSummaryScreen(

@@ -42,6 +42,8 @@ private val ActionSlotWidth = 48.dp
  * - 로딩·오류 중에도 그린다. 그래서 바깥 버튼(위치 관리 등)은 언제나 누를 수 있다
  *
  * @param locationName null이면 이름 자리를 비운다(불러오기 시작 전)
+ * @param actions 버튼 한 개 기준이다. 이름 양옆을 버튼 한 개 폭만 비워서,
+ *   두 개 이상 넣으면 긴 이름이 버튼 밑으로 들어갈 수 있다
  */
 @Composable
 internal fun SummaryHeader(
