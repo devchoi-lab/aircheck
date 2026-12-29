@@ -29,9 +29,21 @@ import kotlin.math.roundToInt
  * - 시각은 서버가 준 [WeatherSummary.timeZone]으로 표시한다
  */
 
-/** 다시 받기 시작할 때. 받아 둔 내용은 남기고 로딩 표시를 켜고 이전 오류를 지운다. */
-internal fun WeatherSummaryUiState.startLoading(): WeatherSummaryUiState =
-    copy(isLoading = true, error = null)
+/**
+ * 다시 받기 시작할 때. 받아 둔 내용은 남기고 로딩 표시를 켜고 이전 오류를 지운다.
+ *
+ * 지역 이름은 로딩 중에도 보이게 여기서 정한다 (#254).
+ * [locationName] → 받아 둔 이름(같은 위치 새로고침) → "현재 위치" 순으로 쓴다.
+ * 현재 위치는 서버가 이름을 찾아 주기 전까지 이름을 모른다.
+ */
+internal fun WeatherSummaryUiState.startLoading(locationName: String?): WeatherSummaryUiState =
+    copy(
+        isLoading = true,
+        error = null,
+        locationName = locationName?.let { UiText.DynamicString(it) }
+            ?: this.locationName
+            ?: UiText.StringResource(R.string.label_current_location_name),
+    )
 
 /**
  * 조회 결과를 반영한다. 지역 이름은 [locationName]을 쓰고, null이면 서버가 준 이름을 쓴다
@@ -44,7 +56,7 @@ internal fun WeatherSummaryUiState.withResult(
     locationName: String?,
 ): WeatherSummaryUiState {
     val summary = result.getOrNull()
-    val content = summary?.toContent(locationName) ?: return copy(
+    val content = summary?.toContent() ?: return copy(
         isLoading = false,
         error = WeatherSummaryUiState.Error.LOAD_FAILED,
     )
@@ -53,17 +65,17 @@ internal fun WeatherSummaryUiState.withResult(
         content = content,
         isLoading = false,
         error = if (summary.errors.isEmpty()) null else WeatherSummaryUiState.Error.PARTIAL,
+        locationName = UiText.DynamicString(locationName ?: summary.locationName),
     )
 }
 
 /** 보여 줄 것이 하나도 없으면 null. 지역 이름만으로는 화면을 그리지 않는다. */
-private fun WeatherSummary.toContent(chosenName: String?): WeatherSummaryContent? {
+private fun WeatherSummary.toContent(): WeatherSummaryContent? {
     if (current == null && air == null && hourly.isEmpty() && daily.isEmpty()) return null
 
     val todayForecast: WeatherSummary.Daily? = daily.find { it.date == today }
 
     return WeatherSummaryContent(
-        locationName = UiText.DynamicString(chosenName ?: locationName),
         current = currentState(current, todayForecast, air?.worst),
         hourly = hourly.map { it.toState(timeZone, today) },
         daily = daily.map { it.toState(isToday = it.date == today) },

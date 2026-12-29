@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,10 +29,9 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryPreviewD
 /** 상단 메인 날씨 아이콘. 이미 커서 글자 크기를 따르지 않고 고정한다. */
 private val HeroIconSize = 56.dp
 
-/** 상단 메인: 지역, 현재 날씨, 오늘 최고·최저, 공기질 대표 등급 */
+/** 상단 메인: 현재 날씨, 오늘 최고·최저, 공기질 대표 등급. 지역 이름은 [SummaryHeader]에 있다 (#254) */
 @Composable
 internal fun CurrentSection(
-    locationName: UiText,
     current: CurrentState,
     modifier: Modifier = Modifier,
 ) {
@@ -43,16 +41,6 @@ internal fun CurrentSection(
             .padding(horizontal = AcTheme.spacing.screenHorizontal),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            AcScaledIcon(
-                AcIcon.Location.vector,
-                contentDescription = null,
-                size = AcTheme.iconSize.medium,
-            )
-            Spacer(Modifier.width(AcTheme.spacing.extraSmall))
-            Text(locationName.asString(), style = MaterialTheme.typography.titleMedium)
-        }
-        Spacer(Modifier.size(AcTheme.spacing.large))
         // 바로 아래에 이름이 글자로 있어 아이콘은 읽지 않는다
         Icon(
             current.condition.icon.vector,
@@ -107,13 +95,11 @@ private fun FeelsLikeWithLabel(value: UiText) {
 @Preview(name = "정상")
 @Composable
 private fun CurrentSectionPreview() = AcThemePreview {
-    val content = WeatherSummaryPreviewData.content
-    CurrentSection(content.locationName, content.current)
+    CurrentSection(WeatherSummaryPreviewData.content.current)
 }
 
 @Preview(name = "값 없음")
 @Composable
 private fun CurrentSectionEmptyPreview() = AcThemePreview {
-    val content = WeatherSummaryPreviewData.contentWithoutCurrentAndAir
-    CurrentSection(content.locationName, content.current)
+    CurrentSection(WeatherSummaryPreviewData.contentWithoutCurrentAndAir.current)
 }

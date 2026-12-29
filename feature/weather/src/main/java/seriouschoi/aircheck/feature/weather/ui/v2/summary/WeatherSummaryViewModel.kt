@@ -74,7 +74,7 @@ internal class WeatherSummaryViewModel @Inject constructor(
     private suspend fun load() {
         val location = _state.value.location ?: return
         val locationName = _state.value.locationName
-        _state.update { it.copy(ui = it.ui.startLoading()) }
+        _state.update { it.copy(ui = it.ui.startLoading(locationName)) }
         val result = getWeatherSummary(location.latitude, location.longitude)
         _state.update { it.copy(ui = it.ui.withResult(result, locationName = locationName)) }
     }
