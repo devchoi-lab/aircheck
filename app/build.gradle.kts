@@ -103,6 +103,7 @@ dependencies {
     implementation(project(":core:domain"))
     implementation(project(":core:data"))
     implementation(project(":core:system-calendar"))
+    implementation(project(":core:location"))
     implementation(project(":core:weather-api"))
     implementation(project(":core:bjd-api"))
     implementation(project(":core:saved-bjd"))
