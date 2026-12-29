@@ -32,6 +32,7 @@ compose-icons-extended = { group = "androidx.compose.material", name = "material
 compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }
 lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "lifecycle" }
 lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
+lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigation" }
 play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "location" }
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
