@@ -12,6 +12,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 
+@Deprecated("권한 공용 모듈로 대체 (#252). 대체: core:permission의 PermissionGate")
 @Composable
 fun PermissionEffect(
     permissions: List<String>,
