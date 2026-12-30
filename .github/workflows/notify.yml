@@ -1,0 +1,43 @@
+name: Slack 알림
+
+# CI가 끝나면 결과를 슬랙에 한국어로 보낸다 (#273)
+# - CI마다 단계를 붙이지 않고, 끝난 CI를 workflow_run으로 한곳에서 받는다
+# - workflow_run은 main에 있는 이 파일로 돈다. PR 코드를 받지(checkout) 않고
+#   실행 정보만 읽어서, 시크릿이 있어도 PR 코드가 그걸 쓸 수 없다
+# - Webhook URL은 레포 시크릿 SLACK_WEBHOOK_URL
+on:
+  workflow_run:
+    workflows: [ "CI Dev", "CI Prod" ]
+    types: [ completed ]
+
+permissions: {}
+
+jobs:
+  notify:
+    # PR에 새 커밋이 오면 이전 실행은 취소된다(cancel-in-progress). 결과가 아니라서 알리지 않는다
+    if: ${{ github.event.workflow_run.conclusion != 'cancelled' }}
+    runs-on: ubuntu-latest
+    env:
+      RESULT: >-
+        ${{ github.event.workflow_run.conclusion == 'success' && '✅ 성공'
+        || github.event.workflow_run.conclusion == 'failure' && '❌ 실패'
+        || github.event.workflow_run.conclusion }}
+      NAME: ${{ github.event.workflow_run.name }}
+      BRANCH: ${{ github.event.workflow_run.head_branch }}
+      # 커밋 메시지 첫 줄이나 PR 제목
+      TITLE: ${{ github.event.workflow_run.display_title }}
+      URL: ${{ github.event.workflow_run.html_url }}
+    steps:
+      - name: Send to Slack
+        uses: slackapi/slack-github-action@v4
+        env:
+          TEXT: |-
+            ${{ env.RESULT }} · ${{ env.NAME }} · ${{ env.BRANCH }}
+            ${{ env.TITLE }}
+            <${{ env.URL }}|실행 보기>
+        with:
+          webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
+          webhook-type: incoming-webhook
+          # 제목에 따옴표 등이 섞여도 JSON이 깨지지 않게 toJSON으로 감싼다
+          payload: |
+            text: ${{ toJSON(env.TEXT) }}
