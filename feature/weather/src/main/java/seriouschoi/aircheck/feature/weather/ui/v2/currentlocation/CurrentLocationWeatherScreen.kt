@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -22,6 +20,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import seriouschoi.aircheck.core.designsystem.theme.AcTheme
+import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
 import seriouschoi.aircheck.core.permission.AppPermission
 import seriouschoi.aircheck.core.permission.PermissionGate
 import seriouschoi.aircheck.core.resource.R
@@ -47,14 +46,12 @@ internal fun CurrentLocationWeatherScreen(
     actions: @Composable RowScope.() -> Unit = {},
     onDecline: (() -> Unit)? = null,
 ) {
-    // 앱 전체는 아직 예전 테마(AirCheckTheme)라서 이 화면만 새 테마로 감싼다.
-    // 권한 안내 화면도 배경과 글자색을 받게 Surface 안에 둔다
-    AcTheme {
-        Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            PermissionGate(permission = AppPermission.Location, onDecline = onDecline) {
-                CurrentLocationContent(actions = actions)
-            }
-        }
+    PermissionGate(
+        permission = AppPermission.Location,
+        modifier = modifier,
+        onDecline = onDecline,
+    ) {
+        CurrentLocationContent(actions = actions)
     }
 }
 
@@ -130,11 +127,7 @@ private fun FailedPreview() = PreviewOf(CurrentLocationUiState.Failed)
 
 @Composable
 private fun PreviewOf(state: CurrentLocationUiState) {
-    AcTheme {
-        Surface(color = MaterialTheme.colorScheme.background) {
-            LocatingView(state = state, onRetry = {}, actions = {})
-        }
-    }
+    AcThemePreview { LocatingView(state = state, onRetry = {}, actions = {}) }
 }
 
 // endregion

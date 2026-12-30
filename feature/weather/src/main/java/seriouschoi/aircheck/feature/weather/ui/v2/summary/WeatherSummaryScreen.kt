@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
@@ -20,8 +19,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,6 +28,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import seriouschoi.aircheck.core.designsystem.theme.AcTheme
+import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
 import seriouschoi.aircheck.core.resource.R
 import seriouschoi.aircheck.core.resource.UiText
 import seriouschoi.aircheck.feature.weather.ui.v2.common.PageHeader
@@ -70,15 +68,12 @@ internal fun WeatherSummaryScreen(
         viewModel.onIntent(WeatherSummaryIntent.Show(lat, lng, locationName))
     }
 
-    // 앱 전체는 아직 예전 테마(AirCheckTheme)라서 이 화면만 새 테마로 감싼다
-    AcTheme {
-        WeatherSummaryScreen(
-            state = state,
-            onIntent = viewModel::onIntent,
-            actions = actions,
-            modifier = modifier,
-        )
-    }
+    WeatherSummaryScreen(
+        state = state,
+        onIntent = viewModel::onIntent,
+        actions = actions,
+        modifier = modifier,
+    )
 }
 
 /**
@@ -100,42 +95,35 @@ private fun WeatherSummaryScreen(
 ) {
     val onRetry = { onIntent(WeatherSummaryIntent.Refresh) }
 
-    // Surface가 배경색과 그 위 글자색(onBackground)을 같이 정해 준다.
-    // Modifier.background만 쓰면 글자·아이콘 기본색이 검정으로 남아 남색 배경에서 안 보인다.
-    Surface(
-        modifier = modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
+    // 시스템 바 여백은 modifier로 준다. modifier는 바깥(툴바가 있는 화면 등)에서 이미 쓴 여백을 빼고
+    // 계산해서, 이 화면을 다른 화면 안에 넣어도 여백이 두 번 들어가지 않는다.
+    // 스크롤한 글자가 상태 바의 시계와 겹치지 않게 위쪽은 상태 바 아래에서 자른다
+    Box(
+        modifier
+            .fillMaxSize()
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)),
     ) {
-        // 시스템 바 여백은 modifier로 준다. modifier는 바깥(툴바가 있는 화면 등)에서 이미 쓴 여백을 빼고
-        // 계산해서, 이 화면을 다른 화면 안에 넣어도 여백이 두 번 들어가지 않는다.
-        // 스크롤한 글자가 상태 바의 시계와 겹치지 않게 위쪽은 상태 바 아래에서 자른다
-        Box(
-            Modifier
-                .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)),
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(top = AcTheme.spacing.small),
+            verticalArrangement = Arrangement.spacedBy(AcTheme.spacing.extraLarge),
         ) {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(top = AcTheme.spacing.small),
-                verticalArrangement = Arrangement.spacedBy(AcTheme.spacing.extraLarge),
-            ) {
-                item { PageHeader(state.locationName, actions) }
-                state.error?.let { error -> item { ErrorBanner(error.message(), onRetry) } }
-                val content: WeatherSummaryContent? = state.content
-                if (content == null) {
-                    item { SummarySkeleton(loading = state.error == null) }
-                } else {
-                    item { CurrentSection(content.current) }
-                    item { HourlySection(content.hourly) }
-                    item { DailySection(content.daily) }
-                    item { AirSection(content.air) }
-                }
-                // 아래쪽은 잘라내지 않고 내비게이션 바 뒤로 스크롤되게, 마지막 줄 뒤에 그 높이만큼 비운다.
-                // 위의 spacedBy 간격이 이 줄 앞에도 들어가서 끝 여백이 된다
-                item { Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.safeDrawing)) }
+            item { PageHeader(state.locationName, actions) }
+            state.error?.let { error -> item { ErrorBanner(error.message(), onRetry) } }
+            val content: WeatherSummaryContent? = state.content
+            if (content == null) {
+                item { SummarySkeleton(loading = state.error == null) }
+            } else {
+                item { CurrentSection(content.current) }
+                item { HourlySection(content.hourly) }
+                item { DailySection(content.daily) }
+                item { AirSection(content.air) }
             }
-            if (state.isLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
+            // 아래쪽은 잘라내지 않고 내비게이션 바 뒤로 스크롤되게, 마지막 줄 뒤에 그 높이만큼 비운다.
+            // 위의 spacedBy 간격이 이 줄 앞에도 들어가서 끝 여백이 된다
+            item { Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.safeDrawing)) }
         }
+        if (state.isLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
     }
 }
 
@@ -222,7 +210,7 @@ private fun PreviewOf(
     state: WeatherSummaryUiState,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    AcTheme { WeatherSummaryScreen(state = state, onIntent = {}, actions = actions) }
+    AcThemePreview { WeatherSummaryScreen(state = state, onIntent = {}, actions = actions) }
 }
 
 // endregion

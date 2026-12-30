@@ -21,7 +21,6 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -65,10 +64,7 @@ internal fun BjdSearchScreen(onAreaSelected: (BjdArea) -> Unit, modifier: Modifi
         }
     }
 
-    // 앱 전체는 아직 예전 테마(AirCheckTheme)라서 이 화면만 새 테마로 감싼다
-    AcTheme {
-        BjdSearchScreen(state, viewModel::onIntent, modifier)
-    }
+    BjdSearchScreen(state, viewModel::onIntent, modifier)
 }
 
 /** 상태를 읽어 그리기만 한다. ViewModel을 모른다. */
@@ -78,35 +74,30 @@ private fun BjdSearchScreen(
     onIntent: (BjdSearchIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
-        modifier = modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
-    ) {
-        // 키보드가 올라오면 그만큼 목록이 줄어든다 (safeDrawing에 키보드가 들어 있다)
-        Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
-            SearchField(state.query, onQueryChange = { onIntent(BjdSearchIntent.QueryChanged(it)) })
-            // 검색 중에도 이전 목록은 그대로 두고 위에 진행 막대만 얹는다
-            Box(Modifier.fillMaxSize()) {
-                when (state.notice) {
-                    Notice.HINT -> NoticeText(stringResource(R.string.bjd_search_guide))
-                    Notice.NOT_FOUND -> NoticeText(stringResource(R.string.bjd_search_not_found))
-                    Notice.FAILED -> FullScreenError(
-                        message = UiText.StringResource(R.string.bjd_search_error),
-                        onRetry = { onIntent(BjdSearchIntent.Retry) },
-                    )
+    // 키보드가 올라오면 그만큼 목록이 줄어든다 (safeDrawing에 키보드가 들어 있다)
+    Column(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+        SearchField(state.query, onQueryChange = { onIntent(BjdSearchIntent.QueryChanged(it)) })
+        // 검색 중에도 이전 목록은 그대로 두고 위에 진행 막대만 얹는다
+        Box(Modifier.fillMaxSize()) {
+            when (state.notice) {
+                Notice.HINT -> NoticeText(stringResource(R.string.bjd_search_guide))
+                Notice.NOT_FOUND -> NoticeText(stringResource(R.string.bjd_search_not_found))
+                Notice.FAILED -> FullScreenError(
+                    message = UiText.StringResource(R.string.bjd_search_error),
+                    onRetry = { onIntent(BjdSearchIntent.Retry) },
+                )
 
-                    null -> AreaList(
-                        state.items,
-                        onItemClick = { onIntent(BjdSearchIntent.AreaClicked(it.code)) },
-                    )
-                }
-                if (state.isLoading) {
-                    LinearProgressIndicator(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = AcTheme.spacing.screenHorizontal),
-                    )
-                }
+                null -> AreaList(
+                    state.items,
+                    onItemClick = { onIntent(BjdSearchIntent.AreaClicked(it.code)) },
+                )
+            }
+            if (state.isLoading) {
+                LinearProgressIndicator(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = AcTheme.spacing.screenHorizontal),
+                )
             }
         }
     }

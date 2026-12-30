@@ -92,22 +92,19 @@ internal fun AreaPreviewScreen(
         )
     }
 
-    // 앱 전체는 아직 예전 테마(AirCheckTheme)라서 이 화면만 새 테마로 감싼다
-    AcTheme {
-        AreaPreviewScreen(
-            onBack = onBack,
-            onIntent = viewModel::onIntent,
-            snackbarHostState = snackbarHostState,
-            modifier = modifier,
-        ) { contentModifier ->
-            state?.let { area ->
-                WeatherSummaryScreen(
-                    lat = area.lat,
-                    lng = area.lng,
-                    locationName = area.dongName,
-                    modifier = contentModifier,
-                )
-            }
+    AreaPreviewScreen(
+        onBack = onBack,
+        onIntent = viewModel::onIntent,
+        snackbarHostState = snackbarHostState,
+        modifier = modifier,
+    ) { contentModifier ->
+        state?.let { area ->
+            WeatherSummaryScreen(
+                lat = area.lat,
+                lng = area.lng,
+                locationName = area.dongName,
+                modifier = contentModifier,
+            )
         }
     }
 }

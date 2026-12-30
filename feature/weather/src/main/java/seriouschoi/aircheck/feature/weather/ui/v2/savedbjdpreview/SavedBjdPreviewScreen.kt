@@ -51,17 +51,14 @@ internal fun SavedBjdPreviewScreen(
         viewModel.onIntent(SavedBjdPreviewIntent.Show(dongName = dongName, lat = lat, lng = lng))
     }
 
-    // 앱 전체는 아직 예전 테마(AirCheckTheme)라서 이 화면만 새 테마로 감싼다
-    AcTheme {
-        SavedBjdPreviewScreen(onClose = onClose, modifier = modifier) { contentModifier ->
-            state?.let { bjd ->
-                WeatherSummaryScreen(
-                    lat = bjd.lat,
-                    lng = bjd.lng,
-                    locationName = bjd.dongName,
-                    modifier = contentModifier,
-                )
-            }
+    SavedBjdPreviewScreen(onClose = onClose, modifier = modifier) { contentModifier ->
+        state?.let { bjd ->
+            WeatherSummaryScreen(
+                lat = bjd.lat,
+                lng = bjd.lng,
+                locationName = bjd.dongName,
+                modifier = contentModifier,
+            )
         }
     }
 }

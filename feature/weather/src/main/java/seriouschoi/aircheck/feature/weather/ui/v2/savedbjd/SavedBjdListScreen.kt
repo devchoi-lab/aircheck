@@ -91,18 +91,15 @@ internal fun SavedBjdListScreen(
         }
     }
 
-    // 앱 전체는 아직 예전 테마(AirCheckTheme)라서 이 화면만 새 테마로 감싼다
-    AcTheme {
-        SavedBjdListScreen(
-            state = state,
-            onIntent = viewModel::onIntent,
-            onBack = onBack,
-            onSearch = onSearch,
-            onOpen = onOpen,
-            snackbarHostState = snackbarHostState,
-            modifier = modifier,
-        )
-    }
+    SavedBjdListScreen(
+        state = state,
+        onIntent = viewModel::onIntent,
+        onBack = onBack,
+        onSearch = onSearch,
+        onOpen = onOpen,
+        snackbarHostState = snackbarHostState,
+        modifier = modifier,
+    )
 }
 
 /** 상태를 읽어 그리기만 한다. ViewModel을 모른다 */
