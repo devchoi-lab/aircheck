@@ -11,13 +11,9 @@ sealed interface WeatherV2Route {
     @Serializable
     data object Graph : WeatherV2Route
 
-    /** 메인. 지금은 개발용 위치 하나의 요약 화면, 페이저가 생기면 페이저가 된다 (#220) */
+    /** 메인. 지금은 현재 위치 날씨 화면(#269), 페이저가 생기면 페이저가 된다 (#220) */
     @Serializable
-    data object Main : WeatherV2Route {
-        /** 개발용 테스트 위치 (서울시청) */
-        const val DEV_LAT = 37.5665
-        const val DEV_LNG = 126.9780
-    }
+    data object Main : WeatherV2Route
 
     /** 저장한 법정동 관리. 메인 화면이 정해지기 전까지 그래프의 시작 화면이다 (#235) */
     @Serializable

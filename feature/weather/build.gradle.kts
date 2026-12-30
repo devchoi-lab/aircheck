@@ -28,6 +28,7 @@ dependencies {
     implementation(project(":core:domain"))
     implementation(project(":core:ui"))
     implementation(project(":core:designsystem"))
+    implementation(project(":core:permission"))
     
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
