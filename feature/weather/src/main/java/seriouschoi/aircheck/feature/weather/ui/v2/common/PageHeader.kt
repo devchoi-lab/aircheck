@@ -1,4 +1,4 @@
-package seriouschoi.aircheck.feature.weather.ui.v2.summary.components
+package seriouschoi.aircheck.feature.weather.ui.v2.common
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -27,7 +27,6 @@ import seriouschoi.aircheck.core.designsystem.theme.AcTheme
 import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
 import seriouschoi.aircheck.core.resource.R
 import seriouschoi.aircheck.core.resource.UiText
-import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryPreviewData
 
 /**
  * 버튼 한 개(최소 터치 크기)만큼의 폭. 이름이 오른쪽 버튼 밑으로 들어가지 않게 양옆을 이만큼 비운다.
@@ -36,17 +35,19 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryPreviewD
 private val ActionSlotWidth = 48.dp
 
 /**
- * 요약 화면 맨 위 줄: 가운데 지역 이름, 오른쪽에 바깥에서 넣는 버튼([actions]) (#254)
+ * 날씨 페이지 맨 위 줄: 가운데 지역 이름, 오른쪽에 바깥에서 넣는 버튼([actions]) (#254)
+ *
+ * 날씨 내용이 아니라 페이지의 틀이다. 요약·위치 찾는 중·목록 실패가 모두 이 줄을 그려서,
+ * 바깥 버튼(위치 관리 등)을 누를 수 있다. 권한 안내는 전체 화면이라 이 줄이 없다 (#270)
  *
  * - 내용과 같이 스크롤된다. 떠 있는 버튼이나 제목 줄은 날씨를 가려서 쓰지 않는다
- * - 로딩·오류 중에도 그린다. 그래서 바깥 버튼(위치 관리 등)은 언제나 누를 수 있다
  *
  * @param locationName null이면 이름 자리를 비운다(불러오기 시작 전)
  * @param actions 버튼 한 개 기준이다. 이름 양옆을 버튼 한 개 폭만 비워서,
  *   두 개 이상 넣으면 긴 이름이 버튼 밑으로 들어갈 수 있다
  */
 @Composable
-internal fun SummaryHeader(
+internal fun PageHeader(
     locationName: UiText?,
     actions: @Composable RowScope.() -> Unit,
     modifier: Modifier = Modifier,
@@ -87,15 +88,15 @@ internal fun SummaryHeader(
 
 @Preview(name = "버튼 없음")
 @Composable
-private fun SummaryHeaderPreview() = AcThemePreview {
-    SummaryHeader(WeatherSummaryPreviewData.locationName, actions = {})
+private fun PageHeaderPreview() = AcThemePreview {
+    PageHeader(PreviewName, actions = {})
 }
 
 @Preview(name = "버튼 있음")
 @Composable
-private fun SummaryHeaderWithActionPreview() = AcThemePreview {
-    SummaryHeader(
-        WeatherSummaryPreviewData.locationName,
+private fun PageHeaderWithActionPreview() = AcThemePreview {
+    PageHeader(
+        PreviewName,
         actions = {
             IconButton(onClick = {}) {
                 Icon(Icons.Default.Add, stringResource(R.string.content_description_add_location))
@@ -103,3 +104,5 @@ private fun SummaryHeaderWithActionPreview() = AcThemePreview {
         },
     )
 }
+
+private val PreviewName: UiText = UiText.DynamicString("태평로1가")

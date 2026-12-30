@@ -26,9 +26,9 @@ import seriouschoi.aircheck.core.permission.AppPermission
 import seriouschoi.aircheck.core.permission.PermissionGate
 import seriouschoi.aircheck.core.resource.R
 import seriouschoi.aircheck.core.resource.UiText
+import seriouschoi.aircheck.feature.weather.ui.v2.common.PageHeader
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryScreen
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.ErrorBanner
-import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.SummaryHeader
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.SummarySkeleton
 
 /**
@@ -38,18 +38,20 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.SummarySkel
  * - 좌표를 얻으면 [WeatherSummaryScreen]을 그린다. 이름은 서버가 좌표로 찾아 준 이름이다
  *
  * @param actions 맨 위 줄 오른쪽 버튼. 위치를 찾는 중·실패에도, 요약 화면에도 같이 넘긴다.
- *   권한 안내 화면에는 맨 위 줄이 없어서 보이지 않는다
+ *   권한 안내는 허용할지만 정하는 전체 화면이라 맨 위 줄이 없다 (#270)
+ * @param onDecline 권한 안내에서 "직접 위치 고르기"를 누름. 권한 없이 쓸 길이다 (#270)
  */
 @Composable
 internal fun CurrentLocationWeatherScreen(
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
+    onDecline: (() -> Unit)? = null,
 ) {
     // 앱 전체는 아직 예전 테마(AirCheckTheme)라서 이 화면만 새 테마로 감싼다.
     // 권한 안내 화면도 배경과 글자색을 받게 Surface 안에 둔다
     AcTheme {
         Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            PermissionGate(permission = AppPermission.Location) {
+            PermissionGate(permission = AppPermission.Location, onDecline = onDecline) {
                 CurrentLocationContent(actions = actions)
             }
         }
@@ -68,6 +70,8 @@ private fun CurrentLocationContent(actions: @Composable RowScope.() -> Unit) {
             lng = current.lng,
             locationName = null,
             actions = actions,
+            // 페이저에서 저장한 동의 요약 화면과 같은 ViewModel을 쓰지 않게 (#270)
+            viewModelKey = SummaryViewModelKey,
         )
         CurrentLocationUiState.Locating, CurrentLocationUiState.Failed -> LocatingView(
             state = current,
@@ -101,7 +105,7 @@ private fun LocatingView(
             contentPadding = PaddingValues(top = AcTheme.spacing.small),
             verticalArrangement = Arrangement.spacedBy(AcTheme.spacing.extraLarge),
         ) {
-            item { SummaryHeader(CurrentLocationName, actions) }
+            item { PageHeader(CurrentLocationName, actions) }
             if (!locating) item { ErrorBanner(LocateErrorMessage, onRetry) }
             item { SummarySkeleton(loading = locating) }
         }
@@ -112,6 +116,7 @@ private fun LocatingView(
 private val CurrentLocationName: UiText =
     UiText.StringResource(R.string.label_current_location_name)
 private val LocateErrorMessage: UiText = UiText.StringResource(R.string.current_location_error)
+private const val SummaryViewModelKey: String = "current-location-summary"
 
 // region Preview
 

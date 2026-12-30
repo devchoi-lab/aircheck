@@ -33,12 +33,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import seriouschoi.aircheck.core.designsystem.theme.AcTheme
 import seriouschoi.aircheck.core.resource.R
 import seriouschoi.aircheck.core.resource.UiText
+import seriouschoi.aircheck.feature.weather.ui.v2.common.PageHeader
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.AirSection
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.CurrentSection
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.DailySection
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.ErrorBanner
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.HourlySection
-import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.SummaryHeader
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.SummarySkeleton
 
 /**
@@ -50,6 +50,9 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.SummarySkel
  *   null이면(현재 위치 등) 서버가 좌표로 찾아 준 이름을 쓴다
  * @param actions 맨 위 줄 오른쪽에 넣을 버튼 (#254). 이 화면은 버튼이 하는 일을 모른다.
  *   내용과 같이 스크롤되고, 로딩·오류 중에도 보인다. 버튼 한 개 기준으로 자리를 잡는다
+ * @param viewModelKey 한 화면(내비게이션 항목)에 이 화면을 여러 개 그릴 때 주는 키 (#270).
+ *   페이저처럼 여러 개를 그리면서 키가 같으면 ViewModel 하나를 같이 써서, 마지막에 보낸 위치로 덮인다.
+ *   ViewModel은 키별로 내비게이션 항목이 없어질 때까지 남는다
  */
 @Composable
 internal fun WeatherSummaryScreen(
@@ -58,8 +61,9 @@ internal fun WeatherSummaryScreen(
     locationName: String?,
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
+    viewModelKey: String? = null,
 ) {
-    val viewModel: WeatherSummaryViewModel = hiltViewModel()
+    val viewModel: WeatherSummaryViewModel = hiltViewModel(key = viewModelKey)
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(viewModel, lat, lng, locationName) {
@@ -115,7 +119,7 @@ private fun WeatherSummaryScreen(
                 contentPadding = PaddingValues(top = AcTheme.spacing.small),
                 verticalArrangement = Arrangement.spacedBy(AcTheme.spacing.extraLarge),
             ) {
-                item { SummaryHeader(state.locationName, actions) }
+                item { PageHeader(state.locationName, actions) }
                 state.error?.let { error -> item { ErrorBanner(error.message(), onRetry) } }
                 val content: WeatherSummaryContent? = state.content
                 if (content == null) {
