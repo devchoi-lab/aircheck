@@ -80,6 +80,11 @@ android {
         compose = true
         buildConfig = true
     }
+    // app lint 한 번으로 의존하는 모듈까지 검사해 결과를 SARIF 하나로 낸다 (#261)
+    // app에 연결되지 않은 모듈은 빠진다. 연결할 때 걸린다
+    lint {
+        checkDependencies = true
+    }
 }
 
 // 빌드 파일명에 버전정보 + 날짜시간 추가

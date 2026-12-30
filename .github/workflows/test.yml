@@ -27,23 +27,18 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      # app 모듈은 flavor가 있어 태스크 이름이 다르다. 따로 적지 않으면 조용히 빠진다
+      # app lint가 의존 모듈까지 검사한다 (app의 lint.checkDependencies, #261)
       - name: Run Lint
-        run: ./gradlew lintDebug :app:lintDevDebug
+        run: ./gradlew :app:lintDevDebug
 
       # 경고를 PR 줄과 code scanning에 띄운다. 빌드는 막지 않는다 (#261)
       # lint가 오류로 실패해도 결과는 올린다. 포크 PR은 쓰기 권한이 없어 올리기만 실패한다
-      - name: Merge Lint SARIF
-        if: ${{ !cancelled() }}
-        continue-on-error: true
-        run: python3 -I .github/scripts/merge_lint_sarif.py "$RUNNER_TEMP/lint.sarif"
-
       - name: Upload Lint SARIF
         if: ${{ !cancelled() }}
         continue-on-error: true
         uses: github/codeql-action/upload-sarif@v3
         with:
-          sarif_file: ${{ runner.temp }}/lint.sarif
+          sarif_file: app/build/reports/lint-results-devDebug.sarif
 
       # core:domain은 순수 Kotlin 모듈이라 태스크 이름이 test다. 따로 적지 않으면 조용히 빠진다
       - name: Run Unit Tests
