@@ -39,6 +39,9 @@ jobs:
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: app/build/reports/lint-results-devDebug.sarif
+          # 결과를 비교·덮어쓰는 칸 이름. 안 적으면 워크플로 파일·job 이름으로 정해져서
+          # 이름을 바꾸면 옛 경고가 닫히지 않고 남는다. 도구 이름으로 고정한다
+          category: android-lint
 
       # core:domain은 순수 Kotlin 모듈이라 태스크 이름이 test다. 따로 적지 않으면 조용히 빠진다
       - name: Run Unit Tests
