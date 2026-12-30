@@ -7,20 +7,16 @@ import androidx.navigation.compose.navigation
 import androidx.navigation.toRoute
 import seriouschoi.aircheck.feature.weather.ui.v2.areapreview.AreaPreviewScreen
 import seriouschoi.aircheck.feature.weather.ui.v2.bjdsearch.BjdSearchScreen
+import seriouschoi.aircheck.feature.weather.ui.v2.currentlocation.CurrentLocationWeatherScreen
 import seriouschoi.aircheck.feature.weather.ui.v2.savedbjd.SavedBjdListScreen
 import seriouschoi.aircheck.feature.weather.ui.v2.savedbjdpreview.SavedBjdPreviewScreen
-import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryScreen
 
 /** 새 날씨 화면의 네비게이션 그래프 */
 fun NavGraphBuilder.weatherV2Graph(navController: NavController) {
     // 메인 화면이 정해지기 전까지 관리 화면에서 시작한다. 요약 화면을 보려면 Main으로 바꾼다
     navigation<WeatherV2Route.Graph>(startDestination = WeatherV2Route.SavedBjds) {
         composable<WeatherV2Route.Main> {
-            WeatherSummaryScreen(
-                lat = WeatherV2Route.Main.DEV_LAT,
-                lng = WeatherV2Route.Main.DEV_LNG,
-                locationName = null,
-            )
+            CurrentLocationWeatherScreen()
         }
         composable<WeatherV2Route.SavedBjds> {
             SavedBjdListScreen(
