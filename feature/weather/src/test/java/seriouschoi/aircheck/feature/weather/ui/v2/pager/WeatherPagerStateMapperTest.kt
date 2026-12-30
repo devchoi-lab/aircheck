@@ -10,7 +10,14 @@ class WeatherPagerStateMapperTest {
     @Test
     fun `현재 위치가 언제나 첫 페이지이고, 저장한 동은 저장 순서대로 뒤에 붙는다`() {
         val saved: List<SavedBjd> = listOf("b", "a").map {
-            SavedBjd(code = it, doName = "", sigunguName = "", dongName = it, lat = 37.5, lng = 127.0)
+            SavedBjd(
+                code = it,
+                doName = "",
+                sigunguName = "",
+                dongName = it,
+                lat = 37.5,
+                lng = 127.0,
+            )
         }
 
         val loaded: WeatherPagerUiState = WeatherPagerUiState().withSaved(saved)

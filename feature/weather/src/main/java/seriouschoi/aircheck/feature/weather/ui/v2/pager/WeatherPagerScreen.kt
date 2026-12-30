@@ -77,7 +77,11 @@ private fun WeatherPager(
         key = { index -> pages[index].key },
     ) { index ->
         when (val page = pages[index]) {
-            PagerPage.CurrentLocation -> CurrentLocationWeatherScreen(actions = actions)
+            PagerPage.CurrentLocation -> CurrentLocationWeatherScreen(
+                actions = actions,
+                // 권한 없이 쓰려면 저장한 동을 봐야 해서 위치 관리로 보낸다
+                onDecline = onOpenLocations,
+            )
             is PagerPage.Saved -> WeatherSummaryScreen(
                 lat = page.lat,
                 lng = page.lng,

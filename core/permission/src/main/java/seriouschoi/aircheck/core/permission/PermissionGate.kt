@@ -6,11 +6,11 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,14 +38,16 @@ import seriouschoi.aircheck.core.resource.R
  *
  * [modifier]는 안내 화면에만 쓴다. 허용 후의 크기는 [content]가 정한다.
  *
- * @param header 안내 화면 맨 위에 그린다. 허용 전에도 화면의 틀(제목 줄, 다른 화면으로 가는 버튼)이
- *   남아야 할 때 넣는다 (#270). 무엇을 그릴지는 화면 쪽이 정하고, 여기서는 자리만 준다
+ * 안내 화면은 허용할지 말지만 정하는 전체 화면이다. 메뉴 같은 다른 화면의 틀은 넣지 않는다 (#270).
+ *
+ * @param onDecline 권한 없이 쓸 길이 있으면 넘긴다. 안내 아래에 [AppPermission.declineLabel] 버튼이
+ *   생기고, 누르면 부른다. 영구 거부여도 이 버튼으로 빠져나갈 수 있다 (#270)
  */
 @Composable
 fun PermissionGate(
     permission: AppPermission,
     modifier: Modifier = Modifier,
-    header: @Composable () -> Unit = {},
+    onDecline: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -73,14 +75,16 @@ fun PermissionGate(
             message = permission.message,
             button = R.string.permission_button_allow,
             onClick = { launcher.launch(permission.permissions.toTypedArray()) },
-            header = header,
+            declineLabel = permission.declineLabel,
+            onDecline = onDecline,
             modifier = modifier,
         )
         PermissionStatus.DENIED_FOREVER -> PermissionRequestView(
             message = permission.deniedForeverMessage,
             button = R.string.permission_button_settings,
             onClick = { activity.openAppSettings() },
-            header = header,
+            declineLabel = permission.declineLabel,
+            onDecline = onDecline,
             modifier = modifier,
         )
     }
@@ -91,29 +95,28 @@ private fun PermissionRequestView(
     @StringRes message: Int,
     @StringRes button: Int,
     onClick: () -> Unit,
+    @StringRes declineLabel: Int,
+    onDecline: (() -> Unit)?,
     modifier: Modifier = Modifier,
-    header: @Composable () -> Unit = {},
 ) {
-    // 안내는 맨 위 줄을 뺀 나머지 가운데에 둔다
-    Column(modifier = modifier.fillMaxSize()) {
-        header()
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .padding(horizontal = AcTheme.spacing.screenHorizontal),
-            verticalArrangement = Arrangement.spacedBy(
-                AcTheme.spacing.large,
-                Alignment.CenterVertically,
-            ),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                stringResource(message),
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center,
-            )
-            Button(onClick = onClick) { Text(stringResource(button)) }
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = AcTheme.spacing.screenHorizontal),
+        verticalArrangement = Arrangement.spacedBy(
+            AcTheme.spacing.large,
+            Alignment.CenterVertically,
+        ),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            stringResource(message),
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+        )
+        Button(onClick = onClick) { Text(stringResource(button)) }
+        if (onDecline != null) {
+            TextButton(onClick = onDecline) { Text(stringResource(declineLabel)) }
         }
     }
 }
@@ -125,6 +128,8 @@ private fun PermissionRequestPreview() = AcThemePreview {
         message = R.string.permission_location_message,
         button = R.string.permission_button_allow,
         onClick = {},
+        declineLabel = R.string.permission_location_decline,
+        onDecline = {},
     )
 }
 
@@ -135,5 +140,7 @@ private fun PermissionDeniedForeverPreview() = AcThemePreview {
         message = R.string.permission_location_denied_forever,
         button = R.string.permission_button_settings,
         onClick = {},
+        declineLabel = R.string.permission_location_decline,
+        onDecline = null,
     )
 }

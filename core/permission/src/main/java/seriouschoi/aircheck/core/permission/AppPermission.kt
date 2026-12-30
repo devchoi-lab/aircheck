@@ -11,9 +11,11 @@ import seriouschoi.aircheck.core.resource.R
 enum class AppPermission(
     val permissions: List<String>,
     /** 묻기 전이나 한 번 거부했을 때 안내 */
-    @StringRes val message: Int,
+    @param:StringRes val message: Int,
     /** 다시 묻지 않음(영구 거부)일 때 안내 */
-    @StringRes val deniedForeverMessage: Int,
+    @param:StringRes val deniedForeverMessage: Int,
+    /** 권한 없이 쓰는 길로 가는 버튼. [PermissionGate]에 onDecline을 넘길 때만 보인다 (#270) */
+    @param:StringRes val declineLabel: Int,
 ) {
     /** 대략 위치만 허용해도 된다. 동 단위 날씨라 정밀 위치가 필요 없다. */
     Location(
@@ -23,5 +25,6 @@ enum class AppPermission(
         ),
         message = R.string.permission_location_message,
         deniedForeverMessage = R.string.permission_location_denied_forever,
+        declineLabel = R.string.permission_location_decline,
     ),
 }

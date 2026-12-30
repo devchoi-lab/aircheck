@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -38,31 +37,21 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.SummarySkel
  * - 위치 권한은 [PermissionGate]가 맡는다. 허용된 뒤에만 위치를 찾는다
  * - 좌표를 얻으면 [WeatherSummaryScreen]을 그린다. 이름은 서버가 좌표로 찾아 준 이름이다
  *
- * @param actions 맨 위 줄 오른쪽 버튼. 권한 안내·위치를 찾는 중·실패·요약 모두에 같은 줄을 그려서
- *   언제나 누를 수 있다. 권한을 거부해도 위치 관리로 갈 수 있게 한다 (#270)
+ * @param actions 맨 위 줄 오른쪽 버튼. 위치를 찾는 중·실패에도, 요약 화면에도 같이 넘긴다.
+ *   권한 안내는 허용할지만 정하는 전체 화면이라 맨 위 줄이 없다 (#270)
+ * @param onDecline 권한 안내에서 "직접 위치 고르기"를 누름. 권한 없이 쓸 길이다 (#270)
  */
 @Composable
 internal fun CurrentLocationWeatherScreen(
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
+    onDecline: (() -> Unit)? = null,
 ) {
     // 앱 전체는 아직 예전 테마(AirCheckTheme)라서 이 화면만 새 테마로 감싼다.
     // 권한 안내 화면도 배경과 글자색을 받게 Surface 안에 둔다
     AcTheme {
         Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            PermissionGate(
-                permission = AppPermission.Location,
-                header = {
-                    // 요약 화면과 같은 자리: 상태 바 아래, 위쪽 여백 small
-                    PageHeader(
-                        locationName = CurrentLocationName,
-                        actions = actions,
-                        modifier = Modifier
-                            .windowInsetsPadding(TopInsets)
-                            .padding(top = AcTheme.spacing.small),
-                    )
-                },
-            ) {
+            PermissionGate(permission = AppPermission.Location, onDecline = onDecline) {
                 CurrentLocationContent(actions = actions)
             }
         }
@@ -127,8 +116,6 @@ private fun LocatingView(
 private val CurrentLocationName: UiText =
     UiText.StringResource(R.string.label_current_location_name)
 private val LocateErrorMessage: UiText = UiText.StringResource(R.string.current_location_error)
-private val TopInsets: WindowInsets
-    @Composable get() = WindowInsets.safeDrawing.only(WindowInsetsSides.Top)
 private const val SummaryViewModelKey: String = "current-location-summary"
 
 // region Preview
