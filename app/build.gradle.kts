@@ -113,6 +113,8 @@ dependencies {
     implementation(project(":core:bjd-api"))
     implementation(project(":core:saved-bjd"))
     implementation(project(":core:ui"))
+    // 앱 맨 위 테마(AcTheme) (#274)
+    implementation(project(":core:designsystem"))
     implementation(project(":core:firebase"))
     implementation(project(":feature:weather"))
     implementation(libs.androidx.activity.compose)

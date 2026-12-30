@@ -16,8 +16,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -26,6 +24,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import seriouschoi.aircheck.core.designsystem.theme.AcTheme
+import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
 import seriouschoi.aircheck.core.resource.R
 import seriouschoi.aircheck.core.resource.UiText
 import seriouschoi.aircheck.feature.weather.ui.v2.common.PageHeader
@@ -49,16 +48,12 @@ internal fun WeatherPagerScreen(
     val viewModel: WeatherPagerViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    // 앱 전체는 아직 예전 테마(AirCheckTheme)라서 이 화면만 새 테마로 감싼다
-    AcTheme {
-        Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            WeatherPager(
-                state = state,
-                onIntent = viewModel::onIntent,
-                onOpenLocations = onOpenLocations,
-            )
-        }
-    }
+    WeatherPager(
+        state = state,
+        onIntent = viewModel::onIntent,
+        onOpenLocations = onOpenLocations,
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -66,6 +61,7 @@ private fun WeatherPager(
     state: WeatherPagerUiState,
     onIntent: (WeatherPagerIntent) -> Unit,
     onOpenLocations: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val pages: List<PagerPage> = state.pages
     val pagerState = rememberPagerState { pages.size }
@@ -73,7 +69,7 @@ private fun WeatherPager(
 
     HorizontalPager(
         state = pagerState,
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize(),
         key = { index -> pages[index].key },
     ) { index ->
         when (val page = pages[index]) {
@@ -124,9 +120,7 @@ private val LoadFailedMessage: UiText = UiText.StringResource(R.string.weather_p
 @Preview(name = "저장 목록 못 읽음", showBackground = true)
 @Composable
 private fun LoadFailedPagePreview() {
-    AcTheme {
-        Surface(color = MaterialTheme.colorScheme.background) {
-            LoadFailedPage(onRetry = {}, actions = { AddLocationButton(onClick = {}) })
-        }
+    AcThemePreview {
+        LoadFailedPage(onRetry = {}, actions = { AddLocationButton(onClick = {}) })
     }
 }
