@@ -20,6 +20,10 @@ jobs:
   # 둘 다 통과해야 PR 체크가 통과한다
   test:
     uses: ./.github/workflows/test.yml
+    # test.yml이 lint 결과를 code scanning에 올린다 (#261)
+    permissions:
+      contents: read
+      security-events: write
 
   build:
     runs-on: ubuntu-latest

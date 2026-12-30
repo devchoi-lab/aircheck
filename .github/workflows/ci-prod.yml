@@ -11,6 +11,10 @@ jobs:
   # 테스트 통과 후에만 빌드
   test:
     uses: ./.github/workflows/test.yml
+    # test.yml이 lint 결과를 code scanning에 올린다 (#261)
+    permissions:
+      contents: read
+      security-events: write
 
   build:
     runs-on: ubuntu-latest
