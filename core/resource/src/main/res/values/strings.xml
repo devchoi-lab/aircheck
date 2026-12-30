@@ -212,6 +212,8 @@
 
     <!-- 현재 위치 날씨 (#269) -->
     <string name="current_location_error">현재 위치를 찾지 못했어요</string>
+    <!-- 날씨 페이저 (#270) -->
+    <string name="weather_pager_load_failed">저장한 위치를 불러오지 못했어요</string>
 
     <!-- 법정동 검색 (#226) -->
     <string name="bjd_search_placeholder">동 이름 검색</string>

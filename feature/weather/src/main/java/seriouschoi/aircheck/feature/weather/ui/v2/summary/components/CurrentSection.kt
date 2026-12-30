@@ -29,7 +29,10 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryPreviewD
 /** 상단 메인 날씨 아이콘. 이미 커서 글자 크기를 따르지 않고 고정한다. */
 private val HeroIconSize = 56.dp
 
-/** 상단 메인: 현재 날씨, 오늘 최고·최저, 공기질 대표 등급. 지역 이름은 [SummaryHeader]에 있다 (#254) */
+/**
+ * 상단 메인: 현재 날씨, 오늘 최고·최저, 공기질 대표 등급.
+ * 지역 이름은 [seriouschoi.aircheck.feature.weather.ui.v2.common.PageHeader]에 있다 (#254)
+ */
 @Composable
 internal fun CurrentSection(
     current: CurrentState,

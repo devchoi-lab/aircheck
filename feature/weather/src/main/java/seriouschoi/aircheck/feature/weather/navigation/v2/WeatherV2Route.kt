@@ -11,11 +11,11 @@ sealed interface WeatherV2Route {
     @Serializable
     data object Graph : WeatherV2Route
 
-    /** 메인. 지금은 현재 위치 날씨 화면(#269), 페이저가 생기면 페이저가 된다 (#220) */
+    /** 메인: 현재 위치와 저장한 동을 넘겨 보는 페이저. 그래프의 시작 화면이다 (#270) */
     @Serializable
     data object Main : WeatherV2Route
 
-    /** 저장한 법정동 관리. 메인 화면이 정해지기 전까지 그래프의 시작 화면이다 (#235) */
+    /** 저장한 법정동 관리. 메인의 + 버튼으로 온다 (#235, #270) */
     @Serializable
     data object SavedBjds : WeatherV2Route
 
