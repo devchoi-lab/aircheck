@@ -33,5 +33,4 @@ dependencies {
     implementation(libs.compose.ui.tooling.preview)
     
     // Ads
-    implementation(libs.play.services.ads)
 }

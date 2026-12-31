@@ -83,7 +83,7 @@
 
 | 모듈 | 역할 |
 |------|------|
-| `:app` | 앱 진입점, Hilt DI, AdMob 초기화 |
+| `:app` | 앱 진입점, Hilt DI |
 | `:feature:weather` | 메인 날씨 화면, ViewModel (MVI) |
 | `:feature:widget` | 홈 화면 위젯 |
 | `:core:domain` | UseCase, Repository 인터페이스, 도메인 모델 |
@@ -107,7 +107,6 @@
 | **Async** | Coroutines, Flow |
 | **Network** | Retrofit, Kotlinx Serialization |
 | **Storage** | DataStore Preferences |
-| **Ads** | Google AdMob (배너 + 네이티브) |
 | **Security** | Firebase App Check |
 | **CI/CD** | GitHub Actions |
 | **Backend** | [aircheck-server](https://github.com/devchoi-lab/aircheck-server) |
