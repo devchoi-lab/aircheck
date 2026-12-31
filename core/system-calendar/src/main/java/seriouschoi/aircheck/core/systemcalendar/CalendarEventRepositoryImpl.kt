@@ -40,7 +40,7 @@ import javax.inject.Singleton
  */
 @Singleton
 class CalendarEventRepositoryImpl @Inject constructor(
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
 ) : CalendarEventRepository {
 
     // ContentResolver.query 는 블로킹 IO 라 IO 디스패처에서 돌린다 (main-safe).
