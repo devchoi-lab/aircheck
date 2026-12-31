@@ -134,6 +134,7 @@ dependencies {
     ksp(libs.hilt.work.compiler)
     
     // Firebase
+    implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.crashlytics)
     implementation(libs.firebase.analytics)
     
