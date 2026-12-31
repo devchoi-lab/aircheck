@@ -7,6 +7,7 @@ name: Slack 알림
 # - Webhook URL은 레포 시크릿 SLACK_WEBHOOK_URL
 # - 메시지마다 커밋(해시·메시지)을 보여서 시작과 끝을 커밋으로 짝짓는다.
 #   취소된 실행은 끝 알림이 없지만, 같은 브랜치의 다음 커밋 때문에 취소된 것을 알 수 있다
+# - 서버 CI도 같은 채널로 알려서, 첫 줄 다음에 레포명을 적는다 (#279)
 on:
   workflow_run:
     workflows: [ "CI Dev", "CI Prod" ]
@@ -27,24 +28,33 @@ jobs:
         || github.event.workflow_run.conclusion == 'success' && '✅ 성공'
         || github.event.workflow_run.conclusion == 'failure' && '❌ 실패'
         || github.event.workflow_run.conclusion }}
+      REPO: ${{ github.event.repository.name }}
       NAME: ${{ github.event.workflow_run.name }}
       BRANCH: ${{ github.event.workflow_run.head_branch }}
       URL: ${{ github.event.workflow_run.html_url }}
     steps:
       # 표현식에는 문자열을 자르는 함수가 없어서 셸로 해시 7자리와 메시지 첫 줄을 만든다.
       # 커밋 메시지는 env로만 넘긴다. 명령에 직접 끼우면 메시지 안의 글자가 명령으로 실행될 수 있다
+      # 커밋 시간은 한국 시간으로 보이고, 괄호에 UTC를 같이 적는다.
+      # TZ=KST-9는 시간대 데이터 없이 UTC+9를 뜻한다. 한국은 서머타임이 없어서 이걸로 충분하다
       - name: Commit summary
         env:
           SHA: ${{ github.event.workflow_run.head_sha }}
           MESSAGE: ${{ github.event.workflow_run.head_commit.message }}
+          TIME: ${{ github.event.workflow_run.head_commit.timestamp }}
         run: |
+          KST=$(TZ=KST-9 date -d "$TIME" '+%Y-%m-%d %H:%M')
+          UTC=$(date -u -d "$TIME" '+%H:%M')
+          echo "COMMIT_TIME=$KST ($UTC UTC)" >> "$GITHUB_ENV"
           echo "COMMIT=${SHA:0:7} ${MESSAGE%%$'\n'*}" >> "$GITHUB_ENV"
 
       - name: Send to Slack
         uses: slackapi/slack-github-action@v4
         env:
           TEXT: |-
-            ${{ env.RESULT }} · ${{ env.NAME }} · ${{ env.BRANCH }}
+            ${{ env.RESULT }}
+            ${{ env.REPO }} · ${{ env.NAME }} · ${{ env.BRANCH }}
+            ${{ env.COMMIT_TIME }}
             ${{ env.COMMIT }}
             <${{ env.URL }}|실행 보기>
         with:
