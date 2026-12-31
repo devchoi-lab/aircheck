@@ -9,7 +9,7 @@ plugins {
 // 앱이 법정동 데이터를 들고 있지 않는 이유: iOS 앱도 같은 검색을 쓰고, 법정동 코드가 서버와 같아야 한다.
 android {
     namespace = "seriouschoi.aircheck.core.bjdapi"
-    compileSdk = 35
+    compileSdk = 37
 
     defaultConfig {
         minSdk = 26

@@ -9,7 +9,7 @@ plugins {
 // 엔티티 ↔ 도메인 변환과 port 구현은 이 모듈을 의존하는 어댑터 모듈(:core:saved-bjd 등)이 한다.
 android {
     namespace = "seriouschoi.aircheck.core.database"
-    compileSdk = 35
+    compileSdk = 37
 
     defaultConfig {
         minSdk = 26
