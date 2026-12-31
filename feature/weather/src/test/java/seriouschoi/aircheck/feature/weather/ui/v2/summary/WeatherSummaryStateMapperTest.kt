@@ -102,7 +102,7 @@ class WeatherSummaryStateMapperTest {
     }
 
     @Test
-    fun `시간별 시각은 "N시"이고, 자정은 today 기준 내일·모레다`() {
+    fun `시간별 시각은 N시이고, 자정은 today 기준 내일·모레다`() {
         // TODAY(12/22) 한국 시간 23시부터 다음다음 날 0시까지
         val hours = listOf(
             "2026-12-22T14:00:00Z", // 23시
