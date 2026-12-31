@@ -30,16 +30,18 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           java-version: '17'
           distribution: 'temurin'
 
+      # v6은 캐시를 상용 부품(별도 약관)으로 떼어 내서 MIT인 v5를 쓴다 (#282)
+      # v5 지원이 끝나면 v6 + cache-provider: basic(MIT)으로 옮긴다
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v5
 
       # 로컬과 같은 키로 서명해 폰의 로컬 빌드 위에 덮어 설치할 수 있게 한다 (#246)
       # 시크릿이 없으면(포크 PR 등) 기본 디버그 키로 빌드된다. build.gradle.kts가 파일이 있을 때만 쓴다
@@ -57,7 +59,7 @@ jobs:
       # PR 빌드를 폰에 깔아 보려고 올린다. 푸시마다 올라가서 짧게 둔다 (#246)
       - name: Upload Debug APK
         continue-on-error: true
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dev-debug-apk-${{ github.run_number }}
           path: app/build/outputs/apk/dev/debug/*.apk
