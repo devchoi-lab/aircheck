@@ -8,7 +8,9 @@ plugins {
 // 엔티티 ↔ 도메인 변환은 여기서 하고, DB 모듈은 도메인을 모르게 둔다.
 android {
     namespace = "seriouschoi.aircheck.core.savedbjd"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         minSdk = 26

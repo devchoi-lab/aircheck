@@ -23,6 +23,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -40,7 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import sh.calvin.reorderable.ReorderableItem
@@ -201,7 +202,6 @@ private fun SavedBjdList(
                 ListItem(
                     // 편집 모드에서는 끌기·삭제만. 눌러도 아무 일이 없다 (#239)
                     modifier = Modifier.clickable(enabled = !editing) { onOpen(item) },
-                    headlineContent = { Text(item.dongName) },
                     supportingContent = { Text(item.regionLabel) },
                     leadingContent = if (editing) {
                         {
@@ -232,8 +232,10 @@ private fun SavedBjdList(
                         item.weather?.let { weather -> { CurrentWeatherBadge(weather) } }
                     },
                     // 끌고 있는 줄이 다른 줄 위에 떠 보이게
-                    shadowElevation = if (isDragging) 4.dp else 0.dp,
-                )
+                    elevation = ListItemDefaults.elevation(elevation = if (isDragging) 4.dp else 0.dp),
+                ) {
+                    Text(item.dongName)
+                }
             }
         }
         item {

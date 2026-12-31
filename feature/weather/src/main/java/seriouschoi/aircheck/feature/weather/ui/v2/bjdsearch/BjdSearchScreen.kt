@@ -36,7 +36,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import seriouschoi.aircheck.core.designsystem.theme.AcTheme
 import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
@@ -140,14 +140,15 @@ private fun AreaList(items: List<BjdAreaItem>, onItemClick: (BjdAreaItem) -> Uni
     LazyColumn(Modifier.fillMaxSize()) {
         items(items, key = { it.code }) { item ->
             ListItem(
-                headlineContent = { Text(item.dongName) },
                 supportingContent = { Text(item.regionLabel) },
                 modifier = Modifier
                     .clickable { onItemClick(item) }
                     .padding(horizontal = AcTheme.spacing.small),
                 // 기본 바탕색(surface)은 화면 바탕색과 달라서 줄마다 띠가 생긴다
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-            )
+            ) {
+                Text(item.dongName)
+            }
         }
     }
 }

@@ -8,7 +8,9 @@ plugins {
 
 android {
     namespace = "seriouschoi.aircheck.feature.weather"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         minSdk = 26
@@ -46,7 +48,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     
     implementation(libs.hilt.android)
-    implementation(libs.hilt.navigation.compose)
+    implementation(libs.hilt.lifecycle.viewmodel.compose)
     ksp(libs.hilt.compiler)
     
     debugImplementation(libs.compose.ui.tooling)
