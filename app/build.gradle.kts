@@ -84,9 +84,6 @@ android {
     // app에 연결되지 않은 모듈은 빠진다. 연결할 때 걸린다
     lint {
         checkDependencies = true
-        // lifecycle 라이브러리 안의 lint 검사가 옛 API를 써서 건너뛴다는 경고다.
-        // 우리 코드가 아니라 고칠 수 없어서 끈다. 라이브러리를 올릴 때(#268) 다시 본다
-        disable += "ObsoleteLintCustomCheck"
     }
 }
 
