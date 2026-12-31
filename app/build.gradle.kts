@@ -13,7 +13,7 @@ plugins {
 
 android {
     namespace = "seriouschoi.aircheck"
-    compileSdk = 35
+    compileSdk = 37
 
     signingConfigs {
         getByName("debug") {

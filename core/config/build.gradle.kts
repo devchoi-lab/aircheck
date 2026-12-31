@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "seriouschoi.aircheck.core.config"
-    compileSdk = 35
+    compileSdk = 37
 
     defaultConfig {
         minSdk = 26
