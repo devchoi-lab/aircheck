@@ -13,7 +13,9 @@ plugins {
 
 android {
     namespace = "seriouschoi.aircheck"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     signingConfigs {
         getByName("debug") {
@@ -124,7 +126,6 @@ dependencies {
     implementation(libs.kotlinx.coroutines.play.services)
     
     implementation(libs.hilt.android)
-    implementation(libs.hilt.navigation.compose)
     ksp(libs.hilt.compiler)
     
     // WorkManager

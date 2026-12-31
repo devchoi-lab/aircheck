@@ -10,7 +10,9 @@ plugins {
 // 화면 안 private 컴포저블과 색 정의(AirGradeColor)에는 붙이지 않는다.
 android {
     namespace = "seriouschoi.aircheck.core.designsystem"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         minSdk = 26
