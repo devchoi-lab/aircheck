@@ -13,8 +13,8 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -72,12 +72,14 @@ internal fun AreaPreviewScreen(
         viewModel.effects.collect { effect ->
             when (effect) {
                 AreaPreviewEffect.Saved -> onSaved()
+
                 // showSnackbar는 사라질 때까지 멈춘다. 그동안 다음 Effect를 막지 않게 따로 띄운다
                 AreaPreviewEffect.SaveFailed -> this@LaunchedEffect.launch {
                     snackbarHostState.showSnackbar(
                         resources.getString(R.string.area_preview_save_failed),
                     )
                 }
+
                 is AreaPreviewEffect.LimitReached -> this@LaunchedEffect.launch {
                     snackbarHostState.showSnackbar(
                         resources.getString(R.string.area_preview_save_limit, effect.limit),

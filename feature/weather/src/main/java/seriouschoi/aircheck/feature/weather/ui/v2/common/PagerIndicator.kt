@@ -39,11 +39,7 @@ private const val InactiveAlpha = 0.38f
  * @param currentPage 지금 페이지. 0부터
  */
 @Composable
-internal fun PagerIndicator(
-    pageCount: Int,
-    currentPage: Int,
-    modifier: Modifier = Modifier,
-) {
+internal fun PagerIndicator(pageCount: Int, currentPage: Int, modifier: Modifier = Modifier) {
     val description: String =
         stringResource(R.string.weather_pager_indicator, currentPage + 1, pageCount)
     Row(

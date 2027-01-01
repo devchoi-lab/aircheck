@@ -16,24 +16,24 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.core.net.toUri
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
+import seriouschoi.aircheck.core.designsystem.theme.AcTheme
 import seriouschoi.aircheck.feature.weather.navigation.v2.WeatherV2Route
 import seriouschoi.aircheck.feature.weather.navigation.v2.weatherV2Graph
-import seriouschoi.aircheck.core.designsystem.theme.AcTheme
 import seriouschoi.aircheck.core.resource.R as CoreR
-import androidx.core.net.toUri
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-    
+
     private val viewModel: MainViewModel by viewModels()
-    
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        
+
         setContent {
             // 앱 맨 위에서 테마와 바탕을 한 번만 정한다. 화면은 테마·바탕색을 몰라도 된다 (#274)
             AcTheme {
@@ -57,19 +57,19 @@ class MainActivity : ComponentActivity() {
                                         "https://play.google.com/store/apps/details?id=$packageName"
                                     val intent = Intent(
                                         Intent.ACTION_VIEW,
-                                        (updateUrl ?: storeUrl).toUri()
+                                        (updateUrl ?: storeUrl).toUri(),
                                     )
                                     startActivity(intent)
                                 }) {
                                     Text(stringResource(CoreR.string.update_button))
                                 }
-                            }
+                            },
                         )
                     }
 
                     NavHost(
                         navController = navController,
-                        startDestination = WeatherV2Route.Graph
+                        startDestination = WeatherV2Route.Graph,
                     ) {
                         weatherV2Graph(navController = navController)
                     }

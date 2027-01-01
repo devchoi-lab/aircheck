@@ -13,7 +13,7 @@ android {
     defaultConfig {
         minSdk = 26
     }
-    
+
     buildFeatures {
         buildConfig = true
     }
@@ -28,11 +28,11 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.appcheck.playintegrity)
     debugImplementation(libs.firebase.appcheck.debug)
-    
+
     implementation(libs.okhttp)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.play.services)
-    
+
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 }

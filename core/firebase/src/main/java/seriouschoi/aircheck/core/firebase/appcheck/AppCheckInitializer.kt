@@ -27,9 +27,8 @@ class AppCheckInitializer @Inject constructor() {
         FirebaseAppCheck.getInstance().installAppCheckProviderFactory(factory)
     }
 
-    private fun getDebugFactory(): AppCheckProviderFactory {
-        return Class.forName("com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory")
+    private fun getDebugFactory(): AppCheckProviderFactory =
+        Class.forName("com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory")
             .getMethod("getInstance")
             .invoke(null) as AppCheckProviderFactory
-    }
 }

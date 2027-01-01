@@ -12,9 +12,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
-import kotlin.reflect.KProperty1
 import seriouschoi.aircheck.core.designsystem.icon.AcIcon
 import seriouschoi.aircheck.core.designsystem.icon.AcScaledIcon
+import kotlin.reflect.KProperty1
 
 /**
  * 정보성 아이콘 크기 단계. [AcScaledIcon]과 함께 쓴다.

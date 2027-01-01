@@ -94,18 +94,17 @@ class BjdSearchViewModelTest {
     }
 
     @Test
-    fun `QueryChanged가 공백이면 검색하지 않고 바로 items를 비우고 notice는 HINT`() =
-        runTest(dispatcher) {
-            viewModel.onIntent(BjdSearchIntent.QueryChanged("역삼"))
-            advanceUntilIdle()
+    fun `QueryChanged가 공백이면 검색하지 않고 바로 items를 비우고 notice는 HINT`() = runTest(dispatcher) {
+        viewModel.onIntent(BjdSearchIntent.QueryChanged("역삼"))
+        advanceUntilIdle()
 
-            viewModel.onIntent(BjdSearchIntent.QueryChanged("  "))
-            runCurrent()
-            assertEquals(BjdSearchUiState("  ", notice = Notice.HINT), viewModel.state.value)
+        viewModel.onIntent(BjdSearchIntent.QueryChanged("  "))
+        runCurrent()
+        assertEquals(BjdSearchUiState("  ", notice = Notice.HINT), viewModel.state.value)
 
-            advanceUntilIdle()
-            assertEquals(listOf("역삼"), repository.queries)
-        }
+        advanceUntilIdle()
+        assertEquals(listOf("역삼"), repository.queries)
+    }
 
     @Test
     fun `검색 중에 query가 바뀌면 이전 검색 결과는 버린다`() = runTest(dispatcher) {
@@ -132,19 +131,18 @@ class BjdSearchViewModelTest {
     }
 
     @Test
-    fun `isLoading 중에 AreaClicked해도 검색은 끝까지 가서 isLoading이 꺼진다`() =
-        runTest(dispatcher) {
-            viewModel.onIntent(BjdSearchIntent.QueryChanged("역삼"))
-            advanceUntilIdle()
+    fun `isLoading 중에 AreaClicked해도 검색은 끝까지 가서 isLoading이 꺼진다`() = runTest(dispatcher) {
+        viewModel.onIntent(BjdSearchIntent.QueryChanged("역삼"))
+        advanceUntilIdle()
 
-            repository.delayMs = 1_000
-            viewModel.onIntent(BjdSearchIntent.QueryChanged("역삼동"))
-            advanceTimeBy(BjdSearchViewModel.SEARCH_DEBOUNCE_MS + 1)
-            viewModel.onIntent(BjdSearchIntent.AreaClicked(YEOKSAM.code))
-            advanceUntilIdle()
+        repository.delayMs = 1_000
+        viewModel.onIntent(BjdSearchIntent.QueryChanged("역삼동"))
+        advanceTimeBy(BjdSearchViewModel.SEARCH_DEBOUNCE_MS + 1)
+        viewModel.onIntent(BjdSearchIntent.AreaClicked(YEOKSAM.code))
+        advanceUntilIdle()
 
-            assertEquals(false, viewModel.state.value.isLoading)
-        }
+        assertEquals(false, viewModel.state.value.isLoading)
+    }
 
     @Test
     fun `AreaClicked면 그 code의 BjdArea로 OpenArea`() = runTest(dispatcher) {

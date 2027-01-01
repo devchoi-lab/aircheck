@@ -2,5 +2,5 @@ package seriouschoi.aircheck.core.domain.model
 
 data class VersionCheck(
     val needUpdate: Boolean,
-    val updateUrl: String?
+    val updateUrl: String?,
 )

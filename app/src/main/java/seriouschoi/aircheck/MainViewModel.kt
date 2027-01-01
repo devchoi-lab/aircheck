@@ -15,16 +15,16 @@ import javax.inject.Inject
 @HiltViewModel
 class MainViewModel @Inject constructor(
     application: Application,
-    private val checkVersionUseCase: CheckVersionUseCase
+    private val checkVersionUseCase: CheckVersionUseCase,
 ) : AndroidViewModel(application) {
-    
+
     private val _versionState = MutableStateFlow<VersionState>(VersionState.Checking)
     val versionState: StateFlow<VersionState> = _versionState.asStateFlow()
-    
+
     init {
         checkVersion()
     }
-    
+
     private fun checkVersion() {
         viewModelScope.launch {
             val versionCode = getVersionCode()
@@ -42,25 +42,25 @@ class MainViewModel @Inject constructor(
                 }
         }
     }
-    
-    private fun getVersionCode(): Int {
-        return try {
-            val context = getApplication<Application>()
-            val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                packageInfo.longVersionCode.toInt()
-            } else {
-                @Suppress("DEPRECATION")
-                packageInfo.versionCode
-            }
-        } catch (e: Exception) {
-            1
+
+    private fun getVersionCode(): Int = try {
+        val context = getApplication<Application>()
+        val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            packageInfo.longVersionCode.toInt()
+        } else {
+            @Suppress("DEPRECATION")
+            packageInfo.versionCode
         }
+    } catch (e: Exception) {
+        1
     }
 }
 
 sealed interface VersionState {
     data object Checking : VersionState
+
     data object Ok : VersionState
+
     data class UpdateRequired(val updateUrl: String?) : VersionState
 }

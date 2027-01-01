@@ -9,11 +9,19 @@ import seriouschoi.aircheck.core.resource.UiText
  */
 fun DataError.toUiText(): UiText = when (this) {
     is DataError.WeatherUnavailable -> UiText.StringResource(R.string.error_weather_data)
+
     is DataError.AirQualityUnavailable -> UiText.StringResource(R.string.error_air_quality_data)
+
     is DataError.LocationUnavailable -> UiText.StringResource(R.string.error_location_matching)
+
     is DataError.LocationPermissionDenied -> UiText.StringResource(R.string.permission_title)
+
     is DataError.DuplicateLocation -> UiText.StringResource(R.string.error_duplicate_location)
-    is DataError.SavedLocationLimitExceeded -> UiText.StringResource(R.string.error_saved_location_limit, limit)
+
+    is DataError.SavedLocationLimitExceeded -> UiText.StringResource(
+        R.string.error_saved_location_limit,
+        limit,
+    )
 }
 
 /**

@@ -11,11 +11,8 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class DataModule {
-    
+
     @Binds
     @Singleton
-    abstract fun bindVersionRepository(
-        impl: VersionRepositoryImpl
-    ): VersionRepository
-
+    abstract fun bindVersionRepository(impl: VersionRepositoryImpl): VersionRepository
 }

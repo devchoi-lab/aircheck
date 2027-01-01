@@ -77,6 +77,7 @@ private fun CurrentLocationContent(
             // 페이저에서 저장한 동의 요약 화면과 같은 ViewModel을 쓰지 않게 (#270)
             viewModelKey = SummaryViewModelKey,
         )
+
         CurrentLocationUiState.Locating, CurrentLocationUiState.Failed -> LocatingView(
             state = current,
             onRetry = { viewModel.onIntent(CurrentLocationIntent.Retry) },

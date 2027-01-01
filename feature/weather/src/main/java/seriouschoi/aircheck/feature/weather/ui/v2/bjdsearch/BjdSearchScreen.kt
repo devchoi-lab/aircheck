@@ -81,7 +81,9 @@ private fun BjdSearchScreen(
         Box(Modifier.fillMaxSize()) {
             when (state.notice) {
                 Notice.HINT -> NoticeText(stringResource(R.string.bjd_search_guide))
+
                 Notice.NOT_FOUND -> NoticeText(stringResource(R.string.bjd_search_not_found))
+
                 Notice.FAILED -> FullScreenError(
                     message = UiText.StringResource(R.string.bjd_search_error),
                     onRetry = { onIntent(BjdSearchIntent.Retry) },

@@ -68,11 +68,7 @@ internal fun SummarySkeleton(loading: Boolean, modifier: Modifier = Modifier) {
 
 /** 전체 실패. 보여 줄 내용이 하나도 없을 때 화면 전체에 쓴다. */
 @Composable
-internal fun FullScreenError(
-    message: UiText,
-    onRetry: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+internal fun FullScreenError(message: UiText, onRetry: () -> Unit, modifier: Modifier = Modifier) {
     CenteredColumn(modifier) {
         Text(
             message.asString(),
@@ -85,11 +81,7 @@ internal fun FullScreenError(
 
 /** 불러오기 실패나 일부 실패. 지역 이름 줄 아래, 내용(없으면 더미) 위에 붙인다. */
 @Composable
-internal fun ErrorBanner(
-    message: UiText,
-    onRetry: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+internal fun ErrorBanner(message: UiText, onRetry: () -> Unit, modifier: Modifier = Modifier) {
     Card(
         modifier
             .fillMaxWidth()
@@ -171,7 +163,6 @@ private fun FullScreenErrorPreview() = AcThemePreview {
     FullScreenError(
         message = UiText.StringResource(R.string.weather_summary_error),
         onRetry = {
-
         },
     )
 }

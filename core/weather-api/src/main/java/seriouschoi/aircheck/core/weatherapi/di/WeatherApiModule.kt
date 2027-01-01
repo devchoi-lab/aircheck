@@ -19,7 +19,9 @@ abstract class WeatherApiModule {
 
     @Binds
     @Singleton
-    abstract fun bindWeatherSummaryRepository(impl: WeatherSummaryRepositoryImpl): WeatherSummaryRepository
+    abstract fun bindWeatherSummaryRepository(
+        impl: WeatherSummaryRepositoryImpl,
+    ): WeatherSummaryRepository
 
     @Binds
     @Singleton
@@ -31,6 +33,7 @@ abstract class WeatherApiModule {
         /** Retrofit은 :core:network NetworkModule이 제공 */
         @Provides
         @Singleton
-        fun provideWeatherApi(retrofit: Retrofit): WeatherApi = retrofit.create(WeatherApi::class.java)
+        fun provideWeatherApi(retrofit: Retrofit): WeatherApi =
+            retrofit.create(WeatherApi::class.java)
     }
 }

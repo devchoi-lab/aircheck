@@ -54,6 +54,7 @@ internal class WeatherSummaryViewModel @Inject constructor(
                 newLocation = Coordinate(intent.lat, intent.lng),
                 newName = intent.locationName,
             )
+
             WeatherSummaryIntent.Refresh -> load()
         }
     }

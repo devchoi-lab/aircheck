@@ -84,7 +84,8 @@ class CalendarEventRepositoryImpl @Inject constructor(
             val startIndex = it.getColumnIndex(CalendarContract.Instances.BEGIN)
             val endIndex = it.getColumnIndex(CalendarContract.Instances.END)
             val allDayIndex = it.getColumnIndex(CalendarContract.Instances.ALL_DAY)
-            val calendarNameIndex = it.getColumnIndex(CalendarContract.Instances.CALENDAR_DISPLAY_NAME)
+            val calendarNameIndex =
+                it.getColumnIndex(CalendarContract.Instances.CALENDAR_DISPLAY_NAME)
 
             while (it.moveToNext()) {
                 val isAllDay = it.getInt(allDayIndex) == 1

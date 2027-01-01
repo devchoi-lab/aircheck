@@ -114,8 +114,8 @@ private fun CurrentSection(current: SampleCurrentWeather) {
 }
 
 /** 체감온도. 상단 메인에서만 "체감" 글자를 붙이고, 그 아래는 아이콘만 쓴다. */
-@Composable
 /** [value]가 없으면 "-". 시간별 카드는 줄을 비우면 카드마다 높이가 달라진다. */
+@Composable
 private fun FeelsLike(value: Int?, withLabel: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         AcScaledIcon(
@@ -397,11 +397,11 @@ private fun WeatherSampleScreenFullPreview() {
  * Preview는 스크롤이 안 돼서, 높이를 넉넉히 줘야 화면 전체가 한 장에 나온다.
  * 어르신이 글자를 키워 봐도 깨지지 않는지 확인한다.
  */
+// 200%는 화면이 길어 높이를 크게 줘야 한다. 큰 이미지는 렌더러가 못 그려서
+// dpi를 160(1dp = 1px)으로 낮춰 픽셀 수를 줄였다. 배치는 dp 기준이라 결과는 같다.
 @Preview(name = "85%", fontScale = 0.85f, heightDp = FONT_SCALE_PREVIEW_HEIGHT)
 @Preview(name = "100%", fontScale = 1f, heightDp = FONT_SCALE_PREVIEW_HEIGHT)
 @Preview(name = "150%", fontScale = 1.5f, heightDp = FONT_SCALE_PREVIEW_HEIGHT)
-// 200%는 화면이 길어 높이를 크게 줘야 한다. 큰 이미지는 렌더러가 못 그려서
-// dpi를 160(1dp = 1px)으로 낮춰 픽셀 수를 줄였다. 배치는 dp 기준이라 결과는 같다.
 @Preview(
     name = "200%",
     fontScale = 2f,

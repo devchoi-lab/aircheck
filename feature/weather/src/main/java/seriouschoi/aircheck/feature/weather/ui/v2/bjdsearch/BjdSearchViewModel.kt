@@ -64,6 +64,7 @@ internal class BjdSearchViewModel @Inject constructor(
             }
 
             BjdSearchIntent.Retry -> searches.trySend(SearchTrigger.RETRY)
+
             is BjdSearchIntent.AreaClicked -> openArea(intent.code)
         }
     }

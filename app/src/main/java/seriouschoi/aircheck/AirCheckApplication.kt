@@ -12,13 +12,13 @@ class AirCheckApplication : Application(), Configuration.Provider {
 
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
-    
+
     @Inject
     lateinit var appCheckInitializer: AppCheckInitializer
 
     override fun onCreate() {
         super.onCreate()
-        
+
         // App Check 초기화
         val debugToken = if (BuildConfig.DEBUG) BuildConfig.APP_CHECK_DEBUG_TOKEN else null
         appCheckInitializer.initialize(this, BuildConfig.DEBUG, debugToken)
