@@ -29,6 +29,17 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v5
 
+      # release 서명 값은 CI Prod에만 둔다. 여기는 debug만 빌드해서 가짜 값으로 채운다 (#300)
+      # 빌드 스크립트는 값이 없으면 실패한다. release 빌드는 가짜 키스토어를 못 찾아 실패한다
+      - name: Write placeholder local.properties
+        run: |
+          {
+            echo "RELEASE_STORE_FILE=placeholder.keystore"
+            echo "RELEASE_STORE_PASSWORD=placeholder"
+            echo "RELEASE_KEY_ALIAS=placeholder"
+            echo "RELEASE_KEY_PASSWORD=placeholder"
+          } > local.properties
+
       # app lint가 의존 모듈까지 검사한다 (app의 lint.checkDependencies, #261)
       - name: Run Lint
         run: ./gradlew :app:lintDevDebug
