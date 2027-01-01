@@ -131,8 +131,10 @@ private fun LocatingView(
 
 private val CurrentLocationName: UiText =
     UiText.StringResource(R.string.label_current_location_name)
+
 // 찾는 중과 찾은 뒤 요약이 같은 아이콘이어야 바뀔 때 이어져 보인다 (#295)
 private val CurrentLocationIcon: AcIcon = AcIcon.CurrentLocation
+
 private val LocateErrorMessage: UiText = UiText.StringResource(R.string.current_location_error)
 private const val SUMMARY_VIEW_MODEL_KEY: String = "current-location-summary"
 
