@@ -1,7 +1,6 @@
 package seriouschoi.aircheck.feature.weather.ui.v2.summary
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -19,6 +18,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -92,6 +92,11 @@ internal fun WeatherSummaryScreen(
  * - 맨 위 줄은 늘 있다
  * - 오류는 맨 위 줄 아래에 배너로 붙인다
  * - 받은 내용이 없으면 섹션 자리에 더미 박스를 그린다
+ * - 당기면 [WeatherSummaryIntent.Refresh]를 보낸다 (#309)
+ *
+ * 불러오는 중 표시는 하나만 보인다. 받은 날씨가 있으면 당겨서 새로고침 표시기(동그라미)를 쓰고,
+ * 없으면(처음 불러오기, 전체 실패 뒤 다시 시도) 맨 위 가로 막대를 쓴다.
+ * 위치를 찾는 중 화면도 가로 막대라서, 좌표를 찾고 처음 불러올 때까지 막대가 이어져 보인다
  */
 @Composable
 private fun WeatherSummaryScreen(
@@ -102,13 +107,16 @@ private fun WeatherSummaryScreen(
     indicator: @Composable () -> Unit = {},
     locationIcon: AcIcon = AcIcon.Location,
 ) {
-    val onRetry = { onIntent(WeatherSummaryIntent.Refresh) }
+    val onRefresh = { onIntent(WeatherSummaryIntent.Refresh) }
+    val refreshing = state.isLoading && state.content != null
 
     // 시스템 바 여백은 modifier로 준다. modifier는 바깥(툴바가 있는 화면 등)에서 이미 쓴 여백을 빼고
     // 계산해서, 이 화면을 다른 화면 안에 넣어도 여백이 두 번 들어가지 않는다.
     // 스크롤한 글자가 상태 바의 시계와 겹치지 않게 위쪽은 상태 바 아래에서 자른다
-    Box(
-        modifier
+    PullToRefreshBox(
+        isRefreshing = refreshing,
+        onRefresh = onRefresh,
+        modifier = modifier
             .fillMaxSize()
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)),
     ) {
@@ -125,7 +133,7 @@ private fun WeatherSummaryScreen(
                     indicator = indicator,
                 )
             }
-            state.error?.let { error -> item { ErrorBanner(error.message(), onRetry) } }
+            state.error?.let { error -> item { ErrorBanner(error.message(), onRefresh) } }
             val content: WeatherSummaryContent? = state.content
             if (content == null) {
                 item { SummarySkeleton(loading = state.error == null) }
@@ -139,7 +147,7 @@ private fun WeatherSummaryScreen(
             // 위의 spacedBy 간격이 이 줄 앞에도 들어가서 끝 여백이 된다
             item { Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.safeDrawing)) }
         }
-        if (state.isLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (state.isLoading && !refreshing) LinearProgressIndicator(Modifier.fillMaxWidth())
     }
 }
 
