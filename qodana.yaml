@@ -1,0 +1,16 @@
+# Qodana 설정 (#297). IDE 검사를 CI에서 돌려 코드 스멜(복잡도, 삼킨 예외 등)을 본다
+# ktlint(모양), Android Lint(안드로이드 API)가 못 보는 일반 Kotlin 검사를 맡긴다
+version: "1.0"
+
+# 무료 Community 린터. 토큰 없이 돌고, 결과는 Qodana Cloud가 아니라 code scanning에 올린다
+linter: jetbrains/qodana-jvm-android:2026.3
+
+# JetBrains 기본 권장 검사 묶음
+profile:
+  name: qodana.recommended
+
+# 린터 기본 JDK는 11이라 AGP 9 프로젝트를 못 불러온다. CI 빌드와 같은 17로 맞춘다
+projectJDK: "17"
+
+# 토큰이 없으면 사용 통계를 JetBrains로 보내는 게 기본이다. 바깥으로 아무것도 안 보내게 끈다
+airGapped: true

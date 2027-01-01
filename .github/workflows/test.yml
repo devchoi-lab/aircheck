@@ -11,6 +11,33 @@ permissions:
   security-events: write
 
 jobs:
+  # IDE 검사(Qodana)로 코드 스멜을 본다 (#297). 느려서 test와 따로 나란히 돌린다
+  # lint·ktlint처럼 경고를 보여 주기만 하고 빌드는 막지 않는다. 설정은 루트 qodana.yaml
+  qodana:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # 결과는 SARIF로만 받는다. PR 댓글·주석은 쓰기 권한이 더 필요해서 끈다
+      # pr-mode를 끄는 건 바뀐 파일만이 아니라 전체를 보려고다
+      - name: Run Qodana
+        uses: JetBrains/qodana-action@v2026.3
+        with:
+          pr-mode: false
+          post-pr-comment: false
+          use-annotations: false
+
+      - name: Upload Qodana SARIF
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: ${{ runner.temp }}/qodana/results/qodana.sarif.json
+          category: qodana
+
   test:
     runs-on: ubuntu-latest
 
