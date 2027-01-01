@@ -6,5 +6,14 @@ root = true
 ktlint_code_style = android_studio
 # 24인치 모니터 절반에서 읽기 편한 폭
 max_line_length = 100
+# android_studio 스타일은 끝 쉼표를 지우는 게 기본이다. 지금 코드는 끝 쉼표를 쓰고
+# (줄을 더하거나 옮길 때 diff가 한 줄로 끝난다) Kotlin 공식 스타일도 권해서 켠다
+ij_kotlin_allow_trailing_comma = true
+ij_kotlin_allow_trailing_comma_on_call_site = true
 # 컴포저블은 PascalCase가 관례라 함수 이름 규칙에서 뺀다 (compose-rules 문서 권장)
 ktlint_function_naming_ignore_when_annotated_with = Composable
+# import 순서를 안드로이드 스튜디오 "import 정리"와 맞춘다. 안 맞으면 IDE와 ktlint가 서로 뒤집는다
+ij_kotlin_imports_layout = *,java.**,javax.**,kotlin.**,^
+# 클래스 머리 줄나눔 규칙은 끈다. 지금 코드는 DI 생성자는 나누고 data class·enum은 한 줄로
+# 쓰는데, 이 규칙은 둘을 구별 못 해서 어느 설정이든 한쪽을 전부 뒤집는다
+ktlint_standard_class-signature = disabled

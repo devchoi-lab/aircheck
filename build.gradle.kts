@@ -27,10 +27,16 @@ val ktlint: Configuration by configurations.creating {
     }
 }
 
+// compose-rules는 검사에만 넣는다. 자동 수정에 넣으면 ViewModel을 파라미터로 옮기는 것처럼
+// 설계를 바꾸는 수정까지 해 버려서(모양도 깨진다), Compose 지적은 사람이 보고 고친다
+val composeRules: Configuration by configurations.creating {
+    attributes.addAllLater(ktlint.attributes)
+}
+
 dependencies {
     ktlint(libs.ktlint.cli)
     // 클래스패스에 두면 ktlint가 규칙 묶음으로 알아서 읽는다
-    ktlint(libs.compose.rules.ktlint)
+    composeRules(libs.compose.rules.ktlint)
 }
 
 val ktlintTargets: List<String> = listOf("**/src/**/*.kt", "**/*.kts", "!**/build/**")
@@ -38,7 +44,7 @@ val ktlintTargets: List<String> = listOf("**/src/**/*.kt", "**/*.kts", "!**/buil
 tasks.register<JavaExec>("ktlintCheck") {
     group = "verification"
     description = "코드 모양과 Compose 관례를 검사한다. 결과는 build/reports/ktlint.sarif"
-    classpath = ktlint
+    classpath = ktlint + composeRules
     mainClass.set("io.github.ktlint.core.Main")
     args(
         ktlintTargets +
@@ -51,7 +57,7 @@ tasks.register<JavaExec>("ktlintCheck") {
 
 tasks.register<JavaExec>("ktlintFormat") {
     group = "formatting"
-    description = "자동으로 고칠 수 있는 것을 고친다"
+    description = "코드 모양만 자동으로 고친다. Compose 지적은 손으로 고친다"
     classpath = ktlint
     mainClass.set("io.github.ktlint.core.Main")
     args(listOf("-F") + ktlintTargets)
