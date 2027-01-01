@@ -30,14 +30,22 @@ android {
             }
         }
         create("release") {
+            // IDE(Android Studio, Qodana)는 sdk.dir만 든 local.properties를 새로 만든다 (#297)
+            // 그래서 파일이 있는지가 아니라 RELEASE_STORE_FILE이 있는지로 release 서명을 켠다
+            // 켰는데 나머지 값이 빠졌으면 조용히 넘기지 않고 sync에서 바로 알린다
+            val props = Properties()
             val localProperties = rootProject.file("local.properties")
             if (localProperties.exists()) {
-                val props = Properties()
                 localProperties.inputStream().use { props.load(it) }
-                storeFile = file(props.getProperty("RELEASE_STORE_FILE"))
-                storePassword = props.getProperty("RELEASE_STORE_PASSWORD")
-                keyAlias = props.getProperty("RELEASE_KEY_ALIAS")
-                keyPassword = props.getProperty("RELEASE_KEY_PASSWORD")
+            }
+            val storeFilePath: String? = props.getProperty("RELEASE_STORE_FILE")
+            if (storeFilePath != null) {
+                fun required(key: String): String =
+                    props.getProperty(key) ?: error("local.properties에 $key 가 없다")
+                storeFile = file(storeFilePath)
+                storePassword = required("RELEASE_STORE_PASSWORD")
+                keyAlias = required("RELEASE_KEY_ALIAS")
+                keyPassword = required("RELEASE_KEY_PASSWORD")
             }
         }
     }
