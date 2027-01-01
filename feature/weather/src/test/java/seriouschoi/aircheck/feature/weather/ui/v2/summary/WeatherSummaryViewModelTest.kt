@@ -40,22 +40,21 @@ class WeatherSummaryViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     @Test
-    fun `같은 위치를 다시 보이면 30분이 안 됐을 때는 그대로, 30분이 되면 다시 받는다`() =
-        runTest(dispatcher) {
-            val viewModel = viewModel()
-            viewModel.onIntent(show)
-            advanceUntilIdle()
+    fun `같은 위치는 30분이 안 됐으면 그대로, 30분이 되면 다시 받는다`() = runTest(dispatcher) {
+        val viewModel = viewModel()
+        viewModel.onIntent(show)
+        advanceUntilIdle()
 
-            clock.advance(RELOAD_AFTER.minusSeconds(1))
-            viewModel.onIntent(show)
-            advanceUntilIdle()
-            assertEquals(1, repository.calls)
+        clock.advance(RELOAD_AFTER.minusSeconds(1))
+        viewModel.onIntent(show)
+        advanceUntilIdle()
+        assertEquals(1, repository.calls)
 
-            clock.advance(Duration.ofSeconds(1))
-            viewModel.onIntent(show)
-            advanceUntilIdle()
-            assertEquals(2, repository.calls)
-        }
+        clock.advance(Duration.ofSeconds(1))
+        viewModel.onIntent(show)
+        advanceUntilIdle()
+        assertEquals(2, repository.calls)
+    }
 
     @Test
     fun `새로고침은 받은 지 얼마 안 됐어도 다시 받는다`() = runTest(dispatcher) {
@@ -68,8 +67,7 @@ class WeatherSummaryViewModelTest {
         assertEquals(2, repository.calls)
     }
 
-    private fun viewModel() =
-        WeatherSummaryViewModel(GetWeatherSummaryUseCase(repository), clock)
+    private fun viewModel() = WeatherSummaryViewModel(GetWeatherSummaryUseCase(repository), clock)
 }
 
 /** 늘 빠짐없이 받은 요약을 돌려주고, 몇 번 불렸는지 센다 */
@@ -90,6 +88,8 @@ private class MutableClock(private var now: Instant) : Clock() {
     }
 
     override fun instant(): Instant = now
+
     override fun getZone(): ZoneId = ZoneOffset.UTC
+
     override fun withZone(zone: ZoneId): Clock = throw UnsupportedOperationException()
 }
