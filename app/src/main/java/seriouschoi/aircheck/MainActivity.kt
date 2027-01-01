@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -67,9 +68,32 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
+                    // 화면 전환은 여기 한 곳에서 정한다 (#311)
+                    // 기본값(페이드)은 두 화면이 반투명하게 겹쳐 번쩍여 보였다
+                    // 새 화면은 오른쪽에서 들어오고, 뒤로 가면 지금 화면이 오른쪽으로 나간다
+                    // 뒤 화면은 1/4만 밀어서 두 화면 사이가 비지 않게 한다
                     NavHost(
                         navController = navController,
                         startDestination = WeatherV2Route.Graph,
+                        enterTransition = {
+                            slideIntoContainer(SlideDirection.Start)
+                        },
+                        exitTransition = {
+                            slideOutOfContainer(SlideDirection.Start) { it / 4 }
+                        },
+                        popEnterTransition = {
+                            slideIntoContainer(SlideDirection.End) { it / 4 }
+                        },
+                        popExitTransition = {
+                            slideOutOfContainer(SlideDirection.End)
+                        },
+                        // 뒤로 가기 제스처·키는 predictive 쪽을 탄다. 기본값은 축소라서 같은 슬라이드로 맞춘다
+                        predictivePopEnterTransition = {
+                            slideIntoContainer(SlideDirection.End) { it / 4 }
+                        },
+                        predictivePopExitTransition = {
+                            slideOutOfContainer(SlideDirection.End)
+                        },
                     ) {
                         weatherV2Graph(navController = navController)
                     }
