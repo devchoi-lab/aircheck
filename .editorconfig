@@ -1,0 +1,10 @@
+# 코드 검사(ktlint·compose-rules) 설정 (#283). 안드로이드 스튜디오 포매터도 이 파일을 읽는다
+root = true
+
+[*.{kt,kts}]
+# 구글 Android Kotlin 스타일 가이드를 따르는 ktlint 스타일
+ktlint_code_style = android_studio
+# 24인치 모니터 절반에서 읽기 편한 폭
+max_line_length = 100
+# 컴포저블은 PascalCase가 관례라 함수 이름 규칙에서 뺀다 (compose-rules 문서 권장)
+ktlint_function_naming_ignore_when_annotated_with = Composable

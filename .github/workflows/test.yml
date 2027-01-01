@@ -45,6 +45,21 @@ jobs:
           # 이름을 바꾸면 옛 경고가 닫히지 않고 남는다. 도구 이름으로 고정한다
           category: android-lint
 
+      # 코드 모양(ktlint)과 Compose 관례(compose-rules) 검사 (#283)
+      # lint처럼 경고를 보여 주기만 하고 빌드는 막지 않는다. 그래서 실패해도 다음 단계로 간다
+      - name: Run ktlint
+        continue-on-error: true
+        run: ./gradlew ktlintCheck
+
+      # 결과를 lint와 같은 방식으로 code scanning에 올린다. 칸 이름은 도구 이름으로 고정한다
+      - name: Upload ktlint SARIF
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: build/reports/ktlint.sarif
+          category: ktlint
+
       # core:domain은 순수 Kotlin 모듈이라 태스크 이름이 test다. 따로 적지 않으면 조용히 빠진다
       - name: Run Unit Tests
         run: ./gradlew testDebugUnitTest :app:testDevDebugUnitTest :core:domain:test
