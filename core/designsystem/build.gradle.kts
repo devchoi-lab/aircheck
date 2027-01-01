@@ -1,6 +1,6 @@
 plugins {
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.compose)
+    id("aircheck.android.library")
+    id("aircheck.android.compose")
 }
 
 // 디자인 시스템: 테마·토큰·아이콘·공용 부품과 디자인 시안 화면.
@@ -10,25 +10,9 @@ plugins {
 // 화면 안 private 컴포저블과 색 정의(AirGradeColor)에는 붙이지 않는다.
 android {
     namespace = "seriouschoi.aircheck.core.designsystem"
-    compileSdk {
-        version = release(37) { minorApiLevel = 1 }
-    }
-
-    defaultConfig {
-        minSdk = 26
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-    buildFeatures {
-        compose = true
-    }
 }
 
 dependencies {
-    implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
     implementation(libs.compose.icons.extended)

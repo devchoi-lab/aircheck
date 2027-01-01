@@ -1,28 +1,12 @@
 plugins {
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.compose)
+    id("aircheck.android.library")
+    id("aircheck.android.compose")
+    id("aircheck.hilt")
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.hilt)
-    alias(libs.plugins.ksp)
 }
 
 android {
     namespace = "seriouschoi.aircheck.feature.weather"
-    compileSdk {
-        version = release(37) { minorApiLevel = 1 }
-    }
-
-    defaultConfig {
-        minSdk = 26
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-    buildFeatures {
-        compose = true
-    }
 }
 
 dependencies {
@@ -32,7 +16,6 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:permission"))
 
-    implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.graphics)
     implementation(libs.compose.ui.tooling.preview)
@@ -47,9 +30,7 @@ dependencies {
     implementation(libs.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
 
-    implementation(libs.hilt.android)
     implementation(libs.hilt.lifecycle.viewmodel.compose)
-    ksp(libs.hilt.compiler)
 
     debugImplementation(libs.compose.ui.tooling)
 
