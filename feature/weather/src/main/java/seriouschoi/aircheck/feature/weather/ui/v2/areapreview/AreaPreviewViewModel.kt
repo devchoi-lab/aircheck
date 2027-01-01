@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import seriouschoi.aircheck.core.domain.usecase.v2.SaveBjdUseCase
+import seriouschoi.aircheck.core.domain.usecase.v2.SavedBjdLimitExceededException
 import javax.inject.Inject
 
 /**
@@ -49,7 +50,8 @@ internal class AreaPreviewViewModel @Inject constructor(
 
     /**
      * 보고 있는 동을 저장하고, 끝나면 [AreaPreviewEffect.Saved],
-     * 실패하면 [AreaPreviewEffect.SaveFailed]를 알린다.
+     * 실패하면 [AreaPreviewEffect.SaveFailed]를 알린다. 한도에 닿아 못 저장하면
+     * [AreaPreviewEffect.LimitReached]를 알린다 (#293).
      *
      * 화면은 처음 그릴 때 Show를 보내므로 버튼을 누를 때는 상태가 있다. 없으면 순서가 잘못된 것이다.
      * 같은 동을 여러 번 눌러도 덮어쓰기라 막지 않는다
@@ -66,7 +68,14 @@ internal class AreaPreviewViewModel @Inject constructor(
                 lng = area.lng,
             )
                 .onSuccess { _effects.trySend(AreaPreviewEffect.Saved) }
-                .onFailure { _effects.trySend(AreaPreviewEffect.SaveFailed) }
+                .onFailure { error ->
+                    val effect: AreaPreviewEffect = when (error) {
+                        is SavedBjdLimitExceededException ->
+                            AreaPreviewEffect.LimitReached(error.limit)
+                        else -> AreaPreviewEffect.SaveFailed
+                    }
+                    _effects.trySend(effect)
+                }
         }
     }
 }

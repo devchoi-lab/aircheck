@@ -1,6 +1,7 @@
 package seriouschoi.aircheck.feature.weather.ui.v2.common
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -45,15 +46,25 @@ private val ActionSlotWidth = 48.dp
  * @param locationName null이면 이름 자리를 비운다(불러오기 시작 전)
  * @param actions 버튼 한 개 기준이다. 이름 양옆을 버튼 한 개 폭만 비워서,
  *   두 개 이상 넣으면 긴 이름이 버튼 밑으로 들어갈 수 있다
+ * @param indicator 이름 줄 바로 아래 가운데에 그린다. 페이저 인디케이터 자리다 (#293)
  */
 @Composable
 internal fun PageHeader(
     locationName: UiText?,
     actions: @Composable RowScope.() -> Unit,
     modifier: Modifier = Modifier,
+    indicator: @Composable () -> Unit = {},
 ) {
+    Column(modifier = modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        TitleRow(locationName, actions)
+        indicator()
+    }
+}
+
+@Composable
+private fun TitleRow(locationName: UiText?, actions: @Composable RowScope.() -> Unit) {
     Box(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = ActionSlotWidth)
             .padding(horizontal = AcTheme.spacing.small),

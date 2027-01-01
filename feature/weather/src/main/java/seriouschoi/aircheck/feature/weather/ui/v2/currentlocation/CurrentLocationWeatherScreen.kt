@@ -38,12 +38,15 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.SummarySkel
  *
  * @param actions 맨 위 줄 오른쪽 버튼. 위치를 찾는 중·실패에도, 요약 화면에도 같이 넘긴다.
  *   권한 안내는 허용할지만 정하는 전체 화면이라 맨 위 줄이 없다 (#270)
+ * @param indicator 맨 위 줄 아래 페이저 인디케이터 (#293). [actions]와 같은 곳에 넘긴다.
+ *   권한 안내에는 맨 위 줄이 없어서 인디케이터도 없다
  * @param onDecline 권한 안내에서 "직접 위치 고르기"를 누름. 권한 없이 쓸 길이다 (#270)
  */
 @Composable
 internal fun CurrentLocationWeatherScreen(
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
+    indicator: @Composable () -> Unit = {},
     onDecline: (() -> Unit)? = null,
 ) {
     PermissionGate(
@@ -51,13 +54,16 @@ internal fun CurrentLocationWeatherScreen(
         modifier = modifier,
         onDecline = onDecline,
     ) {
-        CurrentLocationContent(actions = actions)
+        CurrentLocationContent(actions = actions, indicator = indicator)
     }
 }
 
 /** 권한을 받은 뒤의 내용. ViewModel을 여기서 만들어서, 권한을 받기 전에는 위치를 찾지 않는다 */
 @Composable
-private fun CurrentLocationContent(actions: @Composable RowScope.() -> Unit) {
+private fun CurrentLocationContent(
+    actions: @Composable RowScope.() -> Unit,
+    indicator: @Composable () -> Unit,
+) {
     val viewModel: CurrentLocationViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -67,6 +73,7 @@ private fun CurrentLocationContent(actions: @Composable RowScope.() -> Unit) {
             lng = current.lng,
             locationName = null,
             actions = actions,
+            indicator = indicator,
             // 페이저에서 저장한 동의 요약 화면과 같은 ViewModel을 쓰지 않게 (#270)
             viewModelKey = SummaryViewModelKey,
         )
@@ -74,6 +81,7 @@ private fun CurrentLocationContent(actions: @Composable RowScope.() -> Unit) {
             state = current,
             onRetry = { viewModel.onIntent(CurrentLocationIntent.Retry) },
             actions = actions,
+            indicator = indicator,
         )
     }
 }
@@ -90,6 +98,7 @@ private fun LocatingView(
     state: CurrentLocationUiState,
     onRetry: () -> Unit,
     actions: @Composable RowScope.() -> Unit,
+    indicator: @Composable () -> Unit = {},
 ) {
     val locating = state == CurrentLocationUiState.Locating
     Box(
@@ -102,7 +111,7 @@ private fun LocatingView(
             contentPadding = PaddingValues(top = AcTheme.spacing.small),
             verticalArrangement = Arrangement.spacedBy(AcTheme.spacing.extraLarge),
         ) {
-            item { PageHeader(CurrentLocationName, actions) }
+            item { PageHeader(CurrentLocationName, actions, indicator = indicator) }
             if (!locating) item { ErrorBanner(LocateErrorMessage, onRetry) }
             item { SummarySkeleton(loading = locating) }
         }

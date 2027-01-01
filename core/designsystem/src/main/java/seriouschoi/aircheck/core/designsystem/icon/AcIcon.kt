@@ -13,6 +13,7 @@ import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.FilterDrama
 import androidx.compose.material.icons.outlined.Grain
 import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.NearMe
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.QuestionMark
 import androidx.compose.material.icons.outlined.Umbrella
@@ -38,6 +39,9 @@ import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
  */
 enum class AcIcon(val vector: ImageVector) {
     Location(Icons.Outlined.LocationOn),
+
+    /** 현재 위치. 페이저 인디케이터에서 현재 위치 페이지를 가리킨다 (#293) */
+    CurrentLocation(Icons.Outlined.NearMe),
 
     /** 체감온도. 상단 메인에서 "체감" 글자와 같이 보여 뜻을 익히고, 시간별에서는 아이콘만 쓴다. */
     FeelsLike(Icons.Outlined.Person),
