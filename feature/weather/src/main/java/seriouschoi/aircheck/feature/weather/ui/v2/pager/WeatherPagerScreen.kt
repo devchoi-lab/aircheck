@@ -28,6 +28,7 @@ import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
 import seriouschoi.aircheck.core.resource.R
 import seriouschoi.aircheck.core.resource.UiText
 import seriouschoi.aircheck.feature.weather.ui.v2.common.PageHeader
+import seriouschoi.aircheck.feature.weather.ui.v2.common.PagerIndicator
 import seriouschoi.aircheck.feature.weather.ui.v2.currentlocation.CurrentLocationWeatherScreen
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryScreen
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.ErrorBanner
@@ -36,7 +37,9 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.ErrorBanner
  * 메인 날씨 화면: 현재 위치와 저장한 동을 좌우로 넘겨 본다 (#270)
  *
  * 페이저는 넘기기만 한다. 페이지 안의 날씨는 페이지마다 요약 화면이 따로 받는다.
- * 페이지마다 맨 위 줄에 + 버튼을 넣는다. 위치 관리로 가는 이유가 대개 위치 추가라서 +로 둔다
+ * 페이지마다 맨 위 줄에 + 버튼을 넣는다. 위치 관리로 가는 이유가 대개 위치 추가라서 +로 둔다.
+ * 인디케이터도 페이지마다 맨 위 줄 아래에 그린다 (#293). 맨 위 줄이 내용과 같이 스크롤돼서,
+ * 페이저 위에 고정해 두면 스크롤한 날씨를 가리기 때문이다
  *
  * @param onOpenLocations + 버튼을 누름. 위치 관리로 간다
  */
@@ -72,9 +75,11 @@ private fun WeatherPager(
         modifier = modifier.fillMaxSize(),
         key = { index -> pages[index].key },
     ) { index ->
+        val indicator: @Composable () -> Unit = { PagerIndicator(pages.size, currentPage = index) }
         when (val page = pages[index]) {
             PagerPage.CurrentLocation -> CurrentLocationWeatherScreen(
                 actions = actions,
+                indicator = indicator,
                 // 권한 없이 쓰려면 저장한 동을 봐야 해서 위치 관리로 보낸다
                 onDecline = onOpenLocations,
             )
@@ -83,11 +88,13 @@ private fun WeatherPager(
                 lng = page.lng,
                 locationName = page.dongName,
                 actions = actions,
+                indicator = indicator,
                 viewModelKey = page.key,
             )
             PagerPage.LoadFailed -> LoadFailedPage(
                 onRetry = { onIntent(WeatherPagerIntent.Retry) },
                 actions = actions,
+                indicator = indicator,
             )
         }
     }
@@ -102,7 +109,11 @@ private fun AddLocationButton(onClick: () -> Unit) {
 
 /** 저장 목록을 읽지 못한 페이지. 요약 화면과 같은 자리에 맨 위 줄과 오류 배너를 그린다 */
 @Composable
-private fun LoadFailedPage(onRetry: () -> Unit, actions: @Composable RowScope.() -> Unit) {
+private fun LoadFailedPage(
+    onRetry: () -> Unit,
+    actions: @Composable RowScope.() -> Unit,
+    indicator: @Composable () -> Unit = {},
+) {
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -110,7 +121,7 @@ private fun LoadFailedPage(onRetry: () -> Unit, actions: @Composable RowScope.()
         contentPadding = PaddingValues(top = AcTheme.spacing.small),
         verticalArrangement = Arrangement.spacedBy(AcTheme.spacing.extraLarge),
     ) {
-        item { PageHeader(locationName = null, actions = actions) }
+        item { PageHeader(locationName = null, actions = actions, indicator = indicator) }
         item { ErrorBanner(LoadFailedMessage, onRetry) }
     }
 }

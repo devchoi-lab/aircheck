@@ -43,4 +43,7 @@ internal sealed interface AreaPreviewEffect {
 
     /** 저장하지 못함. 버튼이 늘 보이니 다시 누르면 된다 */
     data object SaveFailed : AreaPreviewEffect
+
+    /** 저장한 동이 [limit]개라 저장하지 않음 (#293). 다시 눌러도 같으니 지워야 한다고 알린다 */
+    data class LimitReached(val limit: Int) : AreaPreviewEffect
 }
