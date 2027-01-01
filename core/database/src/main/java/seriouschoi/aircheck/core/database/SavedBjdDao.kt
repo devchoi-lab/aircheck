@@ -18,12 +18,12 @@ interface SavedBjdDao {
     /**
      * 저장한다 (#236).
      * 같은 코드가 있으면 이름·좌표만 덮어쓰고(바뀌었을 수 있다) 자리는 그대로, 없으면 맨 끝에 붙인다.
-     * 새 동인데 이미 [limit]개면 넣지 않고 false를 돌려준다 (#293)
+     * 새 동인데 이미 [limit]개면 넣지 않고 [SavedBjdFullException]을 던진다 (#293)
      */
     @Transaction
-    suspend fun save(info: SavedBjdInfo, limit: Int): Boolean {
-        if (updateInfo(info) > 0) return true
-        if (count() >= limit) return false
+    suspend fun save(info: SavedBjdInfo, limit: Int) {
+        if (updateInfo(info) > 0) return
+        if (count() >= limit) throw SavedBjdFullException(limit)
         insert(
             SavedBjdEntity(
                 code = info.code,
@@ -35,7 +35,6 @@ interface SavedBjdDao {
                 orderIdx = nextOrderIdx(),
             ),
         )
-        return true
     }
 
     /** 순서대로 관찰한다 */
@@ -74,3 +73,10 @@ interface SavedBjdDao {
     @Query("UPDATE saved_bjd_tbl SET orderIdx = :orderIdx WHERE code = :code")
     suspend fun updateOrderIdx(code: String, orderIdx: Int)
 }
+
+/**
+ * 저장한 동이 이미 [limit]개라 새 동을 넣지 않았다 (#293)
+ *
+ * 이 모듈은 도메인을 모르니 도메인 예외를 못 던진다. 저장소 구현이 도메인 예외로 바꾼다
+ */
+class SavedBjdFullException(val limit: Int) : Exception("저장한 동이 이미 ${limit}개다")
