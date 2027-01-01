@@ -44,6 +44,8 @@ private val ActionSlotWidth = 48.dp
  * - 내용과 같이 스크롤된다. 떠 있는 버튼이나 제목 줄은 날씨를 가려서 쓰지 않는다
  *
  * @param locationName null이면 이름 자리를 비운다(불러오기 시작 전)
+ * @param locationIcon 이름 왼쪽 아이콘. 현재 위치 페이지는 [AcIcon.CurrentLocation]을 넘겨서
+ *   저장한 동 페이지(핀)와 구별한다 (#295)
  * @param actions 버튼 한 개 기준이다. 이름 양옆을 버튼 한 개 폭만 비워서,
  *   두 개 이상 넣으면 긴 이름이 버튼 밑으로 들어갈 수 있다
  * @param indicator 이름 줄 바로 아래 가운데에 그린다. 페이저 인디케이터 자리다 (#293)
@@ -53,16 +55,21 @@ internal fun PageHeader(
     locationName: UiText?,
     actions: @Composable RowScope.() -> Unit,
     modifier: Modifier = Modifier,
+    locationIcon: AcIcon = AcIcon.Location,
     indicator: @Composable () -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        TitleRow(locationName, actions)
+        TitleRow(locationName, locationIcon, actions)
         indicator()
     }
 }
 
 @Composable
-private fun TitleRow(locationName: UiText?, actions: @Composable RowScope.() -> Unit) {
+private fun TitleRow(
+    locationName: UiText?,
+    locationIcon: AcIcon,
+    actions: @Composable RowScope.() -> Unit,
+) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -77,7 +84,7 @@ private fun TitleRow(locationName: UiText?, actions: @Composable RowScope.() -> 
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 AcScaledIcon(
-                    AcIcon.Location.vector,
+                    locationIcon.vector,
                     contentDescription = null,
                     size = AcTheme.iconSize.medium,
                 )
@@ -101,6 +108,12 @@ private fun TitleRow(locationName: UiText?, actions: @Composable RowScope.() -> 
 @Composable
 private fun PageHeaderPreview() = AcThemePreview {
     PageHeader(PreviewName, actions = {})
+}
+
+@Preview(name = "현재 위치")
+@Composable
+private fun PageHeaderCurrentLocationPreview() = AcThemePreview {
+    PageHeader(PreviewName, actions = {}, locationIcon = AcIcon.CurrentLocation)
 }
 
 @Preview(name = "버튼 있음")
