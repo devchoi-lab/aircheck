@@ -8,12 +8,12 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.NearMe
 import androidx.compose.material.icons.outlined.AcUnit
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.FilterDrama
 import androidx.compose.material.icons.outlined.Grain
 import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.NearMe
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.QuestionMark
 import androidx.compose.material.icons.outlined.Umbrella
@@ -40,8 +40,12 @@ import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
 enum class AcIcon(val vector: ImageVector) {
     Location(Icons.Outlined.LocationOn),
 
-    /** 현재 위치. 페이저 인디케이터에서 현재 위치 페이지를 가리킨다 (#293) */
-    CurrentLocation(Icons.Outlined.NearMe),
+    /**
+     * 현재 위치. 페이저 인디케이터에서 현재 위치 페이지를 가리킨다 (#293)
+     *
+     * 옆의 채운 점과 같은 표시라 채움을 쓴다. 작은 크기에선 외곽선이 흐려 잘 안 보인다
+     */
+    CurrentLocation(Icons.Filled.NearMe),
 
     /** 체감온도. 상단 메인에서 "체감" 글자와 같이 보여 뜻을 익히고, 시간별에서는 아이콘만 쓴다. */
     FeelsLike(Icons.Outlined.Person),
