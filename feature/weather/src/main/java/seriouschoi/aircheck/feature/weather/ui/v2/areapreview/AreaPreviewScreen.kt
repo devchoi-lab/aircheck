@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
@@ -67,11 +68,13 @@ internal fun AreaPreviewScreen(
     val state: AreaPreviewState? by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
     val resources = LocalResources.current
+    // effect는 viewModel이 바뀔 때만 다시 시작한다. 그사이 바뀐 콜백을 놓치지 않게 최신 것을 읽는다
+    val currentOnSaved by rememberUpdatedState(onSaved)
 
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
             when (effect) {
-                AreaPreviewEffect.Saved -> onSaved()
+                AreaPreviewEffect.Saved -> currentOnSaved()
 
                 // showSnackbar는 사라질 때까지 멈춘다. 그동안 다음 Effect를 막지 않게 따로 띄운다
                 AreaPreviewEffect.SaveFailed -> this@LaunchedEffect.launch {

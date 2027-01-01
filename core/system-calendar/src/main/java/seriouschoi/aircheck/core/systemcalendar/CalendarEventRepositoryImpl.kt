@@ -68,7 +68,8 @@ class CalendarEventRepositoryImpl @Inject constructor(
         ContentUris.appendId(builder, julianDay.toLong())
 
         // 종일 일정을 먼저, 그다음 시작 시각 순. (종일의 BEGIN 은 UTC 자정이라 BEGIN 만으로 정렬하면 섞인다)
-        val sortOrder = "${CalendarContract.Instances.ALL_DAY} DESC, ${CalendarContract.Instances.BEGIN} ASC"
+        val sortOrder =
+            "${CalendarContract.Instances.ALL_DAY} DESC, ${CalendarContract.Instances.BEGIN} ASC"
 
         val contentResolver = context.contentResolver
         val cursor = try {

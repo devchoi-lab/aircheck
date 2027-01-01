@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -55,11 +56,13 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.FullScreenE
 internal fun BjdSearchScreen(onAreaSelected: (BjdArea) -> Unit, modifier: Modifier = Modifier) {
     val viewModel: BjdSearchViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // effect는 viewModel이 바뀔 때만 다시 시작한다. 그사이 바뀐 콜백을 놓치지 않게 최신 것을 읽는다
+    val currentOnAreaSelected by rememberUpdatedState(onAreaSelected)
 
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
             when (effect) {
-                is BjdSearchEffect.OpenArea -> onAreaSelected(effect.area)
+                is BjdSearchEffect.OpenArea -> currentOnAreaSelected(effect.area)
             }
         }
     }

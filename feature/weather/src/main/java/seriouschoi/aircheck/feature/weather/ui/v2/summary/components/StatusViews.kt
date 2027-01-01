@@ -130,7 +130,7 @@ internal fun EmptyNotice(message: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun CenteredColumn(modifier: Modifier, content: @Composable () -> Unit) {
+private fun CenteredColumn(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Column(
         modifier = modifier
             .fillMaxSize()

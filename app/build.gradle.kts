@@ -97,7 +97,8 @@ val vName = android.defaultConfig.versionName
 // APK 파일명
 androidComponents {
     onVariants { variant ->
-        val name = "aircheck-${variant.flavorName}-${variant.buildType}-$vCode-$vName-$buildTime.apk"
+        val name = "aircheck-${variant.flavorName}-${variant.buildType}" +
+            "-$vCode-$vName-$buildTime.apk"
         variant.outputs.forEach { it.outputFileName.set(name) }
     }
 }

@@ -113,8 +113,10 @@ private fun CurrentSection(current: SampleCurrentWeather) {
     }
 }
 
-/** 체감온도. 상단 메인에서만 "체감" 글자를 붙이고, 그 아래는 아이콘만 쓴다. */
-/** [value]가 없으면 "-". 시간별 카드는 줄을 비우면 카드마다 높이가 달라진다. */
+/**
+ * 체감온도. 상단 메인에서만 "체감" 글자를 붙이고, 그 아래는 아이콘만 쓴다.
+ * [value]가 없으면 "-". 시간별 카드는 줄을 비우면 카드마다 높이가 달라진다.
+ */
 @Composable
 private fun FeelsLike(value: Int?, withLabel: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -407,11 +409,11 @@ private fun WeatherSampleScreenFullPreview() {
     fontScale = 2f,
     device = "spec:width=411dp,height=3000dp,dpi=160",
 )
-private annotation class FullHeightFontScalePreviews
+private annotation class PreviewFullHeightFontScale
 
 private const val FONT_SCALE_PREVIEW_HEIGHT = 4000
 
-@FullHeightFontScalePreviews
+@PreviewFullHeightFontScale
 @Composable
 private fun WeatherSampleScreenFontScalePreview() {
     AcTheme {
