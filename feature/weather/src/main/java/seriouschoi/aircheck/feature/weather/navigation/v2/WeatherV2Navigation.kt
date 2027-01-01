@@ -45,7 +45,7 @@ fun NavGraphBuilder.weatherV2Graph(navController: NavController) {
         }
         composable<WeatherV2Route.BjdSearch> {
             BjdSearchScreen(
-                onAreaSelected = { area ->
+                onAreaSelect = { area ->
                     navController.navigate(
                         WeatherV2Route.AreaPreview(
                             code = area.code,
@@ -70,7 +70,7 @@ fun NavGraphBuilder.weatherV2Graph(navController: NavController) {
                 lng = route.lng,
                 onBack = { navController.popBackStack() },
                 // 저장하면 검색·미리보기를 걷어 내고 관리 화면으로 돌아간다. 목록에 방금 저장한 동이 보인다
-                onSaved = {
+                onSave = {
                     navController.popBackStack(route = WeatherV2Route.SavedBjds, inclusive = false)
                 },
             )

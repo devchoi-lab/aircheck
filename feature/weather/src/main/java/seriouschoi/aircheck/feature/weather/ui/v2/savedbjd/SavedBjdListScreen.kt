@@ -70,8 +70,8 @@ internal fun SavedBjdListScreen(
     onSearch: () -> Unit,
     onOpen: (SavedBjdItem) -> Unit,
     modifier: Modifier = Modifier,
+    viewModel: SavedBjdListViewModel = hiltViewModel(),
 ) {
-    val viewModel: SavedBjdListViewModel = hiltViewModel()
     val state: SavedBjdListUiState by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
     val deleteFailedMessage: String = stringResource(R.string.saved_bjd_delete_failed)

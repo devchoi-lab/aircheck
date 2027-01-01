@@ -44,8 +44,11 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.ErrorBanner
  * @param onOpenLocations + 버튼을 누름. 위치 관리로 간다
  */
 @Composable
-internal fun WeatherPagerScreen(onOpenLocations: () -> Unit, modifier: Modifier = Modifier) {
-    val viewModel: WeatherPagerViewModel = hiltViewModel()
+internal fun WeatherPagerScreen(
+    onOpenLocations: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: WeatherPagerViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     WeatherPager(

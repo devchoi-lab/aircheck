@@ -62,8 +62,8 @@ internal fun WeatherSummaryScreen(
     actions: @Composable RowScope.() -> Unit = {},
     indicator: @Composable () -> Unit = {},
     viewModelKey: String? = null,
+    viewModel: WeatherSummaryViewModel = hiltViewModel(key = viewModelKey),
 ) {
-    val viewModel: WeatherSummaryViewModel = hiltViewModel(key = viewModelKey)
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(viewModel, lat, lng, locationName) {

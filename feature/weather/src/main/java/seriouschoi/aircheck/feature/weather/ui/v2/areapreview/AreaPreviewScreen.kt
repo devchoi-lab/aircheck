@@ -50,7 +50,7 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryScreen
  * @param doName 시도 이름. 저장할 때 쓴다
  * @param sigunguName 시군구 이름. 저장할 때 쓴다
  * @param dongName 읍면동 이름. 요약 화면 제목과 저장에 쓴다
- * @param onSaved 저장했을 때 부른다. 다음 동작은 부르는 쪽이 정한다
+ * @param onSave 저장했을 때 부른다. 다음 동작은 부르는 쪽이 정한다
  */
 @Composable
 internal fun AreaPreviewScreen(
@@ -61,20 +61,20 @@ internal fun AreaPreviewScreen(
     lat: Double,
     lng: Double,
     onBack: () -> Unit,
-    onSaved: () -> Unit,
+    onSave: () -> Unit,
     modifier: Modifier = Modifier,
+    viewModel: AreaPreviewViewModel = hiltViewModel(),
 ) {
-    val viewModel: AreaPreviewViewModel = hiltViewModel()
     val state: AreaPreviewState? by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
     val resources = LocalResources.current
     // effect는 viewModel이 바뀔 때만 다시 시작한다. 그사이 바뀐 콜백을 놓치지 않게 최신 것을 읽는다
-    val currentOnSaved by rememberUpdatedState(onSaved)
+    val currentOnSave by rememberUpdatedState(onSave)
 
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
             when (effect) {
-                AreaPreviewEffect.Saved -> currentOnSaved()
+                AreaPreviewEffect.Saved -> currentOnSave()
 
                 // showSnackbar는 사라질 때까지 멈춘다. 그동안 다음 Effect를 막지 않게 따로 띄운다
                 AreaPreviewEffect.SaveFailed -> this@LaunchedEffect.launch {

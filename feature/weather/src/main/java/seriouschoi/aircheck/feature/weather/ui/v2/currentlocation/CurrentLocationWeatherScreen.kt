@@ -63,8 +63,8 @@ internal fun CurrentLocationWeatherScreen(
 private fun CurrentLocationContent(
     actions: @Composable RowScope.() -> Unit,
     indicator: @Composable () -> Unit,
+    viewModel: CurrentLocationViewModel = hiltViewModel(),
 ) {
-    val viewModel: CurrentLocationViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     when (val current = state) {

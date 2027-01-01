@@ -50,19 +50,22 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.FullScreenE
 /**
  * 법정동 검색 화면. (#226)
  *
- * 검색창에 동 이름을 쓰면 맞는 동이 나오고, 고르면 [onAreaSelected]를 부른다.
+ * 검색창에 동 이름을 쓰면 맞는 동이 나오고, 고르면 [onAreaSelect]를 부른다.
  */
 @Composable
-internal fun BjdSearchScreen(onAreaSelected: (BjdArea) -> Unit, modifier: Modifier = Modifier) {
-    val viewModel: BjdSearchViewModel = hiltViewModel()
+internal fun BjdSearchScreen(
+    onAreaSelect: (BjdArea) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: BjdSearchViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // effect는 viewModel이 바뀔 때만 다시 시작한다. 그사이 바뀐 콜백을 놓치지 않게 최신 것을 읽는다
-    val currentOnAreaSelected by rememberUpdatedState(onAreaSelected)
+    val currentOnAreaSelect by rememberUpdatedState(onAreaSelect)
 
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
             when (effect) {
-                is BjdSearchEffect.OpenArea -> currentOnAreaSelected(effect.area)
+                is BjdSearchEffect.OpenArea -> currentOnAreaSelect(effect.area)
             }
         }
     }
