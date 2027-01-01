@@ -1,7 +1,6 @@
 plugins {
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.hilt)
-    alias(libs.plugins.ksp)
+    id("aircheck.android.library")
+    id("aircheck.hilt")
 }
 
 // 새 코드가 함께 쓰는 로컬 DB (#228).
@@ -9,18 +8,6 @@ plugins {
 // 엔티티 ↔ 도메인 변환과 port 구현은 이 모듈을 의존하는 어댑터 모듈(:core:saved-bjd 등)이 한다.
 android {
     namespace = "seriouschoi.aircheck.core.database"
-    compileSdk {
-        version = release(37) { minorApiLevel = 1 }
-    }
-
-    defaultConfig {
-        minSdk = 26
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
 }
 
 ksp {
@@ -33,7 +20,4 @@ dependencies {
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
-
-    implementation(libs.hilt.android)
-    ksp(libs.hilt.compiler)
 }

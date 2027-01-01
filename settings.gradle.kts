@@ -1,4 +1,6 @@
 pluginManagement {
+    // 모듈이 같이 쓰는 빌드 설정(convention plugin)을 붙인다 (#305)
+    includeBuild("build-logic")
     repositories {
         google {
             content {
