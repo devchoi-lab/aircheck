@@ -66,7 +66,6 @@ internal fun AreaPreviewScreen(
     val viewModel: AreaPreviewViewModel = hiltViewModel()
     val state: AreaPreviewState? by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
-    val saveFailedMessage: String = stringResource(R.string.area_preview_save_failed)
     val resources = LocalResources.current
 
     LaunchedEffect(viewModel) {
@@ -75,7 +74,9 @@ internal fun AreaPreviewScreen(
                 AreaPreviewEffect.Saved -> onSaved()
                 // showSnackbar는 사라질 때까지 멈춘다. 그동안 다음 Effect를 막지 않게 따로 띄운다
                 AreaPreviewEffect.SaveFailed -> this@LaunchedEffect.launch {
-                    snackbarHostState.showSnackbar(saveFailedMessage)
+                    snackbarHostState.showSnackbar(
+                        resources.getString(R.string.area_preview_save_failed),
+                    )
                 }
                 is AreaPreviewEffect.LimitReached -> this@LaunchedEffect.launch {
                     snackbarHostState.showSnackbar(

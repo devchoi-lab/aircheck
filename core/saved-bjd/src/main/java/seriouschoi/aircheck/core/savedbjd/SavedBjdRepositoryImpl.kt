@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import seriouschoi.aircheck.core.database.SavedBjdDao
 import seriouschoi.aircheck.core.domain.model.v2.location.SavedBjd
+import seriouschoi.aircheck.core.domain.repository.SavedBjdLimitExceededException
 import seriouschoi.aircheck.core.domain.repository.SavedBjdRepository
 import seriouschoi.aircheck.core.domain.util.suspendRunCatching
 import javax.inject.Inject
@@ -14,8 +15,10 @@ import javax.inject.Singleton
 class SavedBjdRepositoryImpl @Inject constructor(
     private val dao: SavedBjdDao,
 ) : SavedBjdRepository {
-    override suspend fun save(bjd: SavedBjd): Result<Unit> =
-        suspendRunCatching { dao.save(bjd.toInfo()) }
+    override suspend fun save(bjd: SavedBjd, limit: Int): Result<Unit> =
+        suspendRunCatching {
+            if (!dao.save(bjd.toInfo(), limit)) throw SavedBjdLimitExceededException(limit)
+        }
 
     override fun observeAll(): Flow<List<SavedBjd>> =
         dao.observeAll().map { entities -> entities.map { it.toDomain() } }

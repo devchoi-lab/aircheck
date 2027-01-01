@@ -17,11 +17,13 @@ interface SavedBjdDao {
 
     /**
      * 저장한다 (#236).
-     * 같은 코드가 있으면 이름·좌표만 덮어쓰고(바뀌었을 수 있다) 자리는 그대로, 없으면 맨 끝에 붙인다
+     * 같은 코드가 있으면 이름·좌표만 덮어쓰고(바뀌었을 수 있다) 자리는 그대로, 없으면 맨 끝에 붙인다.
+     * 새 동인데 이미 [limit]개면 넣지 않고 false를 돌려준다 (#293)
      */
     @Transaction
-    suspend fun save(info: SavedBjdInfo) {
-        if (updateInfo(info) > 0) return
+    suspend fun save(info: SavedBjdInfo, limit: Int): Boolean {
+        if (updateInfo(info) > 0) return true
+        if (count() >= limit) return false
         insert(
             SavedBjdEntity(
                 code = info.code,
@@ -33,6 +35,7 @@ interface SavedBjdDao {
                 orderIdx = nextOrderIdx(),
             ),
         )
+        return true
     }
 
     /** 순서대로 관찰한다 */
@@ -58,6 +61,10 @@ interface SavedBjdDao {
     /** [save]에서만 쓴다 */
     @Insert
     suspend fun insert(entity: SavedBjdEntity)
+
+    /** 저장한 동의 수. [save]에서만 쓴다 */
+    @Query("SELECT COUNT(*) FROM saved_bjd_tbl")
+    suspend fun count(): Int
 
     /** 맨 끝 다음 번호. 비어 있으면 0. [save]에서만 쓴다 */
     @Query("SELECT COALESCE(MAX(orderIdx) + 1, 0) FROM saved_bjd_tbl")

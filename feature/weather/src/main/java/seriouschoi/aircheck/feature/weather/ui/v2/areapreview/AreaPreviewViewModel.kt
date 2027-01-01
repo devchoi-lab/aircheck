@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import seriouschoi.aircheck.core.domain.usecase.v2.SaveBjdUseCase
-import seriouschoi.aircheck.core.domain.usecase.v2.SavedBjdLimitExceededException
+import seriouschoi.aircheck.core.domain.repository.SavedBjdLimitExceededException
 import javax.inject.Inject
 
 /**
