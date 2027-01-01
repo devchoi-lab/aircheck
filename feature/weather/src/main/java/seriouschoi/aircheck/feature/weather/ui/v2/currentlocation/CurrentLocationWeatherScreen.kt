@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import seriouschoi.aircheck.core.designsystem.icon.AcIcon
 import seriouschoi.aircheck.core.designsystem.theme.AcTheme
 import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
 import seriouschoi.aircheck.core.permission.AppPermission
@@ -74,6 +75,7 @@ private fun CurrentLocationContent(
             locationName = null,
             actions = actions,
             indicator = indicator,
+            locationIcon = CurrentLocationIcon,
             // 페이저에서 저장한 동의 요약 화면과 같은 ViewModel을 쓰지 않게 (#270)
             viewModelKey = SUMMARY_VIEW_MODEL_KEY,
         )
@@ -112,7 +114,14 @@ private fun LocatingView(
             contentPadding = PaddingValues(top = AcTheme.spacing.small),
             verticalArrangement = Arrangement.spacedBy(AcTheme.spacing.extraLarge),
         ) {
-            item { PageHeader(CurrentLocationName, actions, indicator = indicator) }
+            item {
+                PageHeader(
+                    CurrentLocationName,
+                    actions,
+                    locationIcon = CurrentLocationIcon,
+                    indicator = indicator,
+                )
+            }
             if (!locating) item { ErrorBanner(LocateErrorMessage, onRetry) }
             item { SummarySkeleton(loading = locating) }
         }
@@ -122,6 +131,8 @@ private fun LocatingView(
 
 private val CurrentLocationName: UiText =
     UiText.StringResource(R.string.label_current_location_name)
+// 찾는 중과 찾은 뒤 요약이 같은 아이콘이어야 바뀔 때 이어져 보인다 (#295)
+private val CurrentLocationIcon: AcIcon = AcIcon.CurrentLocation
 private val LocateErrorMessage: UiText = UiText.StringResource(R.string.current_location_error)
 private const val SUMMARY_VIEW_MODEL_KEY: String = "current-location-summary"
 
