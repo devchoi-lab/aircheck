@@ -43,8 +43,8 @@ internal fun SavedBjdPreviewScreen(
     lng: Double,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    viewModel: SavedBjdPreviewViewModel = hiltViewModel(),
 ) {
-    val viewModel: SavedBjdPreviewViewModel = hiltViewModel()
     val state: SavedBjdPreviewState? by viewModel.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(viewModel, dongName, lat, lng) {

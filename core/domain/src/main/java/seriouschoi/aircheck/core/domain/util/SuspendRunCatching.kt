@@ -8,11 +8,10 @@ import kotlin.coroutines.cancellation.CancellationException
  * 표준 [runCatching]은 [CancellationException]까지 잡아서, 취소된 코루틴이 멈추지 않고 계속 진행된다.
  * kotlinx.coroutines에 대체 함수가 없어 직접 둔다 (Kotlin/kotlinx.coroutines#1814).
  */
-inline fun <T> suspendRunCatching(block: () -> T): Result<T> =
-    try {
-        Result.success(block())
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        Result.failure(e)
-    }
+inline fun <T> suspendRunCatching(block: () -> T): Result<T> = try {
+    Result.success(block())
+} catch (e: CancellationException) {
+    throw e
+} catch (e: Exception) {
+    Result.failure(e)
+}

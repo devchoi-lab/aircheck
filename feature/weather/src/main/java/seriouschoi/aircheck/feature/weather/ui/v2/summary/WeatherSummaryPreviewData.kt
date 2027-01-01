@@ -1,6 +1,5 @@
 package seriouschoi.aircheck.feature.weather.ui.v2.summary
 
-import java.time.LocalDate
 import seriouschoi.aircheck.core.resource.R
 import seriouschoi.aircheck.core.resource.UiText
 import seriouschoi.aircheck.core.resource.toDateText
@@ -11,6 +10,7 @@ import seriouschoi.aircheck.core.resource.toPercentText
 import seriouschoi.aircheck.core.resource.toPpmText
 import seriouschoi.aircheck.core.resource.toTemperatureText
 import seriouschoi.aircheck.feature.weather.ui.v2.common.ConditionState
+import java.time.LocalDate
 
 /** Preview에만 쓰는 가짜 값. 실제 화면과 테스트에서는 쓰지 않는다. */
 internal object WeatherSummaryPreviewData {
@@ -78,17 +78,13 @@ internal object WeatherSummaryPreviewData {
         air = emptyList(),
     )
 
-    private fun hour(
-        time: UiText,
-        condition: ConditionState,
-        temperature: Int?,
-        feelsLike: Int?,
-    ) = HourlyState(
-        time = time,
-        condition = condition,
-        temperature = temperature.toTemperatureText(),
-        feelsLike = feelsLike.toTemperatureText(),
-    )
+    private fun hour(time: UiText, condition: ConditionState, temperature: Int?, feelsLike: Int?) =
+        HourlyState(
+            time = time,
+            condition = condition,
+            temperature = temperature.toTemperatureText(),
+            feelsLike = feelsLike.toTemperatureText(),
+        )
 
     private fun day(
         offset: Long,

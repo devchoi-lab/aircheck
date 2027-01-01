@@ -26,7 +26,7 @@ private val DotSize = 6.dp
 private val ArrowSize = 12.dp
 
 /** 강조하지 않은 표시의 투명도. Material의 비활성 내용 투명도와 같다 */
-private const val InactiveAlpha = 0.38f
+private const val INACTIVE_ALPHA = 0.38f
 
 /**
  * 날씨 페이저에서 지금 몇 번째 위치를 보는지 알려 준다 (#293)
@@ -39,11 +39,7 @@ private const val InactiveAlpha = 0.38f
  * @param currentPage 지금 페이지. 0부터
  */
 @Composable
-internal fun PagerIndicator(
-    pageCount: Int,
-    currentPage: Int,
-    modifier: Modifier = Modifier,
-) {
+internal fun PagerIndicator(pageCount: Int, currentPage: Int, modifier: Modifier = Modifier) {
     val description: String =
         stringResource(R.string.weather_pager_indicator, currentPage + 1, pageCount)
     Row(
@@ -53,7 +49,7 @@ internal fun PagerIndicator(
     ) {
         repeat(pageCount) { index ->
             val color: Color = MaterialTheme.colorScheme.onSurface
-                .copy(alpha = if (index == currentPage) 1f else InactiveAlpha)
+                .copy(alpha = if (index == currentPage) 1f else INACTIVE_ALPHA)
             if (index == 0) {
                 Icon(
                     AcIcon.CurrentLocation.vector,

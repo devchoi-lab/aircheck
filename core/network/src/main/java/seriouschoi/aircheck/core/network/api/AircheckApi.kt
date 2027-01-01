@@ -8,7 +8,7 @@ import retrofit2.http.Query
 @Serializable
 data class VersionCheckResponse(
     val needUpdate: Boolean = false,
-    val updateUrl: String? = null
+    val updateUrl: String? = null,
 )
 
 // ── Retrofit API 인터페이스 ─────────────────────────────────────────────────
@@ -18,6 +18,6 @@ interface AircheckApi {
     @GET("api/v1/app/version")
     suspend fun checkVersion(
         @Query("osType") osType: String = "android",
-        @Query("versionCode") versionCode: Int
+        @Query("versionCode") versionCode: Int,
     ): VersionCheckResponse
 }

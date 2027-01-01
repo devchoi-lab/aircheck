@@ -71,8 +71,11 @@ internal class SavedBjdListViewModel @Inject constructor(
 
             SavedBjdListIntent.FinishEdit ->
                 _state.update { it.copy(mode = SavedBjdListUiState.Mode.VIEWING) }
+
             is SavedBjdListIntent.DeleteClicked -> delete(intent.code)
+
             SavedBjdListIntent.Retry -> loadRequests.trySend(Unit)
+
             is SavedBjdListIntent.Move ->
                 _state.update { it.moved(fromCode = intent.fromCode, toCode = intent.toCode) }
 

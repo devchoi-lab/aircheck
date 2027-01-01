@@ -6,9 +6,14 @@ package seriouschoi.aircheck.core.domain.model
  */
 sealed class DataError : Exception() {
     data object WeatherUnavailable : DataError()
+
     data object AirQualityUnavailable : DataError()
+
     data object LocationUnavailable : DataError()
+
     data object LocationPermissionDenied : DataError()
+
     data object DuplicateLocation : DataError()
+
     data class SavedLocationLimitExceeded(val limit: Int) : DataError()
 }

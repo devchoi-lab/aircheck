@@ -47,8 +47,8 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.ErrorBanner
 internal fun WeatherPagerScreen(
     onOpenLocations: () -> Unit,
     modifier: Modifier = Modifier,
+    viewModel: WeatherPagerViewModel = hiltViewModel(),
 ) {
-    val viewModel: WeatherPagerViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     WeatherPager(
@@ -83,6 +83,7 @@ private fun WeatherPager(
                 // 권한 없이 쓰려면 저장한 동을 봐야 해서 위치 관리로 보낸다
                 onDecline = onOpenLocations,
             )
+
             is PagerPage.Saved -> WeatherSummaryScreen(
                 lat = page.lat,
                 lng = page.lng,
@@ -91,6 +92,7 @@ private fun WeatherPager(
                 indicator = indicator,
                 viewModelKey = page.key,
             )
+
             PagerPage.LoadFailed -> LoadFailedPage(
                 onRetry = { onIntent(WeatherPagerIntent.Retry) },
                 actions = actions,

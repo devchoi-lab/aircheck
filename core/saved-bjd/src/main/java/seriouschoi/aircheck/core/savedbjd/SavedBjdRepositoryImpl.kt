@@ -16,14 +16,13 @@ import javax.inject.Singleton
 class SavedBjdRepositoryImpl @Inject constructor(
     private val dao: SavedBjdDao,
 ) : SavedBjdRepository {
-    override suspend fun save(bjd: SavedBjd, limit: Int): Result<Unit> =
-        suspendRunCatching {
-            try {
-                dao.save(bjd.toInfo(), limit)
-            } catch (e: SavedBjdFullException) {
-                throw SavedBjdLimitExceededException(e.limit)
-            }
+    override suspend fun save(bjd: SavedBjd, limit: Int): Result<Unit> = suspendRunCatching {
+        try {
+            dao.save(bjd.toInfo(), limit)
+        } catch (e: SavedBjdFullException) {
+            throw SavedBjdLimitExceededException(e.limit)
         }
+    }
 
     override fun observeAll(): Flow<List<SavedBjd>> =
         dao.observeAll().map { entities -> entities.map { it.toDomain() } }

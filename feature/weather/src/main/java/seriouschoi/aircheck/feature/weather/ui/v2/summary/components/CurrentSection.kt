@@ -34,10 +34,7 @@ private val HeroIconSize = 56.dp
  * 지역 이름은 [seriouschoi.aircheck.feature.weather.ui.v2.common.PageHeader]에 있다 (#254)
  */
 @Composable
-internal fun CurrentSection(
-    current: CurrentState,
-    modifier: Modifier = Modifier,
-) {
+internal fun CurrentSection(current: CurrentState, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxWidth()

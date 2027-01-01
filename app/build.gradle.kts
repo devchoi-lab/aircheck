@@ -50,10 +50,14 @@ android {
         versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 6
         versionName = "1.0.0"
     }
-    
+
     buildTypes {
         debug {
-            buildConfigField("String", "APP_CHECK_DEBUG_TOKEN", "\"b69f4d24-92dd-4e27-ba86-247ca838d843\"")
+            buildConfigField(
+                "String",
+                "APP_CHECK_DEBUG_TOKEN",
+                "\"b69f4d24-92dd-4e27-ba86-247ca838d843\"",
+            )
         }
         release {
             isMinifyEnabled = false
@@ -74,7 +78,7 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    buildFeatures { 
+    buildFeatures {
         compose = true
         buildConfig = true
     }
@@ -93,7 +97,8 @@ val vName = android.defaultConfig.versionName
 // APK 파일명
 androidComponents {
     onVariants { variant ->
-        val name = "aircheck-${variant.flavorName}-${variant.buildType}-$vCode-$vName-$buildTime.apk"
+        val name = "aircheck-${variant.flavorName}-${variant.buildType}" +
+            "-$vCode-$vName-$buildTime.apk"
         variant.outputs.forEach { it.outputFileName.set(name) }
     }
 }
@@ -124,19 +129,19 @@ dependencies {
     implementation(libs.play.services.location)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.play.services)
-    
+
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
-    
+
     // WorkManager
     implementation(libs.work.runtime)
     implementation(libs.hilt.work)
     ksp(libs.hilt.work.compiler)
-    
+
     // Firebase
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.crashlytics)
     implementation(libs.firebase.analytics)
-    
+
     debugImplementation(libs.compose.ui.tooling)
 }

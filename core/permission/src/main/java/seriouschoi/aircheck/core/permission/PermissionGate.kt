@@ -71,6 +71,7 @@ fun PermissionGate(
 
     when (status) {
         PermissionStatus.GRANTED -> content()
+
         PermissionStatus.NOT_REQUESTED, PermissionStatus.DENIED -> PermissionRequestView(
             message = permission.message,
             button = R.string.permission_button_allow,
@@ -79,6 +80,7 @@ fun PermissionGate(
             onDecline = onDecline,
             modifier = modifier,
         )
+
         PermissionStatus.DENIED_FOREVER -> PermissionRequestView(
             message = permission.deniedForeverMessage,
             button = R.string.permission_button_settings,

@@ -150,4 +150,3 @@ private fun AirPollutant.nameResId(): Int = when (this) {
 
 /** 에어코리아 1~4등급. 범위는 [AirMeasurement]가 만들 때 확인한다. */
 private fun Int.toAirGradeState(): AirGradeState = AirGradeState.entries[this - 1]
-

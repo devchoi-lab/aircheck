@@ -10,8 +10,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
-import seriouschoi.aircheck.core.domain.usecase.v2.SaveBjdUseCase
 import seriouschoi.aircheck.core.domain.repository.SavedBjdLimitExceededException
+import seriouschoi.aircheck.core.domain.usecase.v2.SaveBjdUseCase
 import javax.inject.Inject
 
 /**
@@ -72,6 +72,7 @@ internal class AreaPreviewViewModel @Inject constructor(
                     val effect: AreaPreviewEffect = when (error) {
                         is SavedBjdLimitExceededException ->
                             AreaPreviewEffect.LimitReached(error.limit)
+
                         else -> AreaPreviewEffect.SaveFailed
                     }
                     _effects.trySend(effect)

@@ -63,8 +63,8 @@ internal fun CurrentLocationWeatherScreen(
 private fun CurrentLocationContent(
     actions: @Composable RowScope.() -> Unit,
     indicator: @Composable () -> Unit,
+    viewModel: CurrentLocationViewModel = hiltViewModel(),
 ) {
-    val viewModel: CurrentLocationViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     when (val current = state) {
@@ -75,8 +75,9 @@ private fun CurrentLocationContent(
             actions = actions,
             indicator = indicator,
             // 페이저에서 저장한 동의 요약 화면과 같은 ViewModel을 쓰지 않게 (#270)
-            viewModelKey = SummaryViewModelKey,
+            viewModelKey = SUMMARY_VIEW_MODEL_KEY,
         )
+
         CurrentLocationUiState.Locating, CurrentLocationUiState.Failed -> LocatingView(
             state = current,
             onRetry = { viewModel.onIntent(CurrentLocationIntent.Retry) },
@@ -122,7 +123,7 @@ private fun LocatingView(
 private val CurrentLocationName: UiText =
     UiText.StringResource(R.string.label_current_location_name)
 private val LocateErrorMessage: UiText = UiText.StringResource(R.string.current_location_error)
-private const val SummaryViewModelKey: String = "current-location-summary"
+private const val SUMMARY_VIEW_MODEL_KEY: String = "current-location-summary"
 
 // region Preview
 

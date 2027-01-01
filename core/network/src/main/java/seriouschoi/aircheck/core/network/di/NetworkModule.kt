@@ -27,13 +27,12 @@ object NetworkModule {
     @Singleton
     fun provideOkHttpClient(
         apiConfig: ApiConfig,
-        appCheckInterceptor: AppCheckInterceptor
-    ): OkHttpClient =
-        OkHttpClient.Builder()
-            .addInterceptor(appCheckInterceptor)
-            .connectTimeout(apiConfig.connectTimeoutMs, TimeUnit.MILLISECONDS)
-            .readTimeout(apiConfig.timeoutMs, TimeUnit.MILLISECONDS)
-            .build()
+        appCheckInterceptor: AppCheckInterceptor,
+    ): OkHttpClient = OkHttpClient.Builder()
+        .addInterceptor(appCheckInterceptor)
+        .connectTimeout(apiConfig.connectTimeoutMs, TimeUnit.MILLISECONDS)
+        .readTimeout(apiConfig.timeoutMs, TimeUnit.MILLISECONDS)
+        .build()
 
     @Provides
     @Singleton

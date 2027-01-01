@@ -18,10 +18,10 @@ import java.util.Locale
  */
 sealed class UiText {
     data class DynamicString(val value: String) : UiText()
-    
+
     class StringResource(
         @param:StringRes val resId: Int,
-        vararg val args: Any
+        vararg val args: Any,
     ) : UiText()
 
     /**

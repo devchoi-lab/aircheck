@@ -12,17 +12,14 @@ import java.time.ZoneId
 /** 테스트에만 쓰는 날씨 요약. 기본값은 모두 받은 경우다. */
 internal val TODAY: LocalDate = LocalDate.of(2026, 12, 22)
 
-internal fun testDaily(
-    date: LocalDate = TODAY,
-    min: Double? = -4.4,
-    max: Double? = 5.6,
-) = WeatherSummary.Daily(
-    date = date,
-    condition = WeatherCondition.SNOW,
-    precipitationProbability = 70,
-    minTemperature = min,
-    maxTemperature = max,
-)
+internal fun testDaily(date: LocalDate = TODAY, min: Double? = -4.4, max: Double? = 5.6) =
+    WeatherSummary.Daily(
+        date = date,
+        condition = WeatherCondition.SNOW,
+        precipitationProbability = 70,
+        minTemperature = min,
+        maxTemperature = max,
+    )
 
 internal fun testSummary(
     today: LocalDate = TODAY,

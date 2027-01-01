@@ -39,19 +39,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
-import sh.calvin.reorderable.ReorderableItem
-import sh.calvin.reorderable.rememberReorderableLazyListState
 import seriouschoi.aircheck.core.designsystem.icon.AcScaledIcon
 import seriouschoi.aircheck.core.designsystem.theme.AcTheme
 import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
 import seriouschoi.aircheck.core.resource.R
 import seriouschoi.aircheck.core.resource.UiText
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.FullScreenError
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.rememberReorderableLazyListState
 
 /**
  * 저장한 법정동 관리 화면. (#235)
@@ -70,8 +70,8 @@ internal fun SavedBjdListScreen(
     onSearch: () -> Unit,
     onOpen: (SavedBjdItem) -> Unit,
     modifier: Modifier = Modifier,
+    viewModel: SavedBjdListViewModel = hiltViewModel(),
 ) {
-    val viewModel: SavedBjdListViewModel = hiltViewModel()
     val state: SavedBjdListUiState by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
     val deleteFailedMessage: String = stringResource(R.string.saved_bjd_delete_failed)
@@ -153,6 +153,7 @@ private fun SavedBjdListScreen(
         ) {
             when (state.status) {
                 SavedBjdListUiState.Status.LOADING -> Unit
+
                 SavedBjdListUiState.Status.FAILED -> FullScreenError(
                     message = UiText.StringResource(R.string.saved_bjd_load_failed),
                     onRetry = { onIntent(SavedBjdListIntent.Retry) },
@@ -232,7 +233,9 @@ private fun SavedBjdList(
                         item.weather?.let { weather -> { CurrentWeatherBadge(weather) } }
                     },
                     // 끌고 있는 줄이 다른 줄 위에 떠 보이게
-                    elevation = ListItemDefaults.elevation(elevation = if (isDragging) 4.dp else 0.dp),
+                    elevation = ListItemDefaults.elevation(
+                        elevation = if (isDragging) 4.dp else 0.dp,
+                    ),
                 ) {
                     Text(item.dongName)
                 }
