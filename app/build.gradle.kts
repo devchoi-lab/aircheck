@@ -30,15 +30,18 @@ android {
             }
         }
         create("release") {
-            val localProperties = rootProject.file("local.properties")
-            if (localProperties.exists()) {
-                val props = Properties()
-                localProperties.inputStream().use { props.load(it) }
-                storeFile = file(props.getProperty("RELEASE_STORE_FILE"))
-                storePassword = props.getProperty("RELEASE_STORE_PASSWORD")
-                keyAlias = props.getProperty("RELEASE_KEY_ALIAS")
-                keyPassword = props.getProperty("RELEASE_KEY_PASSWORD")
-            }
+            // release 서명 값은 local.properties에서 읽는다. 파일이나 값이 없으면 바로 실패한다 (#300)
+            // 키를 인수인계 받지 못한 상태라서다. 이 블록은 debug 빌드에서도 돈다
+            // release 키는 CI Prod에만 두고, debug만 빌드하는 CI는 가짜 값으로 채운다
+            val props = Properties()
+            rootProject.file("local.properties").inputStream().use { props.load(it) }
+
+            fun required(key: String): String =
+                props.getProperty(key) ?: error("local.properties에 $key 가 없다")
+            storeFile = file(required("RELEASE_STORE_FILE"))
+            storePassword = required("RELEASE_STORE_PASSWORD")
+            keyAlias = required("RELEASE_KEY_ALIAS")
+            keyPassword = required("RELEASE_KEY_PASSWORD")
         }
     }
 
