@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import seriouschoi.aircheck.feature.weather.ui.v2.common.LatLng
+import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryIntent
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryView
 
 /**
@@ -41,10 +42,19 @@ internal fun BjdWeatherScreen(
 
     WeatherSummaryView(
         state = state,
-        // 당기기와 다시 시도 모두 날씨만 다시 받는다
-        onIntent = { viewModel.onIntent(BjdWeatherIntent.Refresh) },
+        onIntent = { intent -> viewModel.onIntent(intent.toBjdWeatherIntent()) },
         modifier = modifier,
         actions = actions,
         indicator = indicator,
     )
+}
+
+/**
+ * 요약 화면의 동작을 법정동의 동작으로 바꾼다. 당기기와 다시 시도 모두 날씨만 다시 받는다.
+ *
+ * 타입마다 적는다. 요약 화면에 동작이 늘면 여기서 컴파일이 막혀, 어디로 보낼지 정하게 된다
+ */
+private fun WeatherSummaryIntent.toBjdWeatherIntent(): BjdWeatherIntent = when (this) {
+    WeatherSummaryIntent.Refresh -> BjdWeatherIntent.Refresh
+    WeatherSummaryIntent.Retry -> BjdWeatherIntent.Refresh
 }
