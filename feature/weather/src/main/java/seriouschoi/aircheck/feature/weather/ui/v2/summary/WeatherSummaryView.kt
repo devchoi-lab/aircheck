@@ -19,13 +19,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import seriouschoi.aircheck.core.designsystem.component.AcPullToRefreshBox
 import seriouschoi.aircheck.core.designsystem.icon.AcIcon
 import seriouschoi.aircheck.core.designsystem.theme.AcTheme
@@ -41,65 +37,29 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.HourlySecti
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.SummarySkeleton
 
 /**
- * 한 위치([lat], [lng])의 날씨 요약 화면. (#208)
+ * 한 위치의 날씨 요약. 상태를 받아 그리기만 한다. ViewModel을 모른다 (#208).
  *
- * 화면이 보이거나 위치가 바뀔 때 [WeatherSummaryIntent.Show]를 보낸다.
- *
- * @param locationName 보여 줄 지역 이름. 고른 법정동처럼 이름을 아는 경우에 넘긴다.
- *   null이면(현재 위치 등) 서버가 좌표로 찾아 준 이름을 쓴다
- * @param actions 맨 위 줄 오른쪽에 넣을 버튼 (#254). 이 화면은 버튼이 하는 일을 모른다.
- *   내용과 같이 스크롤되고, 로딩·오류 중에도 보인다. 버튼 한 개 기준으로 자리를 잡는다
- * @param indicator 맨 위 줄 아래에 넣을 페이저 인디케이터 (#293). 이 화면은 페이지를 모른다
- * @param locationIcon 맨 위 줄 이름 왼쪽 아이콘 (#295). 이 화면은 현재 위치인지 모른다
- * @param viewModelKey 한 화면(내비게이션 항목)에 이 화면을 여러 개 그릴 때 주는 키 (#270).
- *   페이저처럼 여러 개를 그리면서 키가 같으면 ViewModel 하나를 같이 써서, 마지막에 보낸 위치로 덮인다.
- *   ViewModel은 키별로 내비게이션 항목이 없어질 때까지 남는다
- */
-@Composable
-internal fun WeatherSummaryScreen(
-    lat: Double,
-    lng: Double,
-    locationName: String?,
-    modifier: Modifier = Modifier,
-    actions: @Composable RowScope.() -> Unit = {},
-    indicator: @Composable () -> Unit = {},
-    locationIcon: AcIcon = AcIcon.Location,
-    viewModelKey: String? = null,
-    viewModel: WeatherSummaryViewModel = hiltViewModel(key = viewModelKey),
-) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-
-    LaunchedEffect(viewModel, lat, lng, locationName) {
-        viewModel.onIntent(WeatherSummaryIntent.Show(lat, lng, locationName))
-    }
-
-    WeatherSummaryScreen(
-        state = state,
-        onIntent = viewModel::onIntent,
-        actions = actions,
-        indicator = indicator,
-        locationIcon = locationIcon,
-        modifier = modifier,
-    )
-}
-
-/**
- * 상태를 읽어 그리기만 한다. ViewModel을 모른다.
+ * 새로고침의 뜻이 쓰는 화면마다 달라서(법정동은 날씨만, 현재 위치는 위치부터) 새로고침은
+ * 이 화면이 하지 않고 [WeatherSummaryIntent]로 알리기만 한다 (#310).
  *
  * 로딩·오류·내용 모두 같은 [LazyColumn] 하나로 그린다 (#254).
  * 전체 화면 로딩·오류로 바꿔 그리면 맨 위 줄(지역 이름, 바깥 버튼)까지 사라지기 때문이다.
  *
  * - 맨 위 줄은 늘 있다
- * - 오류는 맨 위 줄 아래에 배너로 붙인다
+ * - 오류는 맨 위 줄 아래에 배너로 붙인다. 다시 시도를 누르면 [WeatherSummaryIntent.Retry]
  * - 받은 내용이 없으면 섹션 자리에 더미 박스를 그린다
- * - 당기면 [WeatherSummaryIntent.Refresh]를 보낸다 (#309)
+ * - 당기면 [WeatherSummaryIntent.Refresh] (#309)
  *
  * 불러오는 중 표시는 하나만 보인다. 받은 날씨가 있으면 당겨서 새로고침 표시기(동그라미)를 쓰고,
  * 없으면(처음 불러오기, 전체 실패 뒤 다시 시도) 맨 위 가로 막대를 쓴다.
- * 위치를 찾는 중 화면도 가로 막대라서, 좌표를 찾고 처음 불러올 때까지 막대가 이어져 보인다
+ *
+ * @param actions 맨 위 줄 오른쪽에 넣을 버튼 (#254). 이 화면은 버튼이 하는 일을 모른다.
+ *   내용과 같이 스크롤되고, 로딩·오류 중에도 보인다. 버튼 한 개 기준으로 자리를 잡는다
+ * @param indicator 맨 위 줄 아래에 넣을 페이저 인디케이터 (#293). 이 화면은 페이지를 모른다
+ * @param locationIcon 맨 위 줄 이름 왼쪽 아이콘 (#295). 이 화면은 현재 위치인지 모른다
  */
 @Composable
-private fun WeatherSummaryScreen(
+internal fun WeatherSummaryView(
     state: WeatherSummaryUiState,
     onIntent: (WeatherSummaryIntent) -> Unit,
     modifier: Modifier = Modifier,
@@ -107,7 +67,6 @@ private fun WeatherSummaryScreen(
     indicator: @Composable () -> Unit = {},
     locationIcon: AcIcon = AcIcon.Location,
 ) {
-    val onRefresh = { onIntent(WeatherSummaryIntent.Refresh) }
     val refreshing = state.isLoading && state.content != null
 
     // 시스템 바 여백은 modifier로 준다. modifier는 바깥(툴바가 있는 화면 등)에서 이미 쓴 여백을 빼고
@@ -115,7 +74,7 @@ private fun WeatherSummaryScreen(
     // 스크롤한 글자가 상태 바의 시계와 겹치지 않게 위쪽은 상태 바 아래에서 자른다
     AcPullToRefreshBox(
         isRefreshing = refreshing,
-        onRefresh = onRefresh,
+        onRefresh = { onIntent(WeatherSummaryIntent.Refresh) },
         modifier = modifier
             .fillMaxSize()
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)),
@@ -133,7 +92,9 @@ private fun WeatherSummaryScreen(
                     indicator = indicator,
                 )
             }
-            state.error?.let { error -> item { ErrorBanner(error.message(), onRefresh) } }
+            state.error?.let { error ->
+                item { ErrorBanner(error.message(), { onIntent(WeatherSummaryIntent.Retry) }) }
+            }
             val content: WeatherSummaryContent? = state.content
             if (content == null) {
                 item { SummarySkeleton(loading = state.error == null) }
@@ -155,6 +116,7 @@ private fun WeatherSummaryUiState.Error.message(): UiText = UiText.StringResourc
     when (this) {
         WeatherSummaryUiState.Error.LOAD_FAILED -> R.string.weather_summary_error
         WeatherSummaryUiState.Error.PARTIAL -> R.string.weather_summary_partial_error
+        WeatherSummaryUiState.Error.LOCATE_FAILED -> R.string.current_location_error
     },
 )
 
@@ -234,7 +196,7 @@ private fun PreviewOf(
     state: WeatherSummaryUiState,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    AcThemePreview { WeatherSummaryScreen(state = state, onIntent = {}, actions = actions) }
+    AcThemePreview { WeatherSummaryView(state = state, onIntent = {}, actions = actions) }
 }
 
 // endregion

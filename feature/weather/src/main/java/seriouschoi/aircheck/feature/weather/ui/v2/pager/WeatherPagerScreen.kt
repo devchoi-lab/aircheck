@@ -27,10 +27,11 @@ import seriouschoi.aircheck.core.designsystem.theme.AcTheme
 import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
 import seriouschoi.aircheck.core.resource.R
 import seriouschoi.aircheck.core.resource.UiText
+import seriouschoi.aircheck.feature.weather.ui.v2.bjdweather.BjdWeatherScreen
+import seriouschoi.aircheck.feature.weather.ui.v2.common.LatLng
 import seriouschoi.aircheck.feature.weather.ui.v2.common.PageHeader
 import seriouschoi.aircheck.feature.weather.ui.v2.common.PagerIndicator
 import seriouschoi.aircheck.feature.weather.ui.v2.currentlocation.CurrentLocationWeatherScreen
-import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryScreen
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.ErrorBanner
 
 /**
@@ -84,10 +85,9 @@ private fun WeatherPager(
                 onDecline = onOpenLocations,
             )
 
-            is PagerPage.Saved -> WeatherSummaryScreen(
-                lat = page.lat,
-                lng = page.lng,
-                locationName = page.dongName,
+            is PagerPage.Saved -> BjdWeatherScreen(
+                location = LatLng(page.lat, page.lng),
+                dongName = page.dongName,
                 actions = actions,
                 indicator = indicator,
                 viewModelKey = page.key,

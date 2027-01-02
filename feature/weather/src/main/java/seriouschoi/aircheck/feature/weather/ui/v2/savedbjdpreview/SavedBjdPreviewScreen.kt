@@ -25,10 +25,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import seriouschoi.aircheck.core.designsystem.theme.AcTheme
 import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
 import seriouschoi.aircheck.core.resource.R
-import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryScreen
+import seriouschoi.aircheck.feature.weather.ui.v2.bjdweather.BjdWeatherScreen
+import seriouschoi.aircheck.feature.weather.ui.v2.common.LatLng
 
 /**
- * 저장한 동의 날씨 미리보기 화면. [WeatherSummaryScreen]에 하단 닫기 버튼을 얹는다 (#239)
+ * 저장한 동의 날씨 미리보기 화면. [BjdWeatherScreen]에 하단 닫기 버튼을 얹는다 (#239)
  *
  * - 목록에서 잠깐 보는 화면이라 닫기만 한다
  * - 닫기는 하단 글자 버튼. 동 추가 미리보기와 같은 자리라 알아보기 쉽고 엄지가 닿는다
@@ -53,10 +54,9 @@ internal fun SavedBjdPreviewScreen(
 
     SavedBjdPreviewScreen(onClose = onClose, modifier = modifier) { contentModifier ->
         state?.let { bjd ->
-            WeatherSummaryScreen(
-                lat = bjd.lat,
-                lng = bjd.lng,
-                locationName = bjd.dongName,
+            BjdWeatherScreen(
+                location = LatLng(bjd.lat, bjd.lng),
+                dongName = bjd.dongName,
                 modifier = contentModifier,
             )
         }
