@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import seriouschoi.aircheck.core.designsystem.icon.AcIcon
 import seriouschoi.aircheck.core.designsystem.theme.AirGradeColor
 import seriouschoi.aircheck.core.domain.model.Coordinate
+import seriouschoi.aircheck.core.domain.model.v2.weather.WeatherSummary
 import seriouschoi.aircheck.core.resource.R
 import seriouschoi.aircheck.core.resource.UiText
 import seriouschoi.aircheck.feature.weather.ui.v2.common.ConditionState
@@ -11,12 +12,15 @@ import java.time.Duration
 import java.time.Instant
 
 /**
- * 날씨 요약 ViewModel이 관리하는 상태. 바뀌는 값은 모두 여기 둔다. (#208)
+ * 한 위치의 날씨를 받는 ViewModel이 들고 있는 날씨 상태. (#208)
+ *
+ * 법정동 날씨와 현재 위치 날씨 ViewModel이 같이 쓴다 (#310). 두 ViewModel은 하는 일이 달라서
+ * 나누되, 날씨를 받고 붙이는 일은 같아서 이 상태와 아래 함수를 같이 쓴다. 상속은 쓰지 않는다.
  *
  * 화면에는 [ui]만 내보낸다. 화면이 그리지 않는 값(위치)까지 넘기면 그 값이 바뀔 때도 상태가
  * 새로 나가고, 화면이 쓰면 안 되는 값에 손댈 수 있다.
  *
- * @param location 지금 [ui]의 내용이 어느 위치의 것인지. [WeatherSummaryIntent.Show] 전에는 null
+ * @param location 지금 [ui]의 내용이 어느 위치의 것인지. 위치를 받기 전에는 null
  * @param locationName 보여 줄 지역 이름. null이면 서버가 준 이름을 쓴다
  * @param loadedAt [ui]의 내용을 빠짐없이 받은 요청을 보낸 시각 (#306). 못 받았거나
  *   일부만 받았으면 null이라, 페이지에 돌아왔을 때 다시 받는다
@@ -43,6 +47,25 @@ internal val RELOAD_AFTER: Duration = Duration.ofMinutes(30)
 internal fun WeatherSummaryState.isFresh(now: Instant): Boolean {
     val loadedAt = loadedAt ?: return false
     return Duration.between(loadedAt, now) < RELOAD_AFTER
+}
+
+/** 받기 시작. 받아 둔 내용은 남기고 로딩을 켠다. 받은 시각은 지워서, 중간에 끊기면 다시 받게 한다 */
+internal fun WeatherSummaryState.loadingStarted(): WeatherSummaryState =
+    copy(ui = ui.startLoading(locationName), loadedAt = null)
+
+/**
+ * 받은 결과를 붙인다.
+ *
+ * @param requestedAt 요청을 보낸 시각. 응답이 늦게 와도 내용은 요청한 때의 것이라 이걸로 잰다.
+ *   못 받았거나 일부만 받았으면 남기지 않아서, 페이지에 돌아왔을 때 다시 받는다 (#306)
+ */
+internal fun WeatherSummaryState.loaded(
+    result: Result<WeatherSummary>,
+    requestedAt: Instant,
+): WeatherSummaryState {
+    val ui = ui.withResult(result, locationName = locationName)
+    val complete = ui.content != null && ui.error == null
+    return copy(ui = ui, loadedAt = if (complete) requestedAt else null)
 }
 
 /**
@@ -134,20 +157,15 @@ internal enum class AirGradeState(@param:StringRes val label: Int, val color: Ai
     SEVERE(R.string.air_grade_severe, AirGradeColor.Severe),
 }
 
-/** 화면에서 일어나는 동작 */
+/**
+ * 요약 화면에서 일어나는 동작. 무엇을 할지는 요약 화면을 쓰는 화면이 정한다 (#310).
+ *
+ * 법정동은 둘 다 날씨만 다시 받고, 현재 위치는 당기면 위치부터 다시 찾는다.
+ */
 internal sealed interface WeatherSummaryIntent {
-    /**
-     * 이 위치의 날씨를 보여 주기. 화면이 보일 때 보낸다.
-     * 같은 위치를 받은 지 [RELOAD_AFTER]가 안 됐으면 다시 받지 않는다 (#306)
-     *
-     * @param locationName 보여 줄 지역 이름. null이면 서버가 준 이름을 쓴다
-     */
-    data class Show(
-        val lat: Double,
-        val lng: Double,
-        val locationName: String?,
-    ) : WeatherSummaryIntent
-
-    /** 다시 받기 (실패 후 다시 시도). 받은 지 얼마 안 됐어도 다시 받는다 (#306) */
+    /** 당겨서 새로고침 */
     data object Refresh : WeatherSummaryIntent
+
+    /** 오류 배너의 다시 시도 */
+    data object Retry : WeatherSummaryIntent
 }

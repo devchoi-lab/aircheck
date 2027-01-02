@@ -1,4 +1,4 @@
-package seriouschoi.aircheck.feature.weather.ui.v2.summary
+package seriouschoi.aircheck.feature.weather.ui.v2.bjdweather
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -15,18 +15,23 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import seriouschoi.aircheck.core.domain.model.Coordinate
 import seriouschoi.aircheck.core.domain.usecase.v2.GetWeatherSummaryUseCase
+import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryState
+import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryUiState
+import seriouschoi.aircheck.feature.weather.ui.v2.summary.isFresh
+import seriouschoi.aircheck.feature.weather.ui.v2.summary.loaded
+import seriouschoi.aircheck.feature.weather.ui.v2.summary.loadingStarted
 import java.time.Clock
 import javax.inject.Inject
 
 /**
- * 날씨 요약 화면의 ViewModel. 한 위치의 날씨 상태만 맡는다. (#208)
+ * 법정동 날씨 화면의 ViewModel. 고른 동 한 곳의 날씨만 맡는다 (#208, #310).
  *
- * 보여 줄 위치는 [WeatherSummaryIntent.Show]로 받는다.
+ * 보여 줄 동은 [BjdWeatherIntent.Show]로 받는다. 위치가 고정이라 새로고침은 날씨만 다시 받는다.
  *
  * @param clock 받은 지 얼마나 됐는지 잰다 (#306). 테스트에서 시간을 옮기려고 주입받는다
  */
 @HiltViewModel
-internal class WeatherSummaryViewModel @Inject constructor(
+internal class BjdWeatherViewModel @Inject constructor(
     private val getWeatherSummary: GetWeatherSummaryUseCase,
     private val clock: Clock,
 ) : ViewModel() {
@@ -38,7 +43,7 @@ internal class WeatherSummaryViewModel @Inject constructor(
         .map { it.ui }
         .stateIn(viewModelScope, SharingStarted.Eagerly, _state.value.ui)
 
-    private val intents = Channel<WeatherSummaryIntent>(Channel.UNLIMITED)
+    private val intents = Channel<BjdWeatherIntent>(Channel.UNLIMITED)
 
     init {
         viewModelScope.launch {
@@ -48,22 +53,22 @@ internal class WeatherSummaryViewModel @Inject constructor(
         }
     }
 
-    fun onIntent(intent: WeatherSummaryIntent) {
+    fun onIntent(intent: BjdWeatherIntent) {
         intents.trySend(intent)
     }
 
-    private suspend fun handle(intent: WeatherSummaryIntent) {
+    private suspend fun handle(intent: BjdWeatherIntent) {
         when (intent) {
-            is WeatherSummaryIntent.Show -> show(
-                newLocation = Coordinate(intent.lat, intent.lng),
-                newName = intent.locationName,
+            is BjdWeatherIntent.Show -> show(
+                newLocation = Coordinate(intent.location.lat, intent.location.lng),
+                newName = intent.dongName,
             )
 
-            WeatherSummaryIntent.Refresh -> load()
+            BjdWeatherIntent.Refresh -> load()
         }
     }
 
-    private suspend fun show(newLocation: Coordinate, newName: String?) {
+    private suspend fun show(newLocation: Coordinate, newName: String) {
         val current = _state.value
         val sameLocation = newLocation == current.location && newName == current.locationName
         // 페이저는 보이는 페이지만 그려서, 페이지에 돌아올 때마다 Show가 다시 온다 (#306).
@@ -71,8 +76,10 @@ internal class WeatherSummaryViewModel @Inject constructor(
         if (sameLocation && current.isFresh(clock.instant())) return
 
         // 위치가 바뀌면 이전 위치의 내용을 비운다. 같은 위치면 새 결과가 올 때까지 남긴다
-        if (!sameLocation) {
-            _state.value = WeatherSummaryState(location = newLocation, locationName = newName)
+        _state.value = if (sameLocation) {
+            current
+        } else {
+            WeatherSummaryState(location = newLocation, locationName = newName)
         }
         load()
     }
@@ -80,16 +87,9 @@ internal class WeatherSummaryViewModel @Inject constructor(
     /** 위치를 받기 전(Show 전)의 Refresh는 무시한다. */
     private suspend fun load() {
         val location = _state.value.location ?: return
-        val locationName = _state.value.locationName
-        // 받기 시작한 시각으로 잰다. 응답이 늦게 와도 내용은 요청한 때의 것이다
         val requestedAt = clock.instant()
-        _state.update { it.copy(ui = it.ui.startLoading(locationName), loadedAt = null) }
+        _state.update { it.loadingStarted() }
         val result = getWeatherSummary(location.latitude, location.longitude)
-        _state.update {
-            val ui = it.ui.withResult(result, locationName = locationName)
-            // 못 받았거나 일부만 받았으면 돌아왔을 때 다시 받게 시각을 남기지 않는다
-            val complete = ui.content != null && ui.error == null
-            it.copy(ui = ui, loadedAt = if (complete) requestedAt else null)
-        }
+        _state.update { it.loaded(result, requestedAt) }
     }
 }

@@ -35,10 +35,11 @@ import kotlinx.coroutines.launch
 import seriouschoi.aircheck.core.designsystem.theme.AcTheme
 import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
 import seriouschoi.aircheck.core.resource.R
-import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryScreen
+import seriouschoi.aircheck.feature.weather.ui.v2.bjdweather.BjdWeatherScreen
+import seriouschoi.aircheck.feature.weather.ui.v2.common.LatLng
 
 /**
- * 고른 법정동의 날씨 미리보기 화면. [WeatherSummaryScreen]에 뒤로가기·추가하기를 얹는다. (#228)
+ * 고른 법정동의 날씨 미리보기 화면. [BjdWeatherScreen]에 뒤로가기·추가하기를 얹는다. (#228)
  *
  * - 두 버튼은 스크롤해도 보인다. 무슨 화면인지 알게
  * - 뒤로가기는 떠 있는 버튼. 앱바 한 줄이 날씨를 가리지 않게
@@ -112,10 +113,9 @@ internal fun AreaPreviewScreen(
         modifier = modifier,
     ) { contentModifier ->
         state?.let { area ->
-            WeatherSummaryScreen(
-                lat = area.lat,
-                lng = area.lng,
-                locationName = area.dongName,
+            BjdWeatherScreen(
+                location = LatLng(area.lat, area.lng),
+                dongName = area.dongName,
                 modifier = contentModifier,
             )
         }
