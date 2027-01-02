@@ -82,7 +82,16 @@ internal fun WeatherSummaryScreen(
 
     WeatherSummaryScreen(
         state = state,
-        onRefresh = onRefresh ?: { viewModel.onIntent(WeatherSummaryIntent.Refresh) },
+        onIntent = { intent ->
+            // 바깥이 넘긴 새로고침이 있으면 Refresh만 가로채 바깥에 넘긴다 (#310).
+            // 현재 위치는 좌표부터 다시 얻고, 찾으면 refreshKey가 올라 Show로 다시 받는다.
+            // ViewModel이 바깥 사정을 모르게, 넘길 곳은 ViewModel과 바깥을 둘 다 아는 여기서 정한다
+            if (intent == WeatherSummaryIntent.Refresh && onRefresh != null) {
+                onRefresh()
+            } else {
+                viewModel.onIntent(intent)
+            }
+        },
         actions = actions,
         indicator = indicator,
         locationIcon = locationIcon,
@@ -99,7 +108,7 @@ internal fun WeatherSummaryScreen(
  * - 맨 위 줄은 늘 있다
  * - 오류는 맨 위 줄 아래에 배너로 붙인다
  * - 받은 내용이 없으면 섹션 자리에 더미 박스를 그린다
- * - 당기거나 다시 시도를 누르면 [onRefresh]를 부른다 (#309)
+ * - 당기면 [WeatherSummaryIntent.Refresh]를 보낸다 (#309)
  *
  * 불러오는 중 표시는 하나만 보인다. 받은 날씨가 있으면 당겨서 새로고침 표시기(동그라미)를 쓰고,
  * 없으면(처음 불러오기, 전체 실패 뒤 다시 시도) 맨 위 가로 막대를 쓴다.
@@ -108,12 +117,13 @@ internal fun WeatherSummaryScreen(
 @Composable
 private fun WeatherSummaryScreen(
     state: WeatherSummaryUiState,
-    onRefresh: () -> Unit,
+    onIntent: (WeatherSummaryIntent) -> Unit,
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
     indicator: @Composable () -> Unit = {},
     locationIcon: AcIcon = AcIcon.Location,
 ) {
+    val onRefresh = { onIntent(WeatherSummaryIntent.Refresh) }
     val refreshing = state.isLoading && state.content != null
 
     // 시스템 바 여백은 modifier로 준다. modifier는 바깥(툴바가 있는 화면 등)에서 이미 쓴 여백을 빼고
@@ -240,7 +250,7 @@ private fun PreviewOf(
     state: WeatherSummaryUiState,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    AcThemePreview { WeatherSummaryScreen(state = state, onRefresh = {}, actions = actions) }
+    AcThemePreview { WeatherSummaryScreen(state = state, onIntent = {}, actions = actions) }
 }
 
 // endregion
