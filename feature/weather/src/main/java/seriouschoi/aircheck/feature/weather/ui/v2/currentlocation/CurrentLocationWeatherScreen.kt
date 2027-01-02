@@ -10,12 +10,11 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import seriouschoi.aircheck.core.designsystem.icon.AcIcon
 import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
-import seriouschoi.aircheck.core.domain.model.Coordinate
 import seriouschoi.aircheck.core.permission.AppPermission
 import seriouschoi.aircheck.core.permission.PermissionGate
+import seriouschoi.aircheck.feature.weather.ui.v2.common.LatLng
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryIntent
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryPreviewData
-import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryState
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryUiState
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryView
 
@@ -87,12 +86,10 @@ private fun FailedPreview() = PreviewOf(CurrentLocationState(locating = false, l
 @Composable
 private fun RelocateFailedPreview() = PreviewOf(
     CurrentLocationState(
-        weather = WeatherSummaryState(
-            location = Coordinate(latitude = 37.5665, longitude = 126.978),
-            ui = WeatherSummaryUiState(
-                WeatherSummaryPreviewData.content,
-                locationName = WeatherSummaryPreviewData.locationName,
-            ),
+        location = LatLng(lat = 37.5665, lng = 126.978),
+        ui = WeatherSummaryUiState(
+            WeatherSummaryPreviewData.content,
+            locationName = WeatherSummaryPreviewData.locationName,
         ),
         locating = false,
         locateFailed = true,

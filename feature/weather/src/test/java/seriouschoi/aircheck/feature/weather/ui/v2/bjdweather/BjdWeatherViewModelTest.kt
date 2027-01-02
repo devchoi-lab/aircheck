@@ -17,7 +17,7 @@ import seriouschoi.aircheck.core.domain.usecase.v2.GetWeatherSummaryUseCase
 import seriouschoi.aircheck.feature.weather.ui.v2.common.FakeWeatherSummaryRepository
 import seriouschoi.aircheck.feature.weather.ui.v2.common.LatLng
 import seriouschoi.aircheck.feature.weather.ui.v2.common.MutableClock
-import seriouschoi.aircheck.feature.weather.ui.v2.summary.RELOAD_AFTER
+import seriouschoi.aircheck.feature.weather.ui.v2.common.RELOAD_AFTER
 import java.time.Duration
 import java.time.Instant
 

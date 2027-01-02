@@ -13,13 +13,12 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import seriouschoi.aircheck.core.domain.model.Coordinate
 import seriouschoi.aircheck.core.domain.usecase.v2.GetWeatherSummaryUseCase
-import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryState
+import seriouschoi.aircheck.feature.weather.ui.v2.common.LatLng
+import seriouschoi.aircheck.feature.weather.ui.v2.common.isFresh
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryUiState
-import seriouschoi.aircheck.feature.weather.ui.v2.summary.isFresh
-import seriouschoi.aircheck.feature.weather.ui.v2.summary.loaded
-import seriouschoi.aircheck.feature.weather.ui.v2.summary.loadingStarted
+import seriouschoi.aircheck.feature.weather.ui.v2.summary.startLoading
+import seriouschoi.aircheck.feature.weather.ui.v2.summary.withResult
 import java.time.Clock
 import javax.inject.Inject
 
@@ -36,9 +35,9 @@ internal class BjdWeatherViewModel @Inject constructor(
     private val clock: Clock,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(WeatherSummaryState())
+    private val _state = MutableStateFlow(BjdWeatherState())
 
-    /** 화면에는 UI 상태만 내보낸다. 이유는 [WeatherSummaryState] 참고 */
+    /** 화면에는 UI 상태만 내보낸다. 이유는 [BjdWeatherState] 참고 */
     val state: StateFlow<WeatherSummaryUiState> = _state
         .map { it.ui }
         .stateIn(viewModelScope, SharingStarted.Eagerly, _state.value.ui)
@@ -59,37 +58,40 @@ internal class BjdWeatherViewModel @Inject constructor(
 
     private suspend fun handle(intent: BjdWeatherIntent) {
         when (intent) {
-            is BjdWeatherIntent.Show -> show(
-                newLocation = Coordinate(intent.location.lat, intent.location.lng),
-                newName = intent.dongName,
-            )
-
+            is BjdWeatherIntent.Show -> show(intent.location, intent.dongName)
             BjdWeatherIntent.Refresh -> load()
         }
     }
 
-    private suspend fun show(newLocation: Coordinate, newName: String) {
+    private suspend fun show(newLocation: LatLng, newName: String) {
         val current = _state.value
-        val sameLocation = newLocation == current.location && newName == current.locationName
+        val sameLocation = newLocation == current.location && newName == current.dongName
         // 페이저는 보이는 페이지만 그려서, 페이지에 돌아올 때마다 Show가 다시 온다 (#306).
         // 받은 지 얼마 안 됐으면 그대로 보여 준다
-        if (sameLocation && current.isFresh(clock.instant())) return
+        if (sameLocation && isFresh(current.loadedAt, clock.instant())) return
 
-        // 위치가 바뀌면 이전 위치의 내용을 비운다. 같은 위치면 새 결과가 올 때까지 남긴다
-        _state.value = if (sameLocation) {
-            current
-        } else {
-            WeatherSummaryState(location = newLocation, locationName = newName)
+        // 동이 바뀌면 이전 동의 내용을 비운다. 같은 동이면 새 결과가 올 때까지 남긴다
+        if (!sameLocation) {
+            _state.value =
+                BjdWeatherState(location = newLocation, dongName = newName)
         }
         load()
     }
 
-    /** 위치를 받기 전(Show 전)의 Refresh는 무시한다. */
+    /**
+     * 날씨를 받는다. Show 전의 Refresh는 무시한다.
+     *
+     * 받은 시각은 요청을 보낸 때로 남긴다. 응답이 늦게 와도 내용은 요청한 때의 것이다
+     */
     private suspend fun load() {
         val location = _state.value.location ?: return
         val requestedAt = clock.instant()
-        _state.update { it.loadingStarted() }
-        val result = getWeatherSummary(location.latitude, location.longitude)
-        _state.update { it.loaded(result, requestedAt) }
+        // 받는 동안은 시각을 지워서, 중간에 끊기면 돌아왔을 때 다시 받는다
+        _state.update { it.copy(ui = it.ui.startLoading(it.dongName), loadedAt = null) }
+        val result = getWeatherSummary(location.lat, location.lng)
+        _state.update {
+            val ui = it.ui.withResult(result, locationName = it.dongName)
+            it.copy(ui = ui, loadedAt = requestedAt.takeIf { ui.isComplete })
+        }
     }
 }

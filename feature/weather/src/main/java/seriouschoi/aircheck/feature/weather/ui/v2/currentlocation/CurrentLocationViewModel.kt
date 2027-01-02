@@ -15,10 +15,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import seriouschoi.aircheck.core.domain.usecase.v2.GetCurrentLocationUseCase
 import seriouschoi.aircheck.core.domain.usecase.v2.GetWeatherSummaryUseCase
+import seriouschoi.aircheck.feature.weather.ui.v2.common.LatLng
+import seriouschoi.aircheck.feature.weather.ui.v2.common.isFresh
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryUiState
-import seriouschoi.aircheck.feature.weather.ui.v2.summary.isFresh
-import seriouschoi.aircheck.feature.weather.ui.v2.summary.loaded
-import seriouschoi.aircheck.feature.weather.ui.v2.summary.loadingStarted
+import seriouschoi.aircheck.feature.weather.ui.v2.summary.startLoading
+import seriouschoi.aircheck.feature.weather.ui.v2.summary.withResult
 import java.time.Clock
 import javax.inject.Inject
 
@@ -80,16 +81,16 @@ internal class CurrentLocationViewModel @Inject constructor(
     /** 위치가 있고, 찾는 중·받는 중이 아니고, 받은 지 30분이 지났을 때 (#306) */
     private fun needsReload(): Boolean {
         val current = _state.value
-        return current.weather.location != null &&
+        return current.location != null &&
             !current.locating &&
-            !current.weather.ui.isLoading &&
-            !current.weather.isFresh(clock.instant())
+            !current.ui.isLoading &&
+            !isFresh(current.loadedAt, clock.instant())
     }
 
     /** 위치를 한 번도 못 찾았거나, 마지막으로 찾다가 실패했을 때 */
     private fun needsLocate(): Boolean {
         val current = _state.value
-        return current.weather.location == null || current.locateFailed
+        return current.location == null || current.locateFailed
     }
 
     private suspend fun locate() {
@@ -97,7 +98,9 @@ internal class CurrentLocationViewModel @Inject constructor(
         getCurrentLocation().fold(
             onSuccess = { coordinate ->
                 // 위치가 바뀌어도 이전 날씨는 새 결과가 올 때까지 남긴다
-                _state.update { it.copy(weather = it.weather.copy(location = coordinate)) }
+                _state.update {
+                    it.copy(location = LatLng(coordinate.latitude, coordinate.longitude))
+                }
                 load()
             },
             onFailure = {
@@ -106,20 +109,31 @@ internal class CurrentLocationViewModel @Inject constructor(
                     it.copy(
                         locating = false,
                         locateFailed = true,
-                        weather = it.weather.copy(ui = it.weather.ui.copy(isLoading = false)),
+                        ui = it.ui.copy(isLoading = false),
                     )
                 }
             },
         )
     }
 
-    /** 위치를 찾기 전의 요청은 무시한다 */
+    /**
+     * 날씨를 받는다. 위치를 찾기 전의 요청은 무시한다.
+     *
+     * 받은 시각은 요청을 보낸 때로 남긴다. 응답이 늦게 와도 내용은 요청한 때의 것이다
+     */
     private suspend fun load() {
-        val location = _state.value.weather.location ?: return
+        val location = _state.value.location ?: return
         val requestedAt = clock.instant()
-        // 위치 찾기를 취소하고 왔을 수 있어서 찾는 중도 끈다
-        _state.update { it.copy(locating = false, weather = it.weather.loadingStarted()) }
-        val result = getWeatherSummary(location.latitude, location.longitude)
-        _state.update { it.copy(weather = it.weather.loaded(result, requestedAt)) }
+        // 위치 찾기를 취소하고 왔을 수 있어서 찾는 중도 끈다.
+        // 받는 동안은 시각을 지워서, 중간에 끊기면 돌아왔을 때 다시 받는다.
+        // 이름은 서버가 찾아 준다
+        _state.update {
+            it.copy(locating = false, ui = it.ui.startLoading(locationName = null), loadedAt = null)
+        }
+        val result = getWeatherSummary(location.lat, location.lng)
+        _state.update {
+            val ui = it.ui.withResult(result, locationName = null)
+            it.copy(ui = ui, loadedAt = requestedAt.takeIf { ui.isComplete })
+        }
     }
 }
