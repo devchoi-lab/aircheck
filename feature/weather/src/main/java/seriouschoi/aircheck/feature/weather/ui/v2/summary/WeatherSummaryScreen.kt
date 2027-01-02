@@ -32,6 +32,7 @@ import seriouschoi.aircheck.core.designsystem.theme.AcTheme
 import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
 import seriouschoi.aircheck.core.resource.R
 import seriouschoi.aircheck.core.resource.UiText
+import seriouschoi.aircheck.feature.weather.ui.v2.common.LatLng
 import seriouschoi.aircheck.feature.weather.ui.v2.common.PageHeader
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.AirSection
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.CurrentSection
@@ -41,7 +42,7 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.HourlySecti
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.SummarySkeleton
 
 /**
- * 한 위치([lat], [lng])의 날씨 요약 화면. (#208)
+ * 한 위치([location])의 날씨 요약 화면. (#208)
  *
  * 화면이 보이거나 위치가 바뀔 때 [WeatherSummaryIntent.Show]를 보낸다.
  *
@@ -55,15 +56,13 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.SummarySkel
  * @param onRefresh 당기거나 다시 시도를 누름. null이면 이 화면이 날씨만 다시 받는다.
  *   현재 위치처럼 좌표부터 다시 얻어야 하는 바깥이 넘긴다 (#310)
  * @param refreshing 바깥이 새로고침 중 (좌표를 찾는 중 등). 날씨를 받는 중이 아니어도 표시기를 보인다
- * @param notice 바깥의 오류 (좌표를 못 찾음 등). 날씨 오류와 따로 맨 위 줄 아래에 배너로 보인다
  * @param viewModelKey 한 화면(내비게이션 항목)에 이 화면을 여러 개 그릴 때 주는 키 (#270).
  *   페이저처럼 여러 개를 그리면서 키가 같으면 ViewModel 하나를 같이 써서, 마지막에 보낸 위치로 덮인다.
  *   ViewModel은 키별로 내비게이션 항목이 없어질 때까지 남는다
  */
 @Composable
 internal fun WeatherSummaryScreen(
-    lat: Double,
-    lng: Double,
+    location: LatLng,
     locationName: String?,
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
@@ -72,14 +71,15 @@ internal fun WeatherSummaryScreen(
     refreshKey: Int = 0,
     onRefresh: (() -> Unit)? = null,
     refreshing: Boolean = false,
-    notice: UiText? = null,
     viewModelKey: String? = null,
     viewModel: WeatherSummaryViewModel = hiltViewModel(key = viewModelKey),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    LaunchedEffect(viewModel, lat, lng, locationName, refreshKey) {
-        viewModel.onIntent(WeatherSummaryIntent.Show(lat, lng, locationName, refreshKey))
+    LaunchedEffect(viewModel, location, locationName, refreshKey) {
+        viewModel.onIntent(
+            WeatherSummaryIntent.Show(location.lat, location.lng, locationName, refreshKey),
+        )
     }
 
     WeatherSummaryScreen(
@@ -89,7 +89,6 @@ internal fun WeatherSummaryScreen(
         indicator = indicator,
         locationIcon = locationIcon,
         refreshing = refreshing,
-        notice = notice,
         modifier = modifier,
     )
 }
@@ -118,7 +117,6 @@ private fun WeatherSummaryScreen(
     indicator: @Composable () -> Unit = {},
     locationIcon: AcIcon = AcIcon.Location,
     refreshing: Boolean = false,
-    notice: UiText? = null,
 ) {
     val showRefreshing = refreshing || (state.isLoading && state.content != null)
 
@@ -145,7 +143,6 @@ private fun WeatherSummaryScreen(
                     indicator = indicator,
                 )
             }
-            notice?.let { item { ErrorBanner(it, onRefresh) } }
             state.error?.let { error -> item { ErrorBanner(error.message(), onRefresh) } }
             val content: WeatherSummaryContent? = state.content
             if (content == null) {

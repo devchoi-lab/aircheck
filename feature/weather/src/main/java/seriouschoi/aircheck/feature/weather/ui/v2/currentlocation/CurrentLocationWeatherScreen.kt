@@ -2,6 +2,7 @@ package seriouschoi.aircheck.feature.weather.ui.v2.currentlocation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -26,6 +28,7 @@ import seriouschoi.aircheck.core.permission.AppPermission
 import seriouschoi.aircheck.core.permission.PermissionGate
 import seriouschoi.aircheck.core.resource.R
 import seriouschoi.aircheck.core.resource.UiText
+import seriouschoi.aircheck.feature.weather.ui.v2.common.LatLng
 import seriouschoi.aircheck.feature.weather.ui.v2.common.PageHeader
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryScreen
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.ErrorBanner
@@ -69,20 +72,11 @@ private fun CurrentLocationContent(
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     when (val current = state) {
-        is CurrentLocationUiState.Located -> WeatherSummaryScreen(
-            lat = current.lat,
-            lng = current.lng,
-            locationName = null,
+        is CurrentLocationUiState.Located -> LocatedView(
+            state = current,
+            onRefresh = { viewModel.onIntent(CurrentLocationIntent.Refresh) },
             actions = actions,
             indicator = indicator,
-            locationIcon = CurrentLocationIcon,
-            // 당기면 위치부터 다시 찾는다. 찾으면 refreshKey가 올라 요약 화면이 날씨를 다시 받는다 (#310)
-            refreshKey = current.refreshKey,
-            onRefresh = { viewModel.onIntent(CurrentLocationIntent.Refresh) },
-            refreshing = current.relocating,
-            notice = if (current.relocateFailed) LocateErrorMessage else null,
-            // 페이저에서 저장한 동의 요약 화면과 같은 ViewModel을 쓰지 않게 (#270)
-            viewModelKey = SUMMARY_VIEW_MODEL_KEY,
         )
 
         CurrentLocationUiState.Locating, CurrentLocationUiState.Failed -> LocatingView(
@@ -90,6 +84,50 @@ private fun CurrentLocationContent(
             onRetry = { viewModel.onIntent(CurrentLocationIntent.Retry) },
             actions = actions,
             indicator = indicator,
+        )
+    }
+}
+
+/**
+ * 좌표를 얻은 뒤의 화면. 요약 화면을 그리고, 당겨서 다시 찾기에 실패하면 그 위에 배너를 붙인다.
+ *
+ * 위치를 못 찾은 건 이 화면의 일이라 배너를 요약 화면에 넘기지 않고 여기서 그린다 (#310).
+ * 그래서 배너는 요약 화면의 맨 위 줄보다 위에 붙고, 날씨 오류까지 있으면 배너가 두 줄이 된다.
+ * 시스템 바 여백은 여기서 주면 요약 화면에는 남은 만큼만 들어가 두 번 들어가지 않는다
+ */
+@Composable
+private fun LocatedView(
+    state: CurrentLocationUiState.Located,
+    onRefresh: () -> Unit,
+    actions: @Composable RowScope.() -> Unit,
+    indicator: @Composable () -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)),
+    ) {
+        if (state.relocateFailed) {
+            // 요약 화면의 맨 위 여백과 같게 띄운다. 안 띄우면 상태 바에 붙어 보인다
+            ErrorBanner(
+                LocateErrorMessage,
+                onRefresh,
+                Modifier.padding(top = AcTheme.spacing.small),
+            )
+        }
+        WeatherSummaryScreen(
+            location = LatLng(state.lat, state.lng),
+            locationName = null,
+            modifier = Modifier.weight(1f),
+            actions = actions,
+            indicator = indicator,
+            locationIcon = CurrentLocationIcon,
+            // 당기면 위치부터 다시 찾는다. 찾으면 refreshKey가 올라 요약 화면이 날씨를 다시 받는다 (#310)
+            refreshKey = state.refreshKey,
+            onRefresh = onRefresh,
+            refreshing = state.relocating,
+            // 페이저에서 저장한 동의 요약 화면과 같은 ViewModel을 쓰지 않게 (#270)
+            viewModelKey = SUMMARY_VIEW_MODEL_KEY,
         )
     }
 }

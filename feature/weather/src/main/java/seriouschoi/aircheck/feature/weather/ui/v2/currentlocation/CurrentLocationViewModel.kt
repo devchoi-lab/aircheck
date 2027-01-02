@@ -27,30 +27,33 @@ internal class CurrentLocationViewModel @Inject constructor(
     private val _state = MutableStateFlow<CurrentLocationUiState>(CurrentLocationUiState.Locating)
     val state: StateFlow<CurrentLocationUiState> = _state.asStateFlow()
 
-    /** 위치 찾기 요청. 처음 한 번과 다시 시도할 때 보낸다. 찾는 중에 또 오면 하나로 합친다 */
-    private val locateRequests = Channel<Unit>(Channel.CONFLATED)
-
-    /** 좌표를 얻은 뒤 다시 찾기 요청 (#310). 찾는 중에 또 오면 하나로 합친다 */
-    private val relocateRequests = Channel<Unit>(Channel.CONFLATED)
+    /**
+     * 받은 동작. 차례대로 처리하되, 찾는 중에 새 동작이 오면 하던 찾기를 그만두고 새것을 한다.
+     * 동작을 버리지 않게 다 쌓는다. 합치면 다시 시도 뒤에 온 새로고침이 다시 시도를 지울 수 있다
+     */
+    private val intents = Channel<CurrentLocationIntent>(Channel.UNLIMITED)
 
     init {
-        locateRequests.trySend(Unit)
+        // 처음 찾기는 다시 시도와 같은 일이다
+        intents.trySend(CurrentLocationIntent.Retry)
         viewModelScope.launch {
-            locateRequests.receiveAsFlow().collectLatest {
-                _state.value = CurrentLocationUiState.Locating
-                _state.value = getCurrentLocation().toCurrentLocationUiState()
+            intents.receiveAsFlow().collectLatest { intent ->
+                when (intent) {
+                    CurrentLocationIntent.Retry -> locate()
+                    CurrentLocationIntent.Refresh -> relocate()
+                }
             }
-        }
-        viewModelScope.launch {
-            relocateRequests.receiveAsFlow().collectLatest { relocate() }
         }
     }
 
     fun onIntent(intent: CurrentLocationIntent) {
-        when (intent) {
-            CurrentLocationIntent.Retry -> locateRequests.trySend(Unit)
-            CurrentLocationIntent.Refresh -> relocateRequests.trySend(Unit)
-        }
+        intents.trySend(intent)
+    }
+
+    /** 찾는 중 화면으로 바꾸고 찾는다 */
+    private suspend fun locate() {
+        _state.value = CurrentLocationUiState.Locating
+        _state.value = getCurrentLocation().toCurrentLocationUiState()
     }
 
     /** 이전 좌표를 둔 채 다시 찾는다. 못 찾으면 이전 좌표와 날씨를 그대로 두고 실패만 알린다 */

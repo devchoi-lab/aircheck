@@ -35,6 +35,7 @@ import kotlinx.coroutines.launch
 import seriouschoi.aircheck.core.designsystem.theme.AcTheme
 import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
 import seriouschoi.aircheck.core.resource.R
+import seriouschoi.aircheck.feature.weather.ui.v2.common.LatLng
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryScreen
 
 /**
@@ -113,8 +114,7 @@ internal fun AreaPreviewScreen(
     ) { contentModifier ->
         state?.let { area ->
             WeatherSummaryScreen(
-                lat = area.lat,
-                lng = area.lng,
+                location = LatLng(area.lat, area.lng),
                 locationName = area.dongName,
                 modifier = contentModifier,
             )

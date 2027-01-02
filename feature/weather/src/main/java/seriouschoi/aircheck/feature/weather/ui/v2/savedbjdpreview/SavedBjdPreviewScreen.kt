@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import seriouschoi.aircheck.core.designsystem.theme.AcTheme
 import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
 import seriouschoi.aircheck.core.resource.R
+import seriouschoi.aircheck.feature.weather.ui.v2.common.LatLng
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryScreen
 
 /**
@@ -54,8 +55,7 @@ internal fun SavedBjdPreviewScreen(
     SavedBjdPreviewScreen(onClose = onClose, modifier = modifier) { contentModifier ->
         state?.let { bjd ->
             WeatherSummaryScreen(
-                lat = bjd.lat,
-                lng = bjd.lng,
+                location = LatLng(bjd.lat, bjd.lng),
                 locationName = bjd.dongName,
                 modifier = contentModifier,
             )

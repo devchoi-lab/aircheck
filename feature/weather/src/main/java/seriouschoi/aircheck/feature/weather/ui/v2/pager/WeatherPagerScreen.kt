@@ -27,6 +27,7 @@ import seriouschoi.aircheck.core.designsystem.theme.AcTheme
 import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
 import seriouschoi.aircheck.core.resource.R
 import seriouschoi.aircheck.core.resource.UiText
+import seriouschoi.aircheck.feature.weather.ui.v2.common.LatLng
 import seriouschoi.aircheck.feature.weather.ui.v2.common.PageHeader
 import seriouschoi.aircheck.feature.weather.ui.v2.common.PagerIndicator
 import seriouschoi.aircheck.feature.weather.ui.v2.currentlocation.CurrentLocationWeatherScreen
@@ -85,8 +86,7 @@ private fun WeatherPager(
             )
 
             is PagerPage.Saved -> WeatherSummaryScreen(
-                lat = page.lat,
-                lng = page.lng,
+                location = LatLng(page.lat, page.lng),
                 locationName = page.dongName,
                 actions = actions,
                 indicator = indicator,
