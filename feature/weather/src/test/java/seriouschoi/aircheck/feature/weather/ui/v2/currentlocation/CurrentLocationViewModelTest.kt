@@ -12,7 +12,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import seriouschoi.aircheck.core.domain.model.Coordinate
@@ -22,6 +22,7 @@ import seriouschoi.aircheck.core.domain.usecase.v2.GetWeatherSummaryUseCase
 import seriouschoi.aircheck.feature.weather.ui.v2.common.FakeWeatherSummaryRepository
 import seriouschoi.aircheck.feature.weather.ui.v2.common.LatLng
 import seriouschoi.aircheck.feature.weather.ui.v2.common.MutableClock
+import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryUiState
 import java.time.Instant
 
 /**
@@ -45,11 +46,11 @@ class CurrentLocationViewModelTest {
     fun `실패 후 다시 시도하면 다시 찾아서 그 위치의 날씨를 받는다`() = runTest(dispatcher) {
         val viewModel = viewModel(listOf(FAILED, SEOUL))
         advanceUntilIdle()
-        assertEquals(CurrentLocationUiState.Failed, viewModel.state.value)
+        assertEquals(LOCATE_FAILED, viewModel.state.value.error)
 
         viewModel.onIntent(CurrentLocationIntent.Retry)
         advanceUntilIdle()
-        assertTrue(viewModel.state.value is CurrentLocationUiState.Located)
+        assertNull(viewModel.state.value.error)
         assertEquals(listOf(LatLng(37.5665, 126.978)), weather.requests)
     }
 
@@ -70,9 +71,9 @@ class CurrentLocationViewModelTest {
 
         viewModel.onIntent(CurrentLocationIntent.Refresh)
         advanceUntilIdle()
-        val state = viewModel.state.value as CurrentLocationUiState.Located
-        assertTrue(state.relocateFailed)
-        assertNotNull(state.weather.content)
+        val state = viewModel.state.value
+        assertEquals(LOCATE_FAILED, state.error)
+        assertNotNull(state.content)
         assertEquals(1, weather.requests.size)
     }
 
@@ -83,6 +84,7 @@ class CurrentLocationViewModelTest {
     )
 
     private companion object {
+        val LOCATE_FAILED = WeatherSummaryUiState.Error.LOCATE_FAILED
         val FAILED = Result.failure<Coordinate>(IllegalStateException("현재 위치를 얻지 못했다"))
         val SEOUL = Result.success(Coordinate(latitude = 37.5665, longitude = 126.978))
         val MYEONGDONG = Result.success(Coordinate(latitude = 37.5636, longitude = 126.985))

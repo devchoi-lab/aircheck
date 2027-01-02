@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import seriouschoi.aircheck.core.domain.usecase.v2.GetCurrentLocationUseCase
 import seriouschoi.aircheck.core.domain.usecase.v2.GetWeatherSummaryUseCase
+import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryUiState
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.isFresh
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.loaded
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.loadingStarted
@@ -38,7 +39,7 @@ internal class CurrentLocationViewModel @Inject constructor(
 
     private val _state = MutableStateFlow(CurrentLocationState())
 
-    val state: StateFlow<CurrentLocationUiState> = _state
+    val state: StateFlow<WeatherSummaryUiState> = _state
         .map { it.toUiState() }
         .stateIn(viewModelScope, SharingStarted.Eagerly, _state.value.toUiState())
 
@@ -67,9 +68,12 @@ internal class CurrentLocationViewModel @Inject constructor(
             // 할 일이 없으면 보내지 않는다. 보내기만 해도 하던 위치 찾기가 취소되기 때문이다
             CurrentLocationIntent.Shown -> if (needsReload()) works.trySend(Work.LOAD)
 
-            CurrentLocationIntent.Refresh, CurrentLocationIntent.Retry -> works.trySend(Work.LOCATE)
+            CurrentLocationIntent.Refresh -> works.trySend(Work.LOCATE)
 
-            CurrentLocationIntent.RetryWeather -> works.trySend(Work.LOAD)
+            // 무엇이 실패했는지는 여기서 안다. 화면은 다시 시도만 알린다
+            CurrentLocationIntent.Retry -> works.trySend(
+                if (needsLocate()) Work.LOCATE else Work.LOAD,
+            )
         }
     }
 
@@ -80,6 +84,12 @@ internal class CurrentLocationViewModel @Inject constructor(
             !current.locating &&
             !current.weather.ui.isLoading &&
             !current.weather.isFresh(clock.instant())
+    }
+
+    /** 위치를 한 번도 못 찾았거나, 마지막으로 찾다가 실패했을 때 */
+    private fun needsLocate(): Boolean {
+        val current = _state.value
+        return current.weather.location == null || current.locateFailed
     }
 
     private suspend fun locate() {

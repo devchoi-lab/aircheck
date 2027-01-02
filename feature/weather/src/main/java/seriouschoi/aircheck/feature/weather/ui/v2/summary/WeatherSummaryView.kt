@@ -50,12 +50,9 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.SummarySkel
  * - 받은 내용이 없으면 섹션 자리에 더미 박스를 그린다
  * - 당기면 [WeatherSummaryIntent.Refresh] (#309)
  *
- * 불러오는 중 표시는 하나만 보인다. [refreshing]이면 당겨서 새로고침 표시기(동그라미)를 쓰고,
- * 아니면서 불러오는 중이면(처음 불러오기, 전체 실패 뒤 다시 시도) 맨 위 가로 막대를 쓴다.
- * 위치를 찾는 중 화면도 가로 막대라서, 좌표를 찾고 처음 불러올 때까지 막대가 이어져 보인다
+ * 불러오는 중 표시는 하나만 보인다. 받은 날씨가 있으면 당겨서 새로고침 표시기(동그라미)를 쓰고,
+ * 없으면(처음 불러오기, 전체 실패 뒤 다시 시도) 맨 위 가로 막대를 쓴다.
  *
- * @param refreshing 동그라미를 보일지. 기본은 받은 날씨가 있는데 다시 받는 중일 때다.
- *   현재 위치는 위치를 다시 찾는 동안에도 켠다
  * @param actions 맨 위 줄 오른쪽에 넣을 버튼 (#254). 이 화면은 버튼이 하는 일을 모른다.
  *   내용과 같이 스크롤되고, 로딩·오류 중에도 보인다. 버튼 한 개 기준으로 자리를 잡는다
  * @param indicator 맨 위 줄 아래에 넣을 페이저 인디케이터 (#293). 이 화면은 페이지를 모른다
@@ -66,11 +63,12 @@ internal fun WeatherSummaryView(
     state: WeatherSummaryUiState,
     onIntent: (WeatherSummaryIntent) -> Unit,
     modifier: Modifier = Modifier,
-    refreshing: Boolean = state.isLoading && state.content != null,
     actions: @Composable RowScope.() -> Unit = {},
     indicator: @Composable () -> Unit = {},
     locationIcon: AcIcon = AcIcon.Location,
 ) {
+    val refreshing = state.isLoading && state.content != null
+
     // 시스템 바 여백은 modifier로 준다. modifier는 바깥(툴바가 있는 화면 등)에서 이미 쓴 여백을 빼고
     // 계산해서, 이 화면을 다른 화면 안에 넣어도 여백이 두 번 들어가지 않는다.
     // 스크롤한 글자가 상태 바의 시계와 겹치지 않게 위쪽은 상태 바 아래에서 자른다
@@ -118,6 +116,7 @@ private fun WeatherSummaryUiState.Error.message(): UiText = UiText.StringResourc
     when (this) {
         WeatherSummaryUiState.Error.LOAD_FAILED -> R.string.weather_summary_error
         WeatherSummaryUiState.Error.PARTIAL -> R.string.weather_summary_partial_error
+        WeatherSummaryUiState.Error.LOCATE_FAILED -> R.string.current_location_error
     },
 )
 

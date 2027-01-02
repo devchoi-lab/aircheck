@@ -75,7 +75,8 @@ internal fun WeatherSummaryState.loaded(
  * - [content] 없음 + [error] 있음: 전체 실패. 다시 시도만 할 수 있다
  * - [content] 있음 + [error] 있음: 일부를 못 받았거나 새로고침에 실패했다. 받은 내용은 남긴다
  *
- * @param isLoading 불러오는 중. [content]가 있으면 새로고침 중이다
+ * @param isLoading 불러오는 중. [content]가 있으면 새로고침 중이다.
+ *   현재 위치는 위치를 찾는 중도 여기에 넣는다 (#310)
  * @param locationName 맨 위 줄의 지역 이름. 내용을 받기 전에도 보이게 [content] 밖에 둔다 (#254).
  *   불러오기를 시작하기 전에는 null
  */
@@ -92,6 +93,12 @@ internal data class WeatherSummaryUiState(
 
         /** 일부 항목을 못 받음. 받은 내용 위에 배너 */
         PARTIAL,
+
+        /**
+         * 현재 위치를 못 찾음. 현재 위치 화면만 쓴다 (#310).
+         * 받아 둔 날씨가 없으면 더미 위에, 있으면(다시 찾다 실패) 내용 위에 배너
+         */
+        LOCATE_FAILED,
     }
 }
 
