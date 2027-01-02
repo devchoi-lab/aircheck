@@ -48,7 +48,7 @@ class CurrentLocationViewModelTest {
         advanceUntilIdle()
         assertEquals(LOCATE_FAILED, viewModel.state.value.error)
 
-        viewModel.onIntent(CurrentLocationIntent.Retry)
+        viewModel.onIntent(CurrentLocationIntent.Refresh)
         advanceUntilIdle()
         assertNull(viewModel.state.value.error)
         assertEquals(listOf(LatLng(37.5665, 126.978)), weather.requests)

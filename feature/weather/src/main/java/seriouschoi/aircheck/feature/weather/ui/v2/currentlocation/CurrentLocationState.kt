@@ -33,9 +33,9 @@ internal sealed interface CurrentLocationIntent {
     /** 페이지가 보임. 받은 지 30분이 지났으면 날씨만 다시 받는다 (#306) */
     data object Shown : CurrentLocationIntent
 
-    /** 당겨서 새로고침. 위치부터 다시 찾고, 찾은 곳의 날씨를 받는다 (#310) */
+    /**
+     * 당겨서 새로고침, 오류 배너의 다시 시도 (#310).
+     * 위치부터 다시 찾고, 찾은 곳의 날씨를 받는다. 그 사이 이동했을 수 있어서, 날씨만 실패했어도 위치부터 찾는다
+     */
     data object Refresh : CurrentLocationIntent
-
-    /** 오류 배너의 다시 시도. 위치를 못 찾았으면 위치부터, 아니면 날씨만 다시 받는다 */
-    data object Retry : CurrentLocationIntent
 }

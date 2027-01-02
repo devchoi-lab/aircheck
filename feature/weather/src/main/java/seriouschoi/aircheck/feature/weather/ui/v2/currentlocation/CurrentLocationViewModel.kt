@@ -70,11 +70,6 @@ internal class CurrentLocationViewModel @Inject constructor(
             CurrentLocationIntent.Shown -> if (needsReload()) works.trySend(Work.LOAD)
 
             CurrentLocationIntent.Refresh -> works.trySend(Work.LOCATE)
-
-            // 무엇이 실패했는지는 여기서 안다. 화면은 다시 시도만 알린다
-            CurrentLocationIntent.Retry -> works.trySend(
-                if (needsLocate()) Work.LOCATE else Work.LOAD,
-            )
         }
     }
 
@@ -85,12 +80,6 @@ internal class CurrentLocationViewModel @Inject constructor(
             !current.locating &&
             !current.ui.isLoading &&
             !isFresh(current.loadedAt, clock.instant())
-    }
-
-    /** 위치를 한 번도 못 찾았거나, 마지막으로 찾다가 실패했을 때 */
-    private fun needsLocate(): Boolean {
-        val current = _state.value
-        return current.location == null || current.locateFailed
     }
 
     private suspend fun locate() {

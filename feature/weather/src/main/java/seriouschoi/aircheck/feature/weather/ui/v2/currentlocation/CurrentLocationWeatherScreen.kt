@@ -13,7 +13,6 @@ import seriouschoi.aircheck.core.designsystem.theme.AcThemePreview
 import seriouschoi.aircheck.core.permission.AppPermission
 import seriouschoi.aircheck.core.permission.PermissionGate
 import seriouschoi.aircheck.feature.weather.ui.v2.common.LatLng
-import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryIntent
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryPreviewData
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryUiState
 import seriouschoi.aircheck.feature.weather.ui.v2.summary.WeatherSummaryView
@@ -60,16 +59,12 @@ private fun CurrentLocationContent(
 
     WeatherSummaryView(
         state = state,
-        onIntent = { intent -> viewModel.onIntent(intent.toCurrentLocationIntent()) },
+        // 당기기와 다시 시도 모두 위치부터 다시 찾는다
+        onIntent = { viewModel.onIntent(CurrentLocationIntent.Refresh) },
         actions = actions,
         indicator = indicator,
         locationIcon = AcIcon.CurrentLocation,
     )
-}
-
-private fun WeatherSummaryIntent.toCurrentLocationIntent(): CurrentLocationIntent = when (this) {
-    WeatherSummaryIntent.Refresh -> CurrentLocationIntent.Refresh
-    WeatherSummaryIntent.Retry -> CurrentLocationIntent.Retry
 }
 
 // region Preview
