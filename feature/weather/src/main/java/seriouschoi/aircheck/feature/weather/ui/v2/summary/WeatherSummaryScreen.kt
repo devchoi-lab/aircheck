@@ -52,9 +52,8 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.SummarySkel
  *   내용과 같이 스크롤되고, 로딩·오류 중에도 보인다. 버튼 한 개 기준으로 자리를 잡는다
  * @param indicator 맨 위 줄 아래에 넣을 페이저 인디케이터 (#293). 이 화면은 페이지를 모른다
  * @param locationIcon 맨 위 줄 이름 왼쪽 아이콘 (#295). 이 화면은 현재 위치인지 모른다
- * @param refreshKey 바깥에서 새로고침했음을 알리는 번호 (#310). [WeatherSummaryIntent.Show] 참고
- * @param onRefresh 당기거나 다시 시도를 누름. null이면 이 화면이 날씨만 다시 받는다.
- *   현재 위치처럼 좌표부터 다시 얻어야 하는 바깥이 넘긴다 (#310)
+ * @param onRefresh 당기거나 다시 시도를 누름. 이 화면은 날씨를 다시 받고, 바깥에도 알린다 (#310).
+ *   현재 위치처럼 좌표도 다시 얻어야 하는 바깥이 넘긴다. 좌표가 바뀌면 새 좌표로 다시 받는다
  * @param viewModelKey 한 화면(내비게이션 항목)에 이 화면을 여러 개 그릴 때 주는 키 (#270).
  *   페이저처럼 여러 개를 그리면서 키가 같으면 ViewModel 하나를 같이 써서, 마지막에 보낸 위치로 덮인다.
  *   ViewModel은 키별로 내비게이션 항목이 없어질 때까지 남는다
@@ -67,30 +66,21 @@ internal fun WeatherSummaryScreen(
     actions: @Composable RowScope.() -> Unit = {},
     indicator: @Composable () -> Unit = {},
     locationIcon: AcIcon = AcIcon.Location,
-    refreshKey: Int = 0,
     onRefresh: (() -> Unit)? = null,
     viewModelKey: String? = null,
     viewModel: WeatherSummaryViewModel = hiltViewModel(key = viewModelKey),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    LaunchedEffect(viewModel, location, locationName, refreshKey) {
-        viewModel.onIntent(
-            WeatherSummaryIntent.Show(location.lat, location.lng, locationName, refreshKey),
-        )
+    LaunchedEffect(viewModel, location, locationName) {
+        viewModel.onIntent(WeatherSummaryIntent.Show(location.lat, location.lng, locationName))
     }
 
     WeatherSummaryScreen(
         state = state,
         onIntent = { intent ->
-            // 바깥이 넘긴 새로고침이 있으면 Refresh만 가로채 바깥에 넘긴다 (#310).
-            // 현재 위치는 좌표부터 다시 얻고, 찾으면 refreshKey가 올라 Show로 다시 받는다.
-            // ViewModel이 바깥 사정을 모르게, 넘길 곳은 ViewModel과 바깥을 둘 다 아는 여기서 정한다
-            if (intent == WeatherSummaryIntent.Refresh && onRefresh != null) {
-                onRefresh()
-            } else {
-                viewModel.onIntent(intent)
-            }
+            viewModel.onIntent(intent)
+            if (intent == WeatherSummaryIntent.Refresh) onRefresh?.invoke()
         },
         actions = actions,
         indicator = indicator,

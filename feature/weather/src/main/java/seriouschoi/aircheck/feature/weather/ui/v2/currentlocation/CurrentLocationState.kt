@@ -22,13 +22,11 @@ internal sealed interface CurrentLocationUiState {
      *
      * @param relocating 당겨서 위치를 다시 찾는 중
      * @param relocateFailed 당겨서 다시 찾았지만 못 찾았다. 좌표는 이전 것 그대로다
-     * @param refreshKey 당겨서 다시 찾기에 성공할 때마다 오른다. 요약 화면이 날씨를 다시 받는 신호다
      */
     data class Located(
         val location: LatLng,
         val relocating: Boolean = false,
         val relocateFailed: Boolean = false,
-        val refreshKey: Int = 0,
     ) : CurrentLocationUiState
 }
 

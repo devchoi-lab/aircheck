@@ -57,32 +57,23 @@ internal class WeatherSummaryViewModel @Inject constructor(
             is WeatherSummaryIntent.Show -> show(
                 newLocation = Coordinate(intent.lat, intent.lng),
                 newName = intent.locationName,
-                refreshKey = intent.refreshKey,
             )
 
             WeatherSummaryIntent.Refresh -> load()
         }
     }
 
-    private suspend fun show(newLocation: Coordinate, newName: String?, refreshKey: Int) {
+    private suspend fun show(newLocation: Coordinate, newName: String?) {
         val current = _state.value
         val sameLocation = newLocation == current.location && newName == current.locationName
-        // 바깥에서 새로고침했다 (#310). 이유는 [WeatherSummaryIntent.Show.refreshKey] 참고
-        val refreshed = refreshKey != current.refreshKey
         // 페이저는 보이는 페이지만 그려서, 페이지에 돌아올 때마다 Show가 다시 온다 (#306).
         // 받은 지 얼마 안 됐으면 그대로 보여 준다
-        if (sameLocation && !refreshed && current.isFresh(clock.instant())) return
+        if (sameLocation && current.isFresh(clock.instant())) return
 
-        // 위치가 바뀌면 이전 위치의 내용을 비운다. 같은 위치이거나 새로고침이면 새 결과가 올 때까지 남긴다
-        _state.value = if (!sameLocation && !refreshed) {
-            WeatherSummaryState(
-                location = newLocation,
-                locationName = newName,
-                refreshKey = refreshKey,
-            )
-        } else {
-            current.copy(location = newLocation, locationName = newName, refreshKey = refreshKey)
-        }
+        // 위치가 바뀌어도 이전 내용은 새 결과가 올 때까지 남긴다 (#310).
+        // 좌표가 바뀌는 건 현재 위치뿐이다. 저장한 동·미리보기는 ViewModel마다 위치가 고정이다.
+        // 현재 위치는 같은 곳에서도 찾을 때마다 좌표가 조금씩 달라서, 비우면 당길 때마다 빈칸으로 깜빡인다
+        _state.value = current.copy(location = newLocation, locationName = newName)
         load()
     }
 

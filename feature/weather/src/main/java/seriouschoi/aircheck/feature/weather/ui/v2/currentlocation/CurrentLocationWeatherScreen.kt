@@ -137,8 +137,7 @@ private fun LocatedColumn(
             actions = actions,
             indicator = indicator,
             locationIcon = CurrentLocationIcon,
-            // 당기면 위치부터 다시 찾는다. 찾으면 refreshKey가 올라 요약 화면이 날씨를 다시 받는다 (#310)
-            refreshKey = state.refreshKey,
+            // 당기면 위치도 다시 찾는다. 좌표가 바뀌면 요약 화면이 새 좌표로 다시 받는다 (#310)
             onRefresh = onRefresh,
             // 페이저에서 저장한 동의 요약 화면과 같은 ViewModel을 쓰지 않게 (#270)
             viewModelKey = SUMMARY_VIEW_MODEL_KEY,

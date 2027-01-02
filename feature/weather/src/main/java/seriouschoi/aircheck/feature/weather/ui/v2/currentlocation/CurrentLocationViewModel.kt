@@ -65,10 +65,7 @@ internal class CurrentLocationViewModel @Inject constructor(
         _state.value = located.copy(relocating = true, relocateFailed = false)
         _state.value = getCurrentLocation().fold(
             onSuccess = {
-                CurrentLocationUiState.Located(
-                    location = LatLng(it.latitude, it.longitude),
-                    refreshKey = located.refreshKey + 1,
-                )
+                CurrentLocationUiState.Located(LatLng(it.latitude, it.longitude))
             },
             onFailure = { located.copy(relocating = false, relocateFailed = true) },
         )

@@ -73,13 +73,13 @@ class WeatherSummaryViewModelTest {
     }
 
     @Test
-    fun `새로고침 번호가 오르면 좌표가 바뀌어도 이전 내용을 남긴 채 다시 받는다`() = runTest(dispatcher) {
+    fun `좌표가 바뀌면 이전 내용을 남긴 채 새 좌표로 받는다`() = runTest(dispatcher) {
         val viewModel = viewModel()
         viewModel.onIntent(show)
         advanceUntilIdle()
 
         repository.hold = CompletableDeferred()
-        viewModel.onIntent(show.copy(lat = 37.5001, refreshKey = 1))
+        viewModel.onIntent(show.copy(lat = 37.5001))
         runCurrent()
         assertEquals(2, repository.calls)
         assertNotNull(viewModel.state.value.content)

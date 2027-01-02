@@ -20,14 +20,12 @@ import java.time.Instant
  * @param locationName 보여 줄 지역 이름. null이면 서버가 준 이름을 쓴다
  * @param loadedAt [ui]의 내용을 빠짐없이 받은 요청을 보낸 시각 (#306). 못 받았거나
  *   일부만 받았으면 null이라, 페이지에 돌아왔을 때 다시 받는다
- * @param refreshKey 마지막으로 처리한 [WeatherSummaryIntent.Show.refreshKey] (#310)
  */
 internal data class WeatherSummaryState(
     val location: Coordinate? = null,
     val locationName: String? = null,
     val ui: WeatherSummaryUiState = WeatherSummaryUiState(),
     val loadedAt: Instant? = null,
-    val refreshKey: Int = 0,
 )
 
 /**
@@ -140,21 +138,17 @@ internal enum class AirGradeState(@param:StringRes val label: Int, val color: Ai
 internal sealed interface WeatherSummaryIntent {
     /**
      * 이 위치의 날씨를 보여 주기. 화면이 보일 때 보낸다.
-     * 같은 위치를 받은 지 [RELOAD_AFTER]가 안 됐으면 다시 받지 않는다 (#306)
+     * 같은 위치를 받은 지 [RELOAD_AFTER]가 안 됐으면 다시 받지 않는다 (#306).
+     * 위치가 바뀌면 이전 내용을 남긴 채 새 위치로 받는다 (#310)
      *
      * @param locationName 보여 줄 지역 이름. null이면 서버가 준 이름을 쓴다
-     * @param refreshKey 바깥에서 새로고침했음을 알리는 번호 (#310). 현재 위치처럼 바깥이 좌표를
-     *   다시 얻어 새로고침하는 화면이 올린다. 바뀌면 받은 지 얼마 안 됐어도 다시 받고,
-     *   좌표가 바뀌어도 이전 내용을 남긴 채 받는다. 같은 곳에서 찾을 때마다 GPS 좌표가 조금씩
-     *   달라서, 위치가 바뀌었다고 내용을 비우면 당길 때마다 화면이 빈칸으로 깜빡인다
      */
     data class Show(
         val lat: Double,
         val lng: Double,
         val locationName: String?,
-        val refreshKey: Int = 0,
     ) : WeatherSummaryIntent
 
-    /** 다시 받기 (실패 후 다시 시도). 받은 지 얼마 안 됐어도 다시 받는다 (#306) */
+    /** 다시 받기 (당겨서 새로고침, 실패 후 다시 시도). 받은 지 얼마 안 됐어도 다시 받는다 (#306) */
     data object Refresh : WeatherSummaryIntent
 }

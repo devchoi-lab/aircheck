@@ -76,7 +76,7 @@ class CurrentLocationViewModelTest {
         gate.complete(Unit)
         advanceUntilIdle()
         assertEquals(
-            CurrentLocationUiState.Located(LatLng(37.4979, 127.0276), refreshKey = 1),
+            CurrentLocationUiState.Located(LatLng(37.4979, 127.0276)),
             viewModel.state.value,
         )
     }
