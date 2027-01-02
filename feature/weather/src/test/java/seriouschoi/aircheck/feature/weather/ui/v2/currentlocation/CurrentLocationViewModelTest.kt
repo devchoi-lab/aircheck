@@ -18,6 +18,7 @@ import org.junit.Test
 import seriouschoi.aircheck.core.domain.model.Coordinate
 import seriouschoi.aircheck.core.domain.repository.CurrentLocationRepository
 import seriouschoi.aircheck.core.domain.usecase.v2.GetCurrentLocationUseCase
+import seriouschoi.aircheck.feature.weather.ui.v2.common.LatLng
 
 /**
  * 계약: 위치를 못 찾으면 실패를 보이고, 다시 시도하면 다시 찾는다 (#269).
@@ -48,7 +49,10 @@ class CurrentLocationViewModelTest {
 
         viewModel.onIntent(CurrentLocationIntent.Retry)
         advanceUntilIdle()
-        assertEquals(CurrentLocationUiState.Located(37.5665, 126.978), viewModel.state.value)
+        assertEquals(
+            CurrentLocationUiState.Located(LatLng(37.5665, 126.978)),
+            viewModel.state.value,
+        )
     }
 
     @Test
@@ -65,14 +69,14 @@ class CurrentLocationViewModelTest {
         viewModel.onIntent(CurrentLocationIntent.Refresh)
         runCurrent()
         assertEquals(
-            CurrentLocationUiState.Located(37.5665, 126.978, relocating = true),
+            CurrentLocationUiState.Located(LatLng(37.5665, 126.978), relocating = true),
             viewModel.state.value,
         )
 
         gate.complete(Unit)
         advanceUntilIdle()
         assertEquals(
-            CurrentLocationUiState.Located(37.4979, 127.0276, refreshKey = 1),
+            CurrentLocationUiState.Located(LatLng(37.4979, 127.0276), refreshKey = 1),
             viewModel.state.value,
         )
     }
@@ -91,7 +95,7 @@ class CurrentLocationViewModelTest {
         viewModel.onIntent(CurrentLocationIntent.Refresh)
         advanceUntilIdle()
         assertEquals(
-            CurrentLocationUiState.Located(37.5665, 126.978, relocateFailed = true),
+            CurrentLocationUiState.Located(LatLng(37.5665, 126.978), relocateFailed = true),
             viewModel.state.value,
         )
     }

@@ -1,5 +1,7 @@
 package seriouschoi.aircheck.feature.weather.ui.v2.currentlocation
 
+import seriouschoi.aircheck.feature.weather.ui.v2.common.LatLng
+
 /**
  * 현재 위치 날씨 화면의 상태 (#269).
  *
@@ -23,8 +25,7 @@ internal sealed interface CurrentLocationUiState {
      * @param refreshKey 당겨서 다시 찾기에 성공할 때마다 오른다. 요약 화면이 날씨를 다시 받는 신호다
      */
     data class Located(
-        val lat: Double,
-        val lng: Double,
+        val location: LatLng,
         val relocating: Boolean = false,
         val relocateFailed: Boolean = false,
         val refreshKey: Int = 0,

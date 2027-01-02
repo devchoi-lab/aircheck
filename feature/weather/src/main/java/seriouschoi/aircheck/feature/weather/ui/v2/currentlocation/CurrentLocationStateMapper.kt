@@ -1,6 +1,7 @@
 package seriouschoi.aircheck.feature.weather.ui.v2.currentlocation
 
 import seriouschoi.aircheck.core.domain.model.Coordinate
+import seriouschoi.aircheck.feature.weather.ui.v2.common.LatLng
 
 /**
  * 위치 조회 결과를 화면 상태로 바꾼다 (#269).
@@ -9,6 +10,6 @@ import seriouschoi.aircheck.core.domain.model.Coordinate
  * 이유마다 할 일이 달라지면(위치 설정 열기 등) 그때 나눈다.
  */
 internal fun Result<Coordinate>.toCurrentLocationUiState(): CurrentLocationUiState = fold(
-    onSuccess = { CurrentLocationUiState.Located(lat = it.latitude, lng = it.longitude) },
+    onSuccess = { CurrentLocationUiState.Located(LatLng(it.latitude, it.longitude)) },
     onFailure = { CurrentLocationUiState.Failed },
 )

@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import seriouschoi.aircheck.core.domain.usecase.v2.GetCurrentLocationUseCase
+import seriouschoi.aircheck.feature.weather.ui.v2.common.LatLng
 import javax.inject.Inject
 
 /**
@@ -28,8 +29,10 @@ internal class CurrentLocationViewModel @Inject constructor(
     val state: StateFlow<CurrentLocationUiState> = _state.asStateFlow()
 
     /**
-     * 받은 동작. 차례대로 처리하되, 찾는 중에 새 동작이 오면 하던 찾기를 그만두고 새것을 한다.
-     * 동작을 버리지 않게 다 쌓는다. 합치면 다시 시도 뒤에 온 새로고침이 다시 시도를 지울 수 있다
+     * 받은 동작. 새 동작이 오면 하던 처리를 취소하고 새것을 한다 (collectLatest).
+     *
+     * 위치를 찾아 보여 주는 동작뿐이라 마지막 것만 의미가 있다. 늦게 끝난 이전 결과가
+     * 마지막 결과를 덮지 않는다. 취소되면 안 되는 일(저장 등)은 여기 두지 않고 usecase가 맡는다
      */
     private val intents = Channel<CurrentLocationIntent>(Channel.UNLIMITED)
 
@@ -63,8 +66,7 @@ internal class CurrentLocationViewModel @Inject constructor(
         _state.value = getCurrentLocation().fold(
             onSuccess = {
                 CurrentLocationUiState.Located(
-                    lat = it.latitude,
-                    lng = it.longitude,
+                    location = LatLng(it.latitude, it.longitude),
                     refreshKey = located.refreshKey + 1,
                 )
             },

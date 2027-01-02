@@ -55,7 +55,6 @@ import seriouschoi.aircheck.feature.weather.ui.v2.summary.components.SummarySkel
  * @param refreshKey 바깥에서 새로고침했음을 알리는 번호 (#310). [WeatherSummaryIntent.Show] 참고
  * @param onRefresh 당기거나 다시 시도를 누름. null이면 이 화면이 날씨만 다시 받는다.
  *   현재 위치처럼 좌표부터 다시 얻어야 하는 바깥이 넘긴다 (#310)
- * @param refreshing 바깥이 새로고침 중 (좌표를 찾는 중 등). 날씨를 받는 중이 아니어도 표시기를 보인다
  * @param viewModelKey 한 화면(내비게이션 항목)에 이 화면을 여러 개 그릴 때 주는 키 (#270).
  *   페이저처럼 여러 개를 그리면서 키가 같으면 ViewModel 하나를 같이 써서, 마지막에 보낸 위치로 덮인다.
  *   ViewModel은 키별로 내비게이션 항목이 없어질 때까지 남는다
@@ -70,7 +69,6 @@ internal fun WeatherSummaryScreen(
     locationIcon: AcIcon = AcIcon.Location,
     refreshKey: Int = 0,
     onRefresh: (() -> Unit)? = null,
-    refreshing: Boolean = false,
     viewModelKey: String? = null,
     viewModel: WeatherSummaryViewModel = hiltViewModel(key = viewModelKey),
 ) {
@@ -88,7 +86,6 @@ internal fun WeatherSummaryScreen(
         actions = actions,
         indicator = indicator,
         locationIcon = locationIcon,
-        refreshing = refreshing,
         modifier = modifier,
     )
 }
@@ -116,15 +113,14 @@ private fun WeatherSummaryScreen(
     actions: @Composable RowScope.() -> Unit = {},
     indicator: @Composable () -> Unit = {},
     locationIcon: AcIcon = AcIcon.Location,
-    refreshing: Boolean = false,
 ) {
-    val showRefreshing = refreshing || (state.isLoading && state.content != null)
+    val refreshing = state.isLoading && state.content != null
 
     // 시스템 바 여백은 modifier로 준다. modifier는 바깥(툴바가 있는 화면 등)에서 이미 쓴 여백을 빼고
     // 계산해서, 이 화면을 다른 화면 안에 넣어도 여백이 두 번 들어가지 않는다.
     // 스크롤한 글자가 상태 바의 시계와 겹치지 않게 위쪽은 상태 바 아래에서 자른다
     AcPullToRefreshBox(
-        isRefreshing = showRefreshing,
+        isRefreshing = refreshing,
         onRefresh = onRefresh,
         modifier = modifier
             .fillMaxSize()
@@ -157,7 +153,7 @@ private fun WeatherSummaryScreen(
             // 위의 spacedBy 간격이 이 줄 앞에도 들어가서 끝 여백이 된다
             item { Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.safeDrawing)) }
         }
-        if (state.isLoading && !showRefreshing) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (state.isLoading && !refreshing) LinearProgressIndicator(Modifier.fillMaxWidth())
     }
 }
 
